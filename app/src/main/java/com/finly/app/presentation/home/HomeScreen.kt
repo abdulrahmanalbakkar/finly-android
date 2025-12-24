@@ -17,6 +17,7 @@ import com.finly.app.presentation.home.components.TransactionItem
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    onNavigateToAddTransaction: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel() // Hilt injects the ViewModel here
 ) {
     val state by viewModel.state.collectAsState()
@@ -26,7 +27,7 @@ fun HomeScreen(
             TopAppBar(title = { Text("Finly Dashboard") })
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { /* TODO: Navigate to Add Screen */ }) {
+            FloatingActionButton(onClick = onNavigateToAddTransaction) {
                 Icon(Icons.Default.Add, contentDescription = "Add Transaction")
             }
         }

@@ -1,5 +1,6 @@
 package com.finly.app.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.finly.app.domain.model.Transaction
@@ -13,7 +14,9 @@ data class TransactionEntity(
     val amount: Double,
     val date: Long,
     val type: String, // Stored as String (e.g., "INCOME")
-    val category: String
+    val category: String,
+    @ColumnInfo(name = "currency_code", defaultValue = "USD")
+    val currencyCode: String = "USD"
 )
 
 // Extension functions to map data between layers easily
@@ -25,7 +28,8 @@ fun TransactionEntity.toDomain(): Transaction {
         amount = amount,
         date = date,
         type = TransactionType.valueOf(type),
-        category = category
+        category = category,
+        currencyCode = currencyCode
     )
 }
 
@@ -36,6 +40,7 @@ fun Transaction.toEntity(): TransactionEntity {
         amount = amount,
         date = date,
         type = type.name,
-        category = category
+        category = category,
+        currencyCode = currencyCode
     )
 }

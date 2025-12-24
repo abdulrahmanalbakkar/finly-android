@@ -9,16 +9,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.finly.app.R
+import com.finly.app.common.CurrencyFormatter
 import com.finly.app.common.DateUtils
+import com.finly.app.domain.model.Currency
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
 
 @Composable
 fun TransactionItem(
     transaction: Transaction,
+    currency: Currency?,
     onDeleteClick: () -> Unit
 ) {
     Card(
@@ -60,10 +65,18 @@ fun TransactionItem(
                 Color(0xFFE57373) // Red
             }
 
-            val prefix = if (transaction.type == TransactionType.INCOME) "+" else "-"
+            val isIncome = transaction.type == TransactionType.INCOME
+            val formattedAmount = currency?.let {
+                CurrencyFormatter.format(
+                    amount = transaction.amount,
+                    currency = it,
+                    showSign = true,
+                    isIncome = isIncome
+                )
+            } ?: "${if (isIncome) "+" else "-"}${transaction.amount}"
 
             Text(
-                text = "$prefix$${transaction.amount}",
+                text = formattedAmount,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = amountColor
@@ -74,7 +87,7 @@ fun TransactionItem(
             IconButton(onClick = onDeleteClick) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete",
+                    contentDescription = stringResource(R.string.delete),
                     tint = Color.Gray
                 )
             }

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">فينلي</string>
+
+    <!-- Home Screen -->
+    <string name="dashboard_title">لوحة التحكم</string>
+    <string name="add_transaction">إضافة معاملة</string>
+    <string name="total_balance">الرصيد الإجمالي</string>
+    <string name="income_label">الدخل</string>
+    <string name="expense_label">المصروفات</string>
+    <string name="recent_transactions">المعاملات الأخيرة</string>
+    <string name="delete">حذف</string>
+
+    <!-- Add Transaction Screen -->
+    <string name="add_transaction_title">إضافة معاملة</string>
+    <string name="back">رجوع</string>
+    <string name="title_hint">العنوان</string>
+    <string name="amount_hint">المبلغ</string>
+    <string name="category_hint">الفئة</string>
+    <string name="no_categories_found">لم يتم العثور على فئات</string>
+    <string name="save_transaction">حفظ المعاملة</string>
+    <string name="manage_categories">إدارة الفئات</string>
+
+    <!-- Manage Categories Screen -->
+    <string name="manage_categories_title">إدارة الفئات</string>
+    <string name="new_category_hint">اسم الفئة الجديدة</string>
+    <string name="add">إضافة</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="currency_settings">إعدادات العملة</string>
+    <string name="default_currency">العملة الافتراضية</string>
+    <string name="favorite_currencies">العملات المفضلة</string>
+    <string name="select_currency">اختر العملة</string>
+    <string name="language_settings">إعدادات اللغة</string>
+    <string name="language_hint">تغيير اللغة من إعدادات الجهاز</string>
+
+    <!-- Currency Names -->
+    <string name="currency_usd">الدولار الأمريكي</string>
+    <string name="currency_eur">اليورو</string>
+    <string name="currency_try">الليرة التركية</string>
+    <string name="currency_sar">الريال السعودي</string>
+    <string name="currency_aed">الدرهم الإماراتي</string>
+    <string name="currency_syp">الليرة السورية</string>
+    <string name="currency_gbp">الجنيه الإسترليني</string>
+    <string name="currency_jpy">الين الياباني</string>
+
+    <!-- Default Categories - Expense -->
+    <string name="category_food">طعام</string>
+    <string name="category_transport">مواصلات</string>
+    <string name="category_rent">إيجار</string>
+    <string name="category_bills">فواتير</string>
+    <string name="category_entertainment">ترفيه</string>
+    <string name="category_shopping">تسوق</string>
+    <string name="category_health">صحة</string>
+    <string name="category_education">تعليم</string>
+    <string name="category_general">عام</string>
+
+    <!-- Default Categories - Income -->
+    <string name="category_salary">راتب</string>
+    <string name="category_freelance">عمل حر</string>
+    <string name="category_business">أعمال</string>
+    <string name="category_investment">استثمار</string>
+    <string name="category_gift">هدية</string>
+    <string name="category_other">أخرى</string>
+
+    <!-- Validation Messages -->
+    <string name="error_empty_title">العنوان لا يمكن أن يكون فارغاً</string>
+    <string name="error_invalid_amount">الرجاء إدخال مبلغ صحيح</string>
+    <string name="error_select_category">الرجاء اختيار فئة</string>
+</resources>

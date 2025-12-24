@@ -15,9 +15,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.finly.app.R
 import com.finly.app.domain.model.TransactionType
 import kotlinx.coroutines.flow.collectLatest
 
@@ -44,10 +46,10 @@ fun AddTransactionScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Add Transaction") },
+                title = { Text(stringResource(R.string.add_transaction_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateUp) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 }
             )
@@ -63,19 +65,33 @@ fun AddTransactionScreen(
             OutlinedTextField(
                 value = state.title,
                 onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
-                label = { Text("Title") },
+                label = { Text(stringResource(R.string.title_hint)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
 
-            OutlinedTextField(
-                value = state.amount,
-                onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredAmount(it)) },
-                label = { Text("Amount") },
+            // Amount + Currency Row
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                singleLine = true
-            )
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = state.amount,
+                    onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredAmount(it)) },
+                    label = { Text(stringResource(R.string.amount_hint)) },
+                    modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true
+                )
+                
+                // Currency Dropdown
+                CurrencyDropdown(
+                    selectedCurrencyCode = state.selectedCurrencyCode,
+                    availableCurrencies = state.availableCurrencies,
+                    onCurrencySelected = { viewModel.onEvent(AddTransactionEvent.SelectCurrency(it)) }
+                )
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -86,14 +102,14 @@ fun AddTransactionScreen(
                         selected = state.type == TransactionType.INCOME,
                         onClick = { viewModel.onEvent(AddTransactionEvent.ChangeType(TransactionType.INCOME)) }
                     )
-                    Text("Income")
+                    Text(stringResource(R.string.income_label))
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(
                         selected = state.type == TransactionType.EXPENSE,
                         onClick = { viewModel.onEvent(AddTransactionEvent.ChangeType(TransactionType.EXPENSE)) }
                     )
-                    Text("Expense")
+                    Text(stringResource(R.string.expense_label))
                 }
             }
 
@@ -110,7 +126,7 @@ fun AddTransactionScreen(
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 IconButton(onClick = onNavigateToCategoryManagement) {
-                    Icon(Icons.Default.Settings, contentDescription = "Manage Categories")
+                    Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.manage_categories))
                 }
             }
 
@@ -120,7 +136,7 @@ fun AddTransactionScreen(
                 onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction) },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Save Transaction")
+                Text(stringResource(R.string.save_transaction))
             }
         }
     }
@@ -147,7 +163,7 @@ fun CategoryDropdown(
             readOnly = true,
             value = selectedCategory,
             onValueChange = {},
-            label = { Text("Category") },
+            label = { Text(stringResource(R.string.category_hint)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
         )
@@ -157,7 +173,7 @@ fun CategoryDropdown(
         ) {
             if (categories.isEmpty()) {
                 DropdownMenuItem(
-                    text = { Text("No categories found") },
+                    text = { Text(stringResource(R.string.no_categories_found)) },
                     onClick = { expanded = false }
                 )
             } else {
@@ -166,6 +182,60 @@ fun CategoryDropdown(
                         text = { Text(category) },
                         onClick = {
                             onCategorySelected(category)
+                            expanded = false
+                        },
+                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CurrencyDropdown(
+    selectedCurrencyCode: String,
+    availableCurrencies: List<com.finly.app.domain.model.Currency>,
+    onCurrencySelected: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    
+    val selectedCurrency = availableCurrencies.find { it.code == selectedCurrencyCode }
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = !expanded }
+    ) {
+        OutlinedTextField(
+            modifier = Modifier
+                .menuAnchor()
+                .width(100.dp),
+            readOnly = true,
+            value = selectedCurrency?.symbol ?: selectedCurrencyCode,
+            onValueChange = {},
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+            singleLine = true
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            if (availableCurrencies.isEmpty()) {
+                DropdownMenuItem(
+                    text = { Text("USD") },
+                    onClick = { 
+                        onCurrencySelected("USD")
+                        expanded = false 
+                    }
+                )
+            } else {
+                availableCurrencies.forEach { currency ->
+                    DropdownMenuItem(
+                        text = { Text("${currency.symbol} ${currency.code}") },
+                        onClick = {
+                            onCurrencySelected(currency.code)
                             expanded = false
                         },
                         contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding

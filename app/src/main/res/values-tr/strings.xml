@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Finly</string>
+
+    <!-- Home Screen -->
+    <string name="dashboard_title">Finly Kontrol Paneli</string>
+    <string name="add_transaction">İşlem Ekle</string>
+    <string name="total_balance">Toplam Bakiye</string>
+    <string name="income_label">Gelir</string>
+    <string name="expense_label">Gider</string>
+    <string name="recent_transactions">Son İşlemler</string>
+    <string name="delete">Sil</string>
+
+    <!-- Add Transaction Screen -->
+    <string name="add_transaction_title">İşlem Ekle</string>
+    <string name="back">Geri</string>
+    <string name="title_hint">Başlık</string>
+    <string name="amount_hint">Tutar</string>
+    <string name="category_hint">Kategori</string>
+    <string name="no_categories_found">Kategori bulunamadı</string>
+    <string name="save_transaction">İşlemi Kaydet</string>
+    <string name="manage_categories">Kategorileri Yönet</string>
+
+    <!-- Manage Categories Screen -->
+    <string name="manage_categories_title">Kategorileri Yönet</string>
+    <string name="new_category_hint">Yeni Kategori Adı</string>
+    <string name="add">Ekle</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="currency_settings">Para Birimi Ayarları</string>
+    <string name="default_currency">Varsayılan Para Birimi</string>
+    <string name="favorite_currencies">Favori Para Birimleri</string>
+    <string name="select_currency">Para Birimi Seç</string>
+    <string name="language_settings">Dil Ayarları</string>
+    <string name="language_hint">Dili cihaz ayarlarından değiştirin</string>
+
+    <!-- Currency Names -->
+    <string name="currency_usd">ABD Doları</string>
+    <string name="currency_eur">Euro</string>
+    <string name="currency_try">Türk Lirası</string>
+    <string name="currency_sar">Suudi Riyali</string>
+    <string name="currency_aed">BAE Dirhemi</string>
+    <string name="currency_syp">Suriye Lirası</string>
+    <string name="currency_gbp">İngiliz Sterlini</string>
+    <string name="currency_jpy">Japon Yeni</string>
+
+    <!-- Default Categories - Expense -->
+    <string name="category_food">Yiyecek</string>
+    <string name="category_transport">Ulaşım</string>
+    <string name="category_rent">Kira</string>
+    <string name="category_bills">Faturalar</string>
+    <string name="category_entertainment">Eğlence</string>
+    <string name="category_shopping">Alışveriş</string>
+    <string name="category_health">Sağlık</string>
+    <string name="category_education">Eğitim</string>
+    <string name="category_general">Genel</string>
+
+    <!-- Default Categories - Income -->
+    <string name="category_salary">Maaş</string>
+    <string name="category_freelance">Serbest Çalışma</string>
+    <string name="category_business">İş</string>
+    <string name="category_investment">Yatırım</string>
+    <string name="category_gift">Hediye</string>
+    <string name="category_other">Diğer</string>
+
+    <!-- Validation Messages -->
+    <string name="error_empty_title">Başlık boş olamaz</string>
+    <string name="error_invalid_amount">Lütfen geçerli bir tutar girin</string>
+    <string name="error_select_category">Lütfen bir kategori seçin</string>
+</resources>

@@ -2,8 +2,10 @@ package com.finly.app.presentation.add_transaction
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.finly.app.common.CurrencyConstants
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
+import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.domain.usecase.AddTransactionUseCase
 import com.finly.app.domain.usecase.GetCategoriesUseCase
 import com.finly.app.domain.usecase.InvalidTransactionException
@@ -13,6 +15,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
@@ -22,7 +25,8 @@ import javax.inject.Inject
 @HiltViewModel
 class AddTransactionViewModel @Inject constructor(
     private val addTransactionUseCase: AddTransactionUseCase,
-    private val getCategoriesUseCase: GetCategoriesUseCase
+    private val getCategoriesUseCase: GetCategoriesUseCase,
+    private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AddTransactionState())
@@ -35,6 +39,22 @@ class AddTransactionViewModel @Inject constructor(
 
     init {
         loadCategories(TransactionType.EXPENSE)
+        loadCurrencies()
+    }
+
+    private fun loadCurrencies() {
+        viewModelScope.launch {
+            val prefs = userPreferencesRepository.getUserPreferences().first()
+            val favoriteCurrencies = prefs.favoriteCurrencyCodes.mapNotNull { code ->
+                CurrencyConstants.getCurrencyByCode(code)
+            }
+            _state.update { state ->
+                state.copy(
+                    availableCurrencies = favoriteCurrencies,
+                    selectedCurrencyCode = prefs.defaultCurrencyCode
+                )
+            }
+        }
     }
 
     fun onEvent(event: AddTransactionEvent) {
@@ -46,6 +66,7 @@ class AddTransactionViewModel @Inject constructor(
                 loadCategories(event.value)
             }
             is AddTransactionEvent.SelectCategory -> _state.update { it.copy(category = event.value) }
+            is AddTransactionEvent.SelectCurrency -> _state.update { it.copy(selectedCurrencyCode = event.value) }
             is AddTransactionEvent.SaveTransaction -> saveTransaction()
         }
     }
@@ -73,7 +94,8 @@ class AddTransactionViewModel @Inject constructor(
                         amount = amount,
                         date = System.currentTimeMillis(),
                         type = _state.value.type,
-                        category = _state.value.category
+                        category = _state.value.category,
+                        currencyCode = _state.value.selectedCurrencyCode
                     )
                 )
                 _eventFlow.emit(UiEvent.SaveTransaction)
@@ -95,5 +117,6 @@ sealed class AddTransactionEvent {
     data class EnteredAmount(val value: String) : AddTransactionEvent()
     data class ChangeType(val value: TransactionType) : AddTransactionEvent()
     data class SelectCategory(val value: String) : AddTransactionEvent()
+    data class SelectCurrency(val value: String) : AddTransactionEvent()
     data object SaveTransaction : AddTransactionEvent()
 }

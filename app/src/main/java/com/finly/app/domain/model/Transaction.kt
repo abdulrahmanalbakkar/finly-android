@@ -11,7 +11,8 @@ data class Transaction(
     val amount: Double,          // e.g., 50.0
     val date: Long,              // Stored as timestamp (simpler for databases)
     val type: TransactionType,   // Income or Expense
-    val category: String         // e.g., "Food", "Salary"
+    val category: String,        // e.g., "Food", "Salary"
+    val currencyCode: String = "USD" // Currency code for this transaction
 )
 
 // An Enum to strictly define the type of money flow

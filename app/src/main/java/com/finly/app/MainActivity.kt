@@ -7,24 +7,47 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.finly.app.common.CurrencyConstants
+import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.presentation.add_transaction.AddTransactionScreen
 import com.finly.app.presentation.home.HomeScreen
 import com.finly.app.presentation.manage_categories.ManageCategoriesScreen
 import com.finly.app.presentation.navigation.Screen
+import com.finly.app.presentation.settings.SettingsScreen
 import com.finly.app.ui.theme.FinlyTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
+import java.util.Locale
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var userPreferencesRepository: UserPreferencesRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             FinlyTheme {
+                // Set default currency based on locale on first launch
+                LaunchedEffect(Unit) {
+                    val prefs = userPreferencesRepository.getUserPreferences().first()
+                    if (prefs.isFirstLaunch) {
+                        val countryCode = Locale.getDefault().country
+                        val defaultCurrency = CurrencyConstants.getDefaultCurrencyForCountry(countryCode)
+                        userPreferencesRepository.setDefaultCurrency(defaultCurrency)
+                        userPreferencesRepository.setFirstLaunchComplete()
+                    }
+                }
+
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -40,6 +63,9 @@ class MainActivity : ComponentActivity() {
                             HomeScreen(
                                 onNavigateToAddTransaction = {
                                     navController.navigate(Screen.AddTransaction.route)
+                                },
+                                onNavigateToSettings = {
+                                    navController.navigate(Screen.Settings.route)
                                 }
                             )
                         }
@@ -57,6 +83,13 @@ class MainActivity : ComponentActivity() {
                         // Route 3: Manage Categories Screen
                         composable(route = Screen.ManageCategories.route) {
                             ManageCategoriesScreen(
+                                onNavigateUp = { navController.navigateUp() }
+                            )
+                        }
+
+                        // Route 4: Settings Screen
+                        composable(route = Screen.Settings.route) {
+                            SettingsScreen(
                                 onNavigateUp = { navController.navigateUp() }
                             )
                         }

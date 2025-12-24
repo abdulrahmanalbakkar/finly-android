@@ -1,6 +1,10 @@
 package com.finly.app.di
 
 import android.app.Application
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -11,12 +15,15 @@ import com.finly.app.data.local.dao.TransactionDao
 import com.finly.app.data.local.entity.CategoryEntity
 import com.finly.app.data.repository.CategoryRepositoryImpl
 import com.finly.app.data.repository.TransactionRepositoryImpl
+import com.finly.app.data.repository.UserPreferencesRepositoryImpl
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.domain.repository.CategoryRepository
 import com.finly.app.domain.repository.TransactionRepository
+import com.finly.app.domain.repository.UserPreferencesRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,9 +31,26 @@ import kotlinx.coroutines.launch
 import javax.inject.Provider
 import javax.inject.Singleton
 
+// Extension property for DataStore
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
+
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
+
+    @Provides
+    @Singleton
+    fun provideDataStore(@ApplicationContext context: Context): DataStore<Preferences> {
+        return context.dataStore
+    }
+
+    @Provides
+    @Singleton
+    fun provideUserPreferencesRepository(
+        dataStore: DataStore<Preferences>
+    ): UserPreferencesRepository {
+        return UserPreferencesRepositoryImpl(dataStore)
+    }
 
     @Provides
     @Singleton
@@ -67,7 +91,7 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideCategoryDao(db: AppDatabase): CategoryDao = db.categoryDao() // <--- New Provider
+    fun provideCategoryDao(db: AppDatabase): CategoryDao = db.categoryDao()
 
     @Provides
     @Singleton
@@ -77,7 +101,7 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideCategoryRepository(dao: CategoryDao): CategoryRepository { // <--- New Repository
+    fun provideCategoryRepository(dao: CategoryDao): CategoryRepository {
         return CategoryRepositoryImpl(dao)
     }
 }

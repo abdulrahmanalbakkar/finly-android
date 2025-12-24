@@ -1,0 +1,91 @@
+package com.finly.app.data.repository
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.finly.app.domain.model.UserPreferences
+import com.finly.app.domain.repository.UserPreferencesRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+
+/**
+ * DataStore-backed implementation of UserPreferencesRepository.
+ */
+class UserPreferencesRepositoryImpl @Inject constructor(
+    private val dataStore: DataStore<Preferences>
+) : UserPreferencesRepository {
+
+    private companion object {
+        val DEFAULT_CURRENCY_KEY = stringPreferencesKey("default_currency")
+        val FAVORITE_CURRENCIES_KEY = stringSetPreferencesKey("favorite_currencies")
+        val IS_FIRST_LAUNCH_KEY = booleanPreferencesKey("is_first_launch")
+    }
+
+    override fun getUserPreferences(): Flow<UserPreferences> {
+        return dataStore.data.map { preferences ->
+            UserPreferences(
+                defaultCurrencyCode = preferences[DEFAULT_CURRENCY_KEY] ?: "USD",
+                favoriteCurrencyCodes = preferences[FAVORITE_CURRENCIES_KEY] ?: setOf("USD"),
+                isFirstLaunch = preferences[IS_FIRST_LAUNCH_KEY] ?: true
+            )
+        }
+    }
+
+    override suspend fun setDefaultCurrency(code: String) {
+        dataStore.edit { preferences ->
+            preferences[DEFAULT_CURRENCY_KEY] = code
+            // Also add to favorites if not already there
+            val favorites = preferences[FAVORITE_CURRENCIES_KEY]?.toMutableSet() ?: mutableSetOf()
+            favorites.add(code)
+            preferences[FAVORITE_CURRENCIES_KEY] = favorites
+        }
+    }
+
+    override suspend fun addFavoriteCurrency(code: String) {
+        dataStore.edit { preferences ->
+            val favorites = preferences[FAVORITE_CURRENCIES_KEY]?.toMutableSet() ?: mutableSetOf()
+            favorites.add(code)
+            preferences[FAVORITE_CURRENCIES_KEY] = favorites
+        }
+    }
+
+    override suspend fun removeFavoriteCurrency(code: String) {
+        dataStore.edit { preferences ->
+            val favorites = preferences[FAVORITE_CURRENCIES_KEY]?.toMutableSet() ?: mutableSetOf()
+            // Don't remove if it's the default currency
+            val defaultCurrency = preferences[DEFAULT_CURRENCY_KEY] ?: "USD"
+            if (code != defaultCurrency) {
+                favorites.remove(code)
+                preferences[FAVORITE_CURRENCIES_KEY] = favorites
+            }
+        }
+    }
+
+    override suspend fun toggleFavoriteCurrency(code: String) {
+        dataStore.edit { preferences ->
+            val favorites = preferences[FAVORITE_CURRENCIES_KEY]?.toMutableSet() ?: mutableSetOf()
+            val defaultCurrency = preferences[DEFAULT_CURRENCY_KEY] ?: "USD"
+            
+            if (favorites.contains(code)) {
+                // Only remove if it's not the default currency
+                if (code != defaultCurrency) {
+                    favorites.remove(code)
+                }
+            } else {
+                favorites.add(code)
+            }
+            preferences[FAVORITE_CURRENCIES_KEY] = favorites
+        }
+    }
+
+    override suspend fun setFirstLaunchComplete() {
+        dataStore.edit { preferences ->
+            preferences[IS_FIRST_LAUNCH_KEY] = false
+        }
+    }
+}

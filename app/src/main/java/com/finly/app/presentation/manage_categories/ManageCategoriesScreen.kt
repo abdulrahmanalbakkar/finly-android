@@ -15,8 +15,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.finly.app.R
 import com.finly.app.domain.model.Category
 import com.finly.app.domain.model.TransactionType
 
@@ -31,10 +33,10 @@ fun ManageCategoriesScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Manage Categories") },
+                title = { Text(stringResource(R.string.manage_categories_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateUp) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 }
             )
@@ -50,12 +52,12 @@ fun ManageCategoriesScreen(
                 Tab(
                     selected = state.selectedTab == TransactionType.INCOME,
                     onClick = { viewModel.onEvent(ManageCategoriesEvent.ChangeTab(TransactionType.INCOME)) },
-                    text = { Text("Income") }
+                    text = { Text(stringResource(R.string.income_label)) }
                 )
                 Tab(
                     selected = state.selectedTab == TransactionType.EXPENSE,
                     onClick = { viewModel.onEvent(ManageCategoriesEvent.ChangeTab(TransactionType.EXPENSE)) },
-                    text = { Text("Expense") }
+                    text = { Text(stringResource(R.string.expense_label)) }
                 )
             }
 
@@ -85,7 +87,7 @@ fun ManageCategoriesScreen(
                 OutlinedTextField(
                     value = state.newCategoryName,
                     onValueChange = { viewModel.onEvent(ManageCategoriesEvent.EnteredCategoryName(it)) },
-                    placeholder = { Text("New Category Name") },
+                    placeholder = { Text(stringResource(R.string.new_category_hint)) },
                     modifier = Modifier.weight(1f),
                     singleLine = true
                 )
@@ -94,7 +96,7 @@ fun ManageCategoriesScreen(
                     onClick = { viewModel.onEvent(ManageCategoriesEvent.AddCategory) },
                     enabled = state.newCategoryName.isNotBlank()
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add")
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add))
                 }
             }
         }

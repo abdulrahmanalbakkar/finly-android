@@ -2,15 +2,18 @@ package com.finly.app.data.local
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import com.finly.app.data.local.dao.CategoryDao
 import com.finly.app.data.local.dao.TransactionDao
+import com.finly.app.data.local.entity.CategoryEntity
 import com.finly.app.data.local.entity.TransactionEntity
 
 @Database(
-    entities = [TransactionEntity::class],
-    version = 1
+    entities = [TransactionEntity::class, CategoryEntity::class],
+    version = 2
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao
+    abstract fun categoryDao(): CategoryDao
 
     companion object {
         const val DATABASE_NAME = "finly_db"

@@ -5,35 +5,62 @@ import androidx.lifecycle.viewModelScope
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.domain.usecase.AddTransactionUseCase
+import com.finly.app.domain.usecase.GetCategoriesUseCase
 import com.finly.app.domain.usecase.InvalidTransactionException
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class AddTransactionViewModel @Inject constructor(
-    private val addTransactionUseCase: AddTransactionUseCase
+    private val addTransactionUseCase: AddTransactionUseCase,
+    private val getCategoriesUseCase: GetCategoriesUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AddTransactionState())
     val state = _state.asStateFlow()
 
-    // Used to send one-time events to the UI (like "Saved Successfully" or "Error")
     private val _eventFlow = MutableSharedFlow<UiEvent>()
     val eventFlow = _eventFlow.asSharedFlow()
+
+    private var getCategoriesJob: Job? = null
+
+    init {
+        loadCategories(TransactionType.EXPENSE)
+    }
 
     fun onEvent(event: AddTransactionEvent) {
         when (event) {
             is AddTransactionEvent.EnteredTitle -> _state.update { it.copy(title = event.value) }
             is AddTransactionEvent.EnteredAmount -> _state.update { it.copy(amount = event.value) }
-            is AddTransactionEvent.ChangeType -> _state.update { it.copy(type = event.value) }
+            is AddTransactionEvent.ChangeType -> {
+                _state.update { it.copy(type = event.value) }
+                loadCategories(event.value)
+            }
+            is AddTransactionEvent.SelectCategory -> _state.update { it.copy(category = event.value) }
             is AddTransactionEvent.SaveTransaction -> saveTransaction()
         }
+    }
+
+    private fun loadCategories(type: TransactionType) {
+        getCategoriesJob?.cancel()
+        getCategoriesJob = getCategoriesUseCase(type).onEach { categories ->
+            _state.update { state ->
+                state.copy(
+                    categories = categories,
+                    // Auto-select the first category if none is selected or list changed
+                    category = if (categories.isNotEmpty()) categories[0].name else ""
+                )
+            }
+        }.launchIn(viewModelScope)
     }
 
     private fun saveTransaction() {
@@ -67,5 +94,6 @@ sealed class AddTransactionEvent {
     data class EnteredTitle(val value: String) : AddTransactionEvent()
     data class EnteredAmount(val value: String) : AddTransactionEvent()
     data class ChangeType(val value: TransactionType) : AddTransactionEvent()
+    data class SelectCategory(val value: String) : AddTransactionEvent()
     data object SaveTransaction : AddTransactionEvent()
 }

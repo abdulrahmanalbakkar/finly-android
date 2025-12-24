@@ -13,6 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.finly.app.presentation.add_transaction.AddTransactionScreen
 import com.finly.app.presentation.home.HomeScreen
+import com.finly.app.presentation.manage_categories.ManageCategoriesScreen
 import com.finly.app.presentation.navigation.Screen
 import com.finly.app.ui.theme.FinlyTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -46,9 +47,17 @@ class MainActivity : ComponentActivity() {
                         // Route 2: Add Transaction Screen
                         composable(route = Screen.AddTransaction.route) {
                             AddTransactionScreen(
-                                onNavigateUp = {
-                                    navController.navigateUp()
+                                onNavigateUp = { navController.navigateUp() },
+                                onNavigateToCategoryManagement = {
+                                    navController.navigate(Screen.ManageCategories.route)
                                 }
+                            )
+                        }
+
+                        // Route 3: Manage Categories Screen
+                        composable(route = Screen.ManageCategories.route) {
+                            ManageCategoriesScreen(
+                                onNavigateUp = { navController.navigateUp() }
                             )
                         }
                     }

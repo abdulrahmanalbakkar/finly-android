@@ -1,0 +1,12 @@
+package com.finly.app.domain.repository
+
+import com.finly.app.domain.model.Transaction
+import kotlinx.coroutines.flow.Flow
+
+interface TransactionRepository {
+    fun getTransactions(): Flow<List<Transaction>>
+
+    suspend fun insertTransaction(transaction: Transaction)
+
+    suspend fun deleteTransaction(transaction: Transaction)
+}

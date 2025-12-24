@@ -1,0 +1,29 @@
+package com.finly.app.data.repository
+
+import com.finly.app.data.local.dao.TransactionDao
+import com.finly.app.data.local.entity.toDomain
+import com.finly.app.data.local.entity.toEntity
+import com.finly.app.domain.model.Transaction
+import com.finly.app.domain.repository.TransactionRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+class TransactionRepositoryImpl(
+    private val dao: TransactionDao
+) : TransactionRepository {
+
+    override fun getTransactions(): Flow<List<Transaction>> {
+        // We map the Database Entities to Domain Models here
+        return dao.getAllTransactions().map { entities ->
+            entities.map { it.toDomain() }
+        }
+    }
+
+    override suspend fun insertTransaction(transaction: Transaction) {
+        dao.insertTransaction(transaction.toEntity())
+    }
+
+    override suspend fun deleteTransaction(transaction: Transaction) {
+        dao.deleteTransaction(transaction.toEntity())
+    }
+}

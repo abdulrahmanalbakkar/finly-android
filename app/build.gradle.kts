@@ -66,6 +66,7 @@ dependencies {
     // --- Add Hilt ---
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    implementation(libs.androidx.hilt.navigation.compose)
 
     // --- Add Room ---
     implementation(libs.androidx.room.runtime)

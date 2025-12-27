@@ -7,5 +7,6 @@ data class UserPreferences(
     val defaultCurrencyCode: String = "USD",
     val favoriteCurrencyCodes: Set<String> = setOf("USD"),
     val languageCode: String = "system",
+    val theme: String = "system",
     val isFirstLaunch: Boolean = true
 )

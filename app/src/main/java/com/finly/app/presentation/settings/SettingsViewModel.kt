@@ -69,4 +69,16 @@ class SettingsViewModel @Inject constructor(
             }
         }
     }
+
+    fun setTheme(theme: String) {
+        viewModelScope.launch {
+            userPreferencesRepository.setTheme(theme)
+            val mode = when (theme) {
+                "light" -> AppCompatDelegate.MODE_NIGHT_NO
+                "dark" -> AppCompatDelegate.MODE_NIGHT_YES
+                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            }
+            AppCompatDelegate.setDefaultNightMode(mode)
+        }
+    }
 }

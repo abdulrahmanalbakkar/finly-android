@@ -24,6 +24,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val DEFAULT_CURRENCY_KEY = stringPreferencesKey("default_currency")
         val FAVORITE_CURRENCIES_KEY = stringSetPreferencesKey("favorite_currencies")
         val LANGUAGE_CODE_KEY = stringPreferencesKey("language_code")
+        val THEME_KEY = stringPreferencesKey("theme")
         val IS_FIRST_LAUNCH_KEY = booleanPreferencesKey("is_first_launch")
     }
 
@@ -33,6 +34,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 defaultCurrencyCode = preferences[DEFAULT_CURRENCY_KEY] ?: "USD",
                 favoriteCurrencyCodes = preferences[FAVORITE_CURRENCIES_KEY] ?: setOf("USD"),
                 languageCode = preferences[LANGUAGE_CODE_KEY] ?: "system",
+                theme = preferences[THEME_KEY] ?: "system",
                 isFirstLaunch = preferences[IS_FIRST_LAUNCH_KEY] ?: true
             )
         }
@@ -94,6 +96,12 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun setLanguage(code: String) {
         dataStore.edit { preferences ->
             preferences[LANGUAGE_CODE_KEY] = code
+        }
+    }
+
+    override suspend fun setTheme(theme: String) {
+        dataStore.edit { preferences ->
+            preferences[THEME_KEY] = theme
         }
     }
 }

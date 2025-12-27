@@ -41,6 +41,9 @@
     <string name="language_hint">تغيير اللغة من إعدادات الجهاز</string>
     <string name="search_currency_hint">بحث عن عملة</string>
     <string name="system_default">النظام الافتراضي</string>
+    <string name="theme_settings">المظهر</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">الدولار الأمريكي</string>

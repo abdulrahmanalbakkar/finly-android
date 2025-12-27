@@ -42,4 +42,10 @@ interface UserPreferencesRepository {
      * @param code Language code (e.g., "en", "tr", "ar") or "system" for system default.
      */
     suspend fun setLanguage(code: String)
+
+    /**
+     * Set the application theme.
+     * @param theme Theme mode ("system", "light", "dark").
+     */
+    suspend fun setTheme(theme: String)
 }

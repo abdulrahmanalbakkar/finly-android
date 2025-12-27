@@ -41,6 +41,9 @@
     <string name="language_hint">Change language in device settings</string>
     <string name="search_currency_hint">Search currency</string>
     <string name="system_default">System Default</string>
+    <string name="theme_settings">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">US Dollar</string>

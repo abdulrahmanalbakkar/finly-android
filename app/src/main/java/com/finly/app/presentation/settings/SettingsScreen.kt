@@ -198,6 +198,54 @@ fun SettingsScreen(
                         }
                     }
                 }
+
+                // Theme Settings Section
+                item {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = stringResource(R.string.theme_settings),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            val themes = listOf(
+                                "system" to stringResource(R.string.system_default),
+                                "light" to stringResource(R.string.theme_light),
+                                "dark" to stringResource(R.string.theme_dark)
+                            )
+
+                            themes.forEach { (code, name) ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .selectable(
+                                            selected = state.userPreferences.theme == code,
+                                            onClick = { viewModel.setTheme(code) },
+                                            role = Role.RadioButton
+                                        )
+                                        .padding(vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(
+                                        selected = state.userPreferences.theme == code,
+                                        onClick = null // Handled by Row selectable
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = name,
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

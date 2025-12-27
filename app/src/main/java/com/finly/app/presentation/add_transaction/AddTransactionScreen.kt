@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -115,48 +116,42 @@ fun AddTransactionScreen(
                         }
                     }
                     
-                    // Right Column (Category & Action)
+                            // Right Column (Category & Action)
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
+                        // Segmented Control (Income | Expense)
+                        TransactionTypeSegmentedControl(
+                            selectedType = state.type,
+                            onTypeSelected = { viewModel.onEvent(AddTransactionEvent.ChangeType(it)) }
+                        )
+
+                        // Category Dropdown Row
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(
-                                    selected = state.type == TransactionType.INCOME,
-                                    onClick = { viewModel.onEvent(AddTransactionEvent.ChangeType(TransactionType.INCOME)) }
-                                )
-                                Text(stringResource(R.string.income_label))
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(
-                                    selected = state.type == TransactionType.EXPENSE,
-                                    onClick = { viewModel.onEvent(AddTransactionEvent.ChangeType(TransactionType.EXPENSE)) }
-                                )
-                                Text(stringResource(R.string.expense_label))
-                            }
-                        }
-
-                        // Category Dropdown
-                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(modifier = Modifier.weight(1f)) {
                                 CategoryDropdown(
                                     selectedCategory = state.category,
-                                    categories = state.categories.map { it.name },
+                                    categories = state.categories.filter { it.type == state.type },
                                     onCategorySelected = { viewModel.onEvent(AddTransactionEvent.SelectCategory(it)) }
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
-                            IconButton(onClick = { onNavigateToCategoryManagement(state.type) }) {
-                                Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.manage_categories))
+                            IconButton(
+                                onClick = { onNavigateToCategoryManagement(state.type) }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Settings,
+                                    contentDescription = stringResource(R.string.manage_categories),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
                             }
                         }
-                        
-                        Spacer(modifier = Modifier.weight(1f)) // Push button to bottom if space allows
 
+                        // Save Button
                         Button(
                             onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction) },
                             modifier = Modifier.fillMaxWidth()
@@ -202,44 +197,39 @@ fun AddTransactionScreen(
                         )
                     }
 
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // Segmented Control (Income | Expense)
+                    TransactionTypeSegmentedControl(
+                        selectedType = state.type,
+                        onTypeSelected = { viewModel.onEvent(AddTransactionEvent.ChangeType(it)) }
+                    )
+
+                    // Category Dropdown Row
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(
-                                selected = state.type == TransactionType.INCOME,
-                                onClick = { viewModel.onEvent(AddTransactionEvent.ChangeType(TransactionType.INCOME)) }
-                            )
-                            Text(stringResource(R.string.income_label))
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(
-                                selected = state.type == TransactionType.EXPENSE,
-                                onClick = { viewModel.onEvent(AddTransactionEvent.ChangeType(TransactionType.EXPENSE)) }
-                            )
-                            Text(stringResource(R.string.expense_label))
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // This calls the function defined at the bottom of this file
-                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(modifier = Modifier.weight(1f)) {
                             CategoryDropdown(
                                 selectedCategory = state.category,
-                                categories = state.categories.map { it.name },
+                                categories = state.categories.filter { it.type == state.type },
                                 onCategorySelected = { viewModel.onEvent(AddTransactionEvent.SelectCategory(it)) }
                             )
                         }
                         Spacer(modifier = Modifier.width(8.dp))
-                        IconButton(onClick = { onNavigateToCategoryManagement(state.type) }) {
-                            Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.manage_categories))
+                        IconButton(
+                            onClick = { onNavigateToCategoryManagement(state.type) }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Settings,
+                                contentDescription = stringResource(R.string.manage_categories),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.weight(1f))
 
                     Button(
                         onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction) },
@@ -253,11 +243,66 @@ fun AddTransactionScreen(
     }
 }
 
+@Composable
+fun TransactionTypeSegmentedControl(
+    selectedType: TransactionType,
+    onTypeSelected: (TransactionType) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        // Income Button
+        val isIncome = selectedType == TransactionType.INCOME
+        val incomeColor = if (isIncome) com.finly.app.ui.theme.IncomeGreen else MaterialTheme.colorScheme.surfaceVariant
+        val incomeContentColor = if (isIncome) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+        
+        Surface(
+            onClick = { onTypeSelected(TransactionType.INCOME) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            shape = MaterialTheme.shapes.medium,
+            color = incomeColor,
+            border = if (!isIncome) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha=0.5f)) else null
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    text = stringResource(R.string.income_label).uppercase(),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = incomeContentColor
+                )
+            }
+        }
+
+        // Expense Button
+        val isExpense = selectedType == TransactionType.EXPENSE
+        val expenseColor = if (isExpense) com.finly.app.ui.theme.ExpenseRed else MaterialTheme.colorScheme.surfaceVariant
+        val expenseContentColor = if (isExpense) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+
+        Surface(
+            onClick = { onTypeSelected(TransactionType.EXPENSE) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            shape = MaterialTheme.shapes.medium,
+            color = expenseColor,
+            border = if (!isExpense) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha=0.5f)) else null
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    text = stringResource(R.string.expense_label).uppercase(),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = expenseContentColor
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryDropdown(
     selectedCategory: String,
-    categories: List<String>,
+    categories: List<com.finly.app.domain.model.Category>,
     onCategorySelected: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -290,9 +335,9 @@ fun CategoryDropdown(
             } else {
                 categories.forEach { category ->
                     DropdownMenuItem(
-                        text = { Text(getLocalizedCategoryName(category)) },
+                        text = { Text(getLocalizedCategoryName(category.name)) },
                         onClick = {
-                            onCategorySelected(category)
+                            onCategorySelected(category.name)
                             expanded = false
                         },
                         contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding

@@ -51,7 +51,7 @@ class AddTransactionViewModel @Inject constructor(
             loadTransaction(transactionId)
         } else {
             // Default load for new transaction
-            loadCategories(TransactionType.EXPENSE)
+            loadCategories() // Load all
             loadCurrencies()
         }
     }
@@ -71,7 +71,7 @@ class AddTransactionViewModel @Inject constructor(
                     )
                 }
                 // Also load categories for the *existing* type, and available currencies
-                loadCategories(txn.type)
+                loadCategories()
                 loadCurrencies() // Ensure currencies are loaded so dropdown works
             }
         }
@@ -99,48 +99,86 @@ class AddTransactionViewModel @Inject constructor(
             is AddTransactionEvent.EnteredTitle -> _state.update { it.copy(title = event.value) }
             is AddTransactionEvent.EnteredAmount -> _state.update { it.copy(amount = event.value) }
             is AddTransactionEvent.ChangeType -> {
-                _state.update { it.copy(type = event.value) }
-                loadCategories(event.value)
+                viewModelScope.launch {
+                    val newType = event.value
+                    val prefs = userPreferencesRepository.getUserPreferences().first()
+                    
+                    _state.update { state -> 
+                        val defaultId = if (newType == TransactionType.INCOME) prefs.defaultIncomeCategoryId else prefs.defaultExpenseCategoryId
+                        // Filter categories by new type first, then find default
+                        val relevantCategories = state.categories.filter { it.type == newType }
+                        val defaultCat = relevantCategories.find { it.id == defaultId } 
+                                       ?: relevantCategories.firstOrNull()
+                        
+                        state.copy(
+                            type = newType,
+                            category = defaultCat?.name ?: ""
+                        )
+                    }
+                }
             }
-            is AddTransactionEvent.SelectCategory -> _state.update { it.copy(category = event.value) }
+            is AddTransactionEvent.SelectCategory -> {
+                // Find category to get its type
+                val selectedCat = _state.value.categories.find { it.name == event.value }
+                _state.update { 
+                    it.copy(
+                        category = event.value,
+                        type = selectedCat?.type ?: it.type // Auto-update type
+                    ) 
+                }
+            }
             is AddTransactionEvent.SelectCurrency -> _state.update { it.copy(selectedCurrencyCode = event.value) }
             is AddTransactionEvent.SaveTransaction -> saveTransaction()
             is AddTransactionEvent.DeleteTransaction -> deleteTransaction()
         }
     }
 
-    private fun loadCategories(type: TransactionType) {
+    private fun loadCategories(type: TransactionType? = null) {
+        // We now load ALL categories and combine them
+        // Cancel previous job if any
         getCategoriesJob?.cancel()
-        getCategoriesJob = getCategoriesUseCase(type).onEach { categories ->
-            val prefs = userPreferencesRepository.getUserPreferences().first()
-            val defaultId = if (type == TransactionType.INCOME) prefs.defaultIncomeCategoryId else prefs.defaultExpenseCategoryId
+        
+        getCategoriesJob = viewModelScope.launch {
+            val incomeFlow = getCategoriesUseCase(TransactionType.INCOME)
+            val expenseFlow = getCategoriesUseCase(TransactionType.EXPENSE)
             
-            // If editing, we keep the loaded category. 
-            // If creating new (currentTransactionId == null), we auto-select default.
-            // However, `loadTransaction` updates state.category. 
-            // This flow might overwrite it if we are not careful.
-            
-            _state.update { state ->
-                val categoryToSelect = if (currentTransactionId != null) {
-                    // In edit mode, if the current category is valid in this list, keep it. 
-                    // But if user *switched type* during edit, we might need default.
-                    // For now, simpler logic:
-                    if (state.category.isNotEmpty() && categories.any { it.name == state.category }) {
-                        state.category
-                    } else {
-                         if (categories.isNotEmpty()) categories.find { it.id == defaultId }?.name ?: categories[0].name else ""
+            // Combine flows
+            kotlinx.coroutines.flow.combine(incomeFlow, expenseFlow) { income, expense ->
+                income + expense
+            }.collect { allCategories ->
+                val prefs = userPreferencesRepository.getUserPreferences().first()
+                // Default logic needs adjustment since we don't have a specific type selected initially potentially
+                // Or we stick to Expense default if new.
+                
+                _state.update { state ->
+                    // Auto-select logic if new transaction
+                    var categoryToSelect = state.category
+                    
+                    if (currentTransactionId == null && state.category.isEmpty()) {
+                         // Default to Expense's default category if available, else first available
+                         val defaultExpenseId = prefs.defaultExpenseCategoryId
+                         val defaultCat = allCategories.find { it.id == defaultExpenseId } 
+                                       ?: allCategories.find { it.type == TransactionType.EXPENSE }
+                                       ?: allCategories.firstOrNull()
+                         
+                         if (defaultCat != null) {
+                             categoryToSelect = defaultCat.name
+                             // Ensure type matches
+                             // But we can't update type here easily without triggering loop if we aren't careful?
+                             // Actually we can just set it in state.
+                         }
                     }
-                } else {
-                    // New Transaction Mode
-                     if (categories.isNotEmpty()) categories.find { it.id == defaultId }?.name ?: categories[0].name else ""
+                    
+                    // If we found a default and type is not set or mismatch, we should probably align type?
+                    // But init block handles initial type.
+                    
+                    state.copy(
+                        categories = allCategories,
+                        category = categoryToSelect
+                    )
                 }
-
-                state.copy(
-                    categories = categories,
-                    category = categoryToSelect
-                )
             }
-        }.launchIn(viewModelScope)
+        }
     }
 
     private fun saveTransaction() {

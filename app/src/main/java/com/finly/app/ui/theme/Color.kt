@@ -26,6 +26,10 @@ val OnErrorLight = Color(0xFFFFFFFF)
 val ErrorContainerLight = Color(0xFFFFDAD6)
 val OnErrorContainerLight = Color(0xFF410002)
 
+// Semantic Transaction Colors
+val IncomeGreen = GreenPrimaryLight // #00bf63
+val ExpenseRed = ErrorLight // #BA1A1A
+
 val BackgroundLight = Color(0xFFFFFFFF) // Pure White
 val OnBackgroundLight = Color(0xFF191C1A)
 val SurfaceLight = Color(0xFFFFFFFF) // Pure White

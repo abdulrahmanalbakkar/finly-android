@@ -26,6 +26,8 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val LANGUAGE_CODE_KEY = stringPreferencesKey("language_code")
         val THEME_KEY = stringPreferencesKey("theme")
         val IS_FIRST_LAUNCH_KEY = booleanPreferencesKey("is_first_launch")
+        val DEFAULT_INCOME_CATEGORY_ID_KEY = androidx.datastore.preferences.core.intPreferencesKey("default_income_category_id")
+        val DEFAULT_EXPENSE_CATEGORY_ID_KEY = androidx.datastore.preferences.core.intPreferencesKey("default_expense_category_id")
     }
 
     override fun getUserPreferences(): Flow<UserPreferences> {
@@ -35,7 +37,9 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 favoriteCurrencyCodes = preferences[FAVORITE_CURRENCIES_KEY] ?: setOf("USD"),
                 languageCode = preferences[LANGUAGE_CODE_KEY] ?: "system",
                 theme = preferences[THEME_KEY] ?: "system",
-                isFirstLaunch = preferences[IS_FIRST_LAUNCH_KEY] ?: true
+                isFirstLaunch = preferences[IS_FIRST_LAUNCH_KEY] ?: true,
+                defaultIncomeCategoryId = preferences[DEFAULT_INCOME_CATEGORY_ID_KEY],
+                defaultExpenseCategoryId = preferences[DEFAULT_EXPENSE_CATEGORY_ID_KEY]
             )
         }
     }
@@ -102,6 +106,15 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun setTheme(theme: String) {
         dataStore.edit { preferences ->
             preferences[THEME_KEY] = theme
+        }
+    }
+
+    override suspend fun setDefaultCategory(type: com.finly.app.domain.model.TransactionType, categoryId: Int) {
+        dataStore.edit { preferences ->
+            when (type) {
+                com.finly.app.domain.model.TransactionType.INCOME -> preferences[DEFAULT_INCOME_CATEGORY_ID_KEY] = categoryId
+                com.finly.app.domain.model.TransactionType.EXPENSE -> preferences[DEFAULT_EXPENSE_CATEGORY_ID_KEY] = categoryId
+            }
         }
     }
 }

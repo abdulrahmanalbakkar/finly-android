@@ -15,20 +15,22 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import java.util.Collections
+import com.finly.app.domain.repository.UserPreferencesRepository
 
 @HiltViewModel
 class ManageCategoriesViewModel @Inject constructor(
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val addCategoryUseCase: AddCategoryUseCase,
-    private val deleteCategoryUseCase: DeleteCategoryUseCase
+    private val deleteCategoryUseCase: DeleteCategoryUseCase,
+    private val categoryRepository: com.finly.app.domain.repository.CategoryRepository,
+    private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ManageCategoriesState())
     val state = _state.asStateFlow()
 
-    init {
-        loadCategories()
-    }
+    private var loadCategoriesJob: kotlinx.coroutines.Job? = null
 
     fun onEvent(event: ManageCategoriesEvent) {
         when (event) {
@@ -36,9 +38,11 @@ class ManageCategoriesViewModel @Inject constructor(
                 _state.update { it.copy(selectedTab = event.type) }
                 loadCategories()
             }
+
             is ManageCategoriesEvent.EnteredCategoryName -> {
                 _state.update { it.copy(newCategoryName = event.name) }
             }
+
             is ManageCategoriesEvent.AddCategory -> {
                 viewModelScope.launch {
                     val newCategory = Category(
@@ -49,25 +53,54 @@ class ManageCategoriesViewModel @Inject constructor(
                     _state.update { it.copy(newCategoryName = "") } // Clear input
                 }
             }
+
             is ManageCategoriesEvent.DeleteCategory -> {
                 viewModelScope.launch {
                     deleteCategoryUseCase(event.category)
+                }
+            }
+
+            is ManageCategoriesEvent.SetDefaultCategory -> {
+                viewModelScope.launch {
+                    userPreferencesRepository.setDefaultCategory(
+                        event.category.type,
+                        event.category.id
+                    )
                 }
             }
         }
     }
 
     private fun loadCategories() {
-        getCategoriesUseCase(_state.value.selectedTab).onEach { list ->
-            _state.update { it.copy(categories = list) }
-        }.launchIn(viewModelScope)
+        loadCategoriesJob?.cancel()
+        loadCategoriesJob = getCategoriesUseCase(_state.value.selectedTab)
+            .onEach { list ->
+                _state.update { it.copy(categories = list) }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    init {
+        loadCategories()
+        viewModelScope.launch {
+            userPreferencesRepository.getUserPreferences().collect { prefs ->
+                _state.update {
+                    it.copy(
+                        defaultIncomeCategoryId = prefs.defaultIncomeCategoryId,
+                        defaultExpenseCategoryId = prefs.defaultExpenseCategoryId
+                    )
+                }
+            }
+        }
     }
 }
 
 data class ManageCategoriesState(
     val selectedTab: TransactionType = TransactionType.EXPENSE,
     val categories: List<Category> = emptyList(),
-    val newCategoryName: String = ""
+    val newCategoryName: String = "",
+    val defaultIncomeCategoryId: Int? = null,
+    val defaultExpenseCategoryId: Int? = null
 )
 
 sealed class ManageCategoriesEvent {
@@ -75,4 +108,5 @@ sealed class ManageCategoriesEvent {
     data class EnteredCategoryName(val name: String) : ManageCategoriesEvent()
     data object AddCategory : ManageCategoriesEvent()
     data class DeleteCategory(val category: Category) : ManageCategoriesEvent()
+    data class SetDefaultCategory(val category: Category) : ManageCategoriesEvent()
 }

@@ -74,11 +74,18 @@ class AddTransactionViewModel @Inject constructor(
     private fun loadCategories(type: TransactionType) {
         getCategoriesJob?.cancel()
         getCategoriesJob = getCategoriesUseCase(type).onEach { categories ->
+            val prefs = userPreferencesRepository.getUserPreferences().first()
+            val defaultId = if (type == TransactionType.INCOME) prefs.defaultIncomeCategoryId else prefs.defaultExpenseCategoryId
+            
+            val initialCategory = if (categories.isNotEmpty()) {
+                 categories.find { it.id == defaultId }?.name ?: categories[0].name
+            } else ""
+
             _state.update { state ->
                 state.copy(
                     categories = categories,
-                    // Auto-select the first category if none is selected or list changed
-                    category = if (categories.isNotEmpty()) categories[0].name else ""
+                    // Auto-select the user's default category, or the first one if not set/found
+                    category = initialCategory
                 )
             }
         }.launchIn(viewModelScope)

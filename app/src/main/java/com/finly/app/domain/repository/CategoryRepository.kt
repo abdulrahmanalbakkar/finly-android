@@ -7,5 +7,6 @@ import kotlinx.coroutines.flow.Flow
 interface CategoryRepository {
     fun getCategories(type: TransactionType): Flow<List<Category>>
     suspend fun insertCategory(category: Category)
+    suspend fun updateCategory(category: Category)
     suspend fun deleteCategory(category: Category)
 }

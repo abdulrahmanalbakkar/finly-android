@@ -71,11 +71,21 @@ object AppModule {
                     CoroutineScope(Dispatchers.IO).launch {
                         val dao = categoryDaoProvider.get()
 
-                        val expenseEntities = CategoryConstants.expenseCategories.map {
-                            CategoryEntity(name = it, type = TransactionType.EXPENSE.name)
+                        val expenseEntities = CategoryConstants.expenseCategories.mapIndexed { index, name ->
+                            CategoryEntity(
+                                name = name, 
+                                type = TransactionType.EXPENSE.name,
+                                isDefault = true,
+                                sortOrder = index
+                            )
                         }
-                        val incomeEntities = CategoryConstants.incomeCategories.map {
-                            CategoryEntity(name = it, type = TransactionType.INCOME.name)
+                        val incomeEntities = CategoryConstants.incomeCategories.mapIndexed { index, name ->
+                            CategoryEntity(
+                                name = name, 
+                                type = TransactionType.INCOME.name,
+                                isDefault = true,
+                                sortOrder = index
+                            )
                         }
 
                         dao.insertAll(expenseEntities + incomeEntities)

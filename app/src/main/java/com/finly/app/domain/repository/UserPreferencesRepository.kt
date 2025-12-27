@@ -48,4 +48,9 @@ interface UserPreferencesRepository {
      * @param theme Theme mode ("system", "light", "dark").
      */
     suspend fun setTheme(theme: String)
+
+    /**
+     * Set the default category ID for a specific transaction type.
+     */
+    suspend fun setDefaultCategory(type: com.finly.app.domain.model.TransactionType, categoryId: Int)
 }

@@ -24,6 +24,10 @@ class CategoryRepositoryImpl @Inject constructor(
         dao.insertCategory(category.toEntity())
     }
 
+    override suspend fun updateCategory(category: Category) {
+        dao.update(category.toEntity())
+    }
+
     override suspend fun deleteCategory(category: Category) {
         dao.deleteCategory(category.toEntity())
     }

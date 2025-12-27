@@ -21,6 +21,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
 import com.finly.app.domain.model.Category
 import com.finly.app.domain.model.TransactionType
+import com.finly.app.common.getLocalizedCategoryName
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -114,7 +115,7 @@ fun CategoryItem(category: Category, onDelete: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(text = category.name, style = MaterialTheme.typography.bodyLarge)
+            Text(text = getLocalizedCategoryName(category.name), style = MaterialTheme.typography.bodyLarge)
             IconButton(onClick = onDelete) {
                 Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.Gray)
             }

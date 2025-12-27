@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.sp
 import com.finly.app.R
 import com.finly.app.common.CurrencyFormatter
 import com.finly.app.common.DateUtils
+import com.finly.app.common.getLocalizedCategoryName
 import com.finly.app.domain.model.Currency
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
@@ -47,7 +48,7 @@ fun TransactionItem(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = transaction.category,
+                    text = getLocalizedCategoryName(transaction.category),
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -167,7 +167,7 @@ fun SettingsScreen(
                                 showCurrencySheet = true
                             }
                         ) {
-                            Text("Manage")
+                            Text(stringResource(R.string.manage))
                         }
                     }
                 }

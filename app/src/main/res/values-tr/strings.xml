@@ -27,6 +27,7 @@
     <string name="manage_categories_title">Kategorileri Yönet</string>
     <string name="new_category_hint">Yeni Kategori Adı</string>
     <string name="add">Ekle</string>
+    <string name="manage">Yönet</string>
 
     <!-- Settings Screen -->
     <string name="settings_title">Ayarlar</string>
@@ -36,6 +37,7 @@
     <string name="select_currency">Para Birimi Seç</string>
     <string name="language_settings">Dil Ayarları</string>
     <string name="language_hint">Dili cihaz ayarlarından değiştirin</string>
+    <string name="search_currency_hint">Para birimi ara</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">ABD Doları</string>

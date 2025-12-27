@@ -66,7 +66,7 @@ fun CurrencySelectionSheet(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Search currency") },
+            placeholder = { Text(stringResource(R.string.search_currency_hint)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             singleLine = true
         )

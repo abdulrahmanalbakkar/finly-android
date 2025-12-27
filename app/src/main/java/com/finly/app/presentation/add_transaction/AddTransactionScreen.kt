@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
 import com.finly.app.domain.model.TransactionType
+import com.finly.app.common.getLocalizedCategoryName
 import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -161,7 +162,7 @@ fun CategoryDropdown(
                 .menuAnchor()
                 .fillMaxWidth(),
             readOnly = true,
-            value = selectedCategory,
+            value = getLocalizedCategoryName(selectedCategory),
             onValueChange = {},
             label = { Text(stringResource(R.string.category_hint)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
@@ -179,7 +180,7 @@ fun CategoryDropdown(
             } else {
                 categories.forEach { category ->
                     DropdownMenuItem(
-                        text = { Text(category) },
+                        text = { Text(getLocalizedCategoryName(category)) },
                         onClick = {
                             onCategorySelected(category)
                             expanded = false

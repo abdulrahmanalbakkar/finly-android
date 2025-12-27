@@ -27,6 +27,7 @@
     <string name="manage_categories_title">إدارة الفئات</string>
     <string name="new_category_hint">اسم الفئة الجديدة</string>
     <string name="add">إضافة</string>
+    <string name="manage">إدارة</string>
 
     <!-- Settings Screen -->
     <string name="settings_title">الإعدادات</string>
@@ -36,6 +37,7 @@
     <string name="select_currency">اختر العملة</string>
     <string name="language_settings">إعدادات اللغة</string>
     <string name="language_hint">تغيير اللغة من إعدادات الجهاز</string>
+    <string name="search_currency_hint">بحث عن عملة</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">الدولار الأمريكي</string>

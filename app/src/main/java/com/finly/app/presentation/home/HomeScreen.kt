@@ -42,7 +42,11 @@ fun HomeScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onNavigateToAddTransaction) {
+            FloatingActionButton(
+                onClick = onNavigateToAddTransaction,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_transaction))
             }
         }
@@ -108,7 +112,7 @@ fun HomeScreen(
 private fun CurrencyBalanceCard(currencyBalance: CurrencyBalance) {
     Card(
         modifier = Modifier.width(200.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -120,7 +124,7 @@ private fun CurrencyBalanceCard(currencyBalance: CurrencyBalance) {
             Text(
                 CurrencyFormatter.formatSimple(currencyBalance.balance, currencyBalance.currency),
                 style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+                color = MaterialTheme.colorScheme.onPrimary
             )
             Spacer(modifier = Modifier.height(8.dp))
             Row(
@@ -130,12 +134,12 @@ private fun CurrencyBalanceCard(currencyBalance: CurrencyBalance) {
                 Text(
                     "+${CurrencyFormatter.formatSimple(currencyBalance.income, currencyBalance.currency)}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 Text(
                     "-${CurrencyFormatter.formatSimple(currencyBalance.expense, currencyBalance.currency)}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
             }
         }

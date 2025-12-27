@@ -56,70 +56,77 @@ fun ManageCategoriesScreen(
             )
         }
     ) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
+                .padding(padding),
+            contentAlignment = Alignment.TopCenter // Center content if constrained
         ) {
-            // 1. Tabs (Income vs Expense)
-            TabRow(selectedTabIndex = if (state.selectedTab == TransactionType.INCOME) 0 else 1) {
-                Tab(
-                    selected = state.selectedTab == TransactionType.INCOME,
-                    onClick = { viewModel.onEvent(ManageCategoriesEvent.ChangeTab(TransactionType.INCOME)) },
-                    text = { Text(stringResource(R.string.income_label)) }
-                )
-                Tab(
-                    selected = state.selectedTab == TransactionType.EXPENSE,
-                    onClick = { viewModel.onEvent(ManageCategoriesEvent.ChangeTab(TransactionType.EXPENSE)) },
-                    text = { Text(stringResource(R.string.expense_label)) }
-                )
-            }
-
-            // 2. The List
-            val categories = state.categories
-            val storedDefaultId = if (state.selectedTab == TransactionType.INCOME) state.defaultIncomeCategoryId else state.defaultExpenseCategoryId
-            // If no default is saved, we visually select the first one (implicit default)
-            val currentDefaultId = storedDefaultId ?: categories.firstOrNull()?.id
-            
-            LazyColumn(
+            Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .fillMaxSize()
+                    .widthIn(max = 600.dp) // Constrain width for landscape/tablets
             ) {
-                items(items = categories, key = { it.id }) { category ->
-                    CategoryItem(
-                        category = category,
-                        isDefault = category.isDefault, // This is 'system default' (protected)
-                        isUserDefault = category.id == currentDefaultId, // This is 'user preferred'
-                        onDelete = { viewModel.onEvent(ManageCategoriesEvent.DeleteCategory(category)) },
-                        onSetDefault = { viewModel.onEvent(ManageCategoriesEvent.SetDefaultCategory(category)) }
+                // 1. Tabs (Income vs Expense)
+                TabRow(selectedTabIndex = if (state.selectedTab == TransactionType.INCOME) 0 else 1) {
+                    Tab(
+                        selected = state.selectedTab == TransactionType.INCOME,
+                        onClick = { viewModel.onEvent(ManageCategoriesEvent.ChangeTab(TransactionType.INCOME)) },
+                        text = { Text(stringResource(R.string.income_label)) }
+                    )
+                    Tab(
+                        selected = state.selectedTab == TransactionType.EXPENSE,
+                        onClick = { viewModel.onEvent(ManageCategoriesEvent.ChangeTab(TransactionType.EXPENSE)) },
+                        text = { Text(stringResource(R.string.expense_label)) }
                     )
                 }
-            }
 
-            // 3. Add New Section
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)
-                    .padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = state.newCategoryName,
-                    onValueChange = { viewModel.onEvent(ManageCategoriesEvent.EnteredCategoryName(it)) },
-                    placeholder = { Text(stringResource(R.string.new_category_hint)) },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                IconButton(
-                    onClick = { viewModel.onEvent(ManageCategoriesEvent.AddCategory) },
-                    enabled = state.newCategoryName.isNotBlank()
+                // 2. The List
+                val categories = state.categories
+                val storedDefaultId = if (state.selectedTab == TransactionType.INCOME) state.defaultIncomeCategoryId else state.defaultExpenseCategoryId
+                // If no default is saved, we visually select the first one (implicit default)
+                val currentDefaultId = storedDefaultId ?: categories.firstOrNull()?.id
+                
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add))
+                    items(items = categories, key = { it.id }) { category ->
+                        CategoryItem(
+                            category = category,
+                            isDefault = category.isDefault, // This is 'system default' (protected)
+                            isUserDefault = category.id == currentDefaultId, // This is 'user preferred'
+                            onDelete = { viewModel.onEvent(ManageCategoriesEvent.DeleteCategory(category)) },
+                            onSetDefault = { viewModel.onEvent(ManageCategoriesEvent.SetDefaultCategory(category)) }
+                        )
+                    }
+                }
+
+                // 3. Add New Section
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)
+                        .padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = state.newCategoryName,
+                        onValueChange = { viewModel.onEvent(ManageCategoriesEvent.EnteredCategoryName(it)) },
+                        placeholder = { Text(stringResource(R.string.new_category_hint)) },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    IconButton(
+                        onClick = { viewModel.onEvent(ManageCategoriesEvent.AddCategory) },
+                        enabled = state.newCategoryName.isNotBlank()
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add))
+                    }
                 }
             }
         }

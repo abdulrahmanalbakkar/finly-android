@@ -51,56 +51,94 @@ fun HomeScreen(
             }
         }
     ) { paddingValues ->
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp)
         ) {
-            // Per-Currency Balance Cards
-            Text(stringResource(R.string.total_balance), style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.height(8.dp))
+            val isLandscape = maxWidth >= 600.dp
             
-            if (state.currencyBalances.isEmpty()) {
-                // No transactions yet - show empty state
-                Card(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            if (isLandscape) {
+                // Landscape Layout (Two Pane)
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            "0.00",
-                            style = MaterialTheme.typography.displayMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                    // Left Pane: Balance Cards
+                    Column(
+                        modifier = Modifier
+                            .weight(0.4f)
+                            .fillMaxHeight()
+                    ) {
+                        Text(stringResource(R.string.total_balance), style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        
+                        // Vertical list of cards for landscape
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            contentPadding = PaddingValues(bottom = 80.dp)
+                        ) {
+                            if (state.currencyBalances.isEmpty()) {
+                                item {
+                                    EmptyBalanceCard()
+                                }
+                            } else {
+                                items(state.currencyBalances) { currencyBalance ->
+                                    CurrencyBalanceCard(currencyBalance = currencyBalance, modifier = Modifier.fillMaxWidth())
+                                }
+                            }
+                        }
+                    }
+                    
+                    // Right Pane: Recent Transactions
+                    Column(
+                        modifier = Modifier
+                            .weight(0.6f)
+                            .fillMaxHeight()
+                    ) {
+                        Text(stringResource(R.string.recent_transactions), style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        
+                        TransactionList(
+                            transactions = state.transactions,
+                            onTransactionClick = onNavigateToAddTransaction
                         )
                     }
                 }
             } else {
-                // Show horizontal scroll of currency balance cards
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(bottom = 16.dp)
+                // Portrait Layout (Original)
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp)
                 ) {
-                    items(state.currencyBalances) { currencyBalance ->
-                        CurrencyBalanceCard(currencyBalance = currencyBalance)
+                    // Per-Currency Balance Cards
+                    Text(stringResource(R.string.total_balance), style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    
+                    if (state.currencyBalances.isEmpty()) {
+                        EmptyBalanceCard()
+                    } else {
+                        // Show horizontal scroll of currency balance cards
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.padding(bottom = 16.dp)
+                        ) {
+                            items(state.currencyBalances) { currencyBalance ->
+                                CurrencyBalanceCard(currencyBalance = currencyBalance)
+                            }
+                        }
                     }
-                }
-            }
 
-            Text(stringResource(R.string.recent_transactions), style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.height(8.dp))
+                    Text(stringResource(R.string.recent_transactions), style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(8.dp))
 
-            // The List
-            LazyColumn(
-                contentPadding = PaddingValues(bottom = 80.dp) // Space for FAB
-            ) {
-                items(state.transactions) { transaction ->
-                    // Get the currency for this specific transaction
-                    val transactionCurrency = CurrencyConstants.getCurrencyByCode(transaction.currencyCode)
-                    TransactionItem(
-                        transaction = transaction,
-                        currency = transactionCurrency,
-                        onClick = { onNavigateToAddTransaction(transaction.id) }
+                    // The List
+                    TransactionList(
+                        transactions = state.transactions,
+                        onTransactionClick = onNavigateToAddTransaction
                     )
                 }
             }
@@ -109,9 +147,48 @@ fun HomeScreen(
 }
 
 @Composable
-private fun CurrencyBalanceCard(currencyBalance: CurrencyBalance) {
+fun EmptyBalanceCard() {
     Card(
-        modifier = Modifier.width(200.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                "0.00",
+                style = MaterialTheme.typography.displayMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+fun TransactionList(
+    transactions: List<com.finly.app.domain.model.Transaction>,
+    onTransactionClick: (Int) -> Unit
+) {
+    LazyColumn(
+        contentPadding = PaddingValues(bottom = 80.dp) // Space for FAB
+    ) {
+        items(transactions) { transaction ->
+            // Get the currency for this specific transaction
+            val transactionCurrency = CurrencyConstants.getCurrencyByCode(transaction.currencyCode)
+            TransactionItem(
+                transaction = transaction,
+                currency = transactionCurrency,
+                onClick = { onTransactionClick(transaction.id) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun CurrencyBalanceCard(
+    currencyBalance: CurrencyBalance,
+    modifier: Modifier = Modifier.width(200.dp)
+) {
+    Card(
+        modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {

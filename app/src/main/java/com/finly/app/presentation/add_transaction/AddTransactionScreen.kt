@@ -64,88 +64,190 @@ fun AddTransactionScreen(
             )
         }
     ) { paddingValues ->
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(16.dp)
         ) {
-            OutlinedTextField(
-                value = state.title,
-                onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
-                label = { Text(stringResource(R.string.title_hint)) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
-            )
+            val isLandscape = maxWidth >= 600.dp
+            
+            if (isLandscape) {
+                // Landscape: Two Columns
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    // Left Column (Details)
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = state.title,
+                            onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
+                            label = { Text(stringResource(R.string.title_hint)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
 
-            // Amount + Currency Row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = state.amount,
-                    onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredAmount(it)) },
-                    label = { Text(stringResource(R.string.amount_hint)) },
-                    modifier = Modifier.weight(1f),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true
-                )
-                
-                // Currency Dropdown
-                CurrencyDropdown(
-                    selectedCurrencyCode = state.selectedCurrencyCode,
-                    availableCurrencies = state.availableCurrencies,
-                    onCurrencySelected = { viewModel.onEvent(AddTransactionEvent.SelectCurrency(it)) }
-                )
-            }
+                        // Amount + Currency Row
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OutlinedTextField(
+                                value = state.amount,
+                                onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredAmount(it)) },
+                                label = { Text(stringResource(R.string.amount_hint)) },
+                                modifier = Modifier.weight(1f),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true
+                            )
+                            
+                            // Currency Dropdown
+                            CurrencyDropdown(
+                                selectedCurrencyCode = state.selectedCurrencyCode,
+                                availableCurrencies = state.availableCurrencies,
+                                onCurrencySelected = { viewModel.onEvent(AddTransactionEvent.SelectCurrency(it)) }
+                            )
+                        }
+                    }
+                    
+                    // Right Column (Category & Action)
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(
+                                    selected = state.type == TransactionType.INCOME,
+                                    onClick = { viewModel.onEvent(AddTransactionEvent.ChangeType(TransactionType.INCOME)) }
+                                )
+                                Text(stringResource(R.string.income_label))
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(
+                                    selected = state.type == TransactionType.EXPENSE,
+                                    onClick = { viewModel.onEvent(AddTransactionEvent.ChangeType(TransactionType.EXPENSE)) }
+                                )
+                                Text(stringResource(R.string.expense_label))
+                            }
+                        }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(
-                        selected = state.type == TransactionType.INCOME,
-                        onClick = { viewModel.onEvent(AddTransactionEvent.ChangeType(TransactionType.INCOME)) }
+                        // Category Dropdown
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                CategoryDropdown(
+                                    selectedCategory = state.category,
+                                    categories = state.categories.map { it.name },
+                                    onCategorySelected = { viewModel.onEvent(AddTransactionEvent.SelectCategory(it)) }
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            IconButton(onClick = { onNavigateToCategoryManagement(state.type) }) {
+                                Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.manage_categories))
+                            }
+                        }
+                        
+                        Spacer(modifier = Modifier.weight(1f)) // Push button to bottom if space allows
+
+                        Button(
+                            onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(if (state.isEditing) stringResource(R.string.update_transaction) else stringResource(R.string.save_transaction))
+                        }
+                    }
+                }
+            } else {
+                // Portrait: Single Column
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    OutlinedTextField(
+                        value = state.title,
+                        onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
+                        label = { Text(stringResource(R.string.title_hint)) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
                     )
-                    Text(stringResource(R.string.income_label))
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(
-                        selected = state.type == TransactionType.EXPENSE,
-                        onClick = { viewModel.onEvent(AddTransactionEvent.ChangeType(TransactionType.EXPENSE)) }
-                    )
-                    Text(stringResource(R.string.expense_label))
-                }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                    // Amount + Currency Row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = state.amount,
+                            onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredAmount(it)) },
+                            label = { Text(stringResource(R.string.amount_hint)) },
+                            modifier = Modifier.weight(1f),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            singleLine = true
+                        )
+                        
+                        // Currency Dropdown
+                        CurrencyDropdown(
+                            selectedCurrencyCode = state.selectedCurrencyCode,
+                            availableCurrencies = state.availableCurrencies,
+                            onCurrencySelected = { viewModel.onEvent(AddTransactionEvent.SelectCurrency(it)) }
+                        )
+                    }
 
-            // This calls the function defined at the bottom of this file
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.weight(1f)) {
-                    CategoryDropdown(
-                        selectedCategory = state.category,
-                        categories = state.categories.map { it.name },
-                        onCategorySelected = { viewModel.onEvent(AddTransactionEvent.SelectCategory(it)) }
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(
+                                selected = state.type == TransactionType.INCOME,
+                                onClick = { viewModel.onEvent(AddTransactionEvent.ChangeType(TransactionType.INCOME)) }
+                            )
+                            Text(stringResource(R.string.income_label))
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(
+                                selected = state.type == TransactionType.EXPENSE,
+                                onClick = { viewModel.onEvent(AddTransactionEvent.ChangeType(TransactionType.EXPENSE)) }
+                            )
+                            Text(stringResource(R.string.expense_label))
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // This calls the function defined at the bottom of this file
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            CategoryDropdown(
+                                selectedCategory = state.category,
+                                categories = state.categories.map { it.name },
+                                onCategorySelected = { viewModel.onEvent(AddTransactionEvent.SelectCategory(it)) }
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        IconButton(onClick = { onNavigateToCategoryManagement(state.type) }) {
+                            Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.manage_categories))
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Button(
+                        onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (state.isEditing) stringResource(R.string.update_transaction) else stringResource(R.string.save_transaction))
+                    }
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                IconButton(onClick = { onNavigateToCategoryManagement(state.type) }) {
-                    Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.manage_categories))
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(if (state.isEditing) stringResource(R.string.update_transaction) else stringResource(R.string.save_transaction))
             }
         }
     }

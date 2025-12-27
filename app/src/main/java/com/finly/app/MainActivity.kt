@@ -53,6 +53,38 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             FinlyTheme {
+                val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+                val isLandscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                
+                // Handle System UI (Status Bar & Cutout)
+                LaunchedEffect(isLandscape) {
+                    val window = this@MainActivity.window
+                    val insetsController = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+
+                    if (isLandscape) {
+                        // Hide Status Bar
+                        insetsController.hide(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+                        insetsController.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        
+                        // Avoid Cutout (Don't let content flow into camera area in landscape)
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                            val params = window.attributes
+                            params.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
+                            window.attributes = params
+                        }
+                    } else {
+                        // Show Status Bar
+                        insetsController.show(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+                        
+                        // Allow Edge-to-Edge (Default)
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                            val params = window.attributes
+                            params.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                            window.attributes = params
+                        }
+                    }
+                }
+
                 // Set default currency based on locale on first launch
                 LaunchedEffect(Unit) {
                     val prefs = userPreferencesRepository.getUserPreferences().first()
@@ -78,13 +110,6 @@ class MainActivity : AppCompatActivity() {
                         composable(route = Screen.Home.route) {
                             HomeScreen(
                                 onNavigateToAddTransaction = { transactionId ->
-                                    val route = if (transactionId != null) {
-                                        "add_transaction_screen?transactionId=$transactionId"
-                                    } else {
-                                        "add_transaction_screen?transactionId=-1" // Explicitly pass default or leave empty if handled
-                                    }
-                                    // Cleaner: construct route using Screen object if possible, but manual string is easy here.
-                                    // Actually, let's just append param.
                                     navController.navigate(
                                         "add_transaction_screen?transactionId=${transactionId ?: -1}"
                                     )

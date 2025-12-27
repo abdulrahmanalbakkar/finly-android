@@ -73,7 +73,10 @@ fun SettingsScreen(
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateUp) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(
+                            Icons.Default.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
+                        )
                     }
                 }
             )
@@ -87,160 +90,179 @@ fun SettingsScreen(
                 CircularProgressIndicator()
             }
         } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.TopCenter
             ) {
-                // Unified Currency Settings Section
-                item {
-                    Text(
-                        text = stringResource(R.string.my_currencies),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                items(state.allCurrencies.filter { state.userPreferences.favoriteCurrencyCodes.contains(it.code) }) { currency ->
-                    val isDefault = currency.code == state.userPreferences.defaultCurrencyCode
-                    
-                    ListItem(
-                        headlineContent = { 
-                            Text("${currency.symbol} - ${currency.nameResId?.let { stringResource(it) } ?: currency.getDisplayName()}") 
-                        },
-                        supportingContent = { Text(currency.code) },
-                        leadingContent = {
-                            RadioButton(
-                                selected = isDefault,
-                                onClick = { viewModel.setDefaultCurrency(currency.code) }
-                            )
-                        },
-                        trailingContent = {
-                            IconButton(
-                                onClick = { viewModel.toggleFavoriteCurrency(currency.code) },
-                                enabled = !isDefault
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = stringResource(R.string.delete),
-                                    tint = if (isDefault) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f) else MaterialTheme.colorScheme.error
-                                )
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { viewModel.setDefaultCurrency(currency.code) }
-                    )
-                    Divider()
-                }
-
-                item {
-                    Button(
-                        onClick = {
-                            isMultiSelect = true
-                            showCurrencySheet = true
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.add_currency))
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .widthIn(max = 600.dp) // Constrain width
+                        .padding(paddingValues)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    // Unified Currency Settings Section
+                    item {
+                        Text(
+                            text = stringResource(R.string.my_currencies),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
-                }
 
-                // Language Settings Section
-                item {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = stringResource(R.string.language_settings),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
+                    items(state.allCurrencies.filter {
+                        state.userPreferences.favoriteCurrencyCodes.contains(
+                            it.code
+                        )
+                    }) { currency ->
+                        val isDefault = currency.code == state.userPreferences.defaultCurrencyCode
 
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            val languages = listOf(
-                                "system" to stringResource(R.string.system_default),
-                                "en" to "English",
-                                "tr" to "Türkçe",
-                                "ar" to "العربية"
-                            )
-
-                            languages.forEach { (code, name) ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .selectable(
-                                            selected = state.userPreferences.languageCode == code,
-                                            onClick = { viewModel.setLanguage(code) },
-                                            role = Role.RadioButton
-                                        )
-                                        .padding(vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                        ListItem(
+                            headlineContent = {
+                                Text(
+                                    "${currency.symbol} - ${
+                                        currency.nameResId?.let {
+                                            stringResource(
+                                                it
+                                            )
+                                        } ?: currency.getDisplayName()
+                                    }")
+                            },
+                            supportingContent = { Text(currency.code) },
+                            leadingContent = {
+                                RadioButton(
+                                    selected = isDefault,
+                                    onClick = { viewModel.setDefaultCurrency(currency.code) }
+                                )
+                            },
+                            trailingContent = {
+                                IconButton(
+                                    onClick = { viewModel.toggleFavoriteCurrency(currency.code) },
+                                    enabled = !isDefault
                                 ) {
-                                    RadioButton(
-                                        selected = state.userPreferences.languageCode == code,
-                                        onClick = null // Handled by Row selectable
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = stringResource(R.string.delete),
+                                        tint = if (isDefault) MaterialTheme.colorScheme.onSurface.copy(
+                                            alpha = 0.38f
+                                        ) else MaterialTheme.colorScheme.error
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = name,
-                                        style = MaterialTheme.typography.bodyLarge
-                                    )
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { viewModel.setDefaultCurrency(currency.code) }
+                        )
+                        Divider()
+                    }
+
+                    item {
+                        Button(
+                            onClick = {
+                                isMultiSelect = true
+                                showCurrencySheet = true
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.add_currency))
+                        }
+                    }
+
+                    // Language Settings Section
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.language_settings),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                val languages = listOf(
+                                    "system" to stringResource(R.string.system_default),
+                                    "en" to "English",
+                                    "tr" to "Türkçe",
+                                    "ar" to "العربية"
+                                )
+
+                                languages.forEach { (code, name) ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .selectable(
+                                                selected = state.userPreferences.languageCode == code,
+                                                onClick = { viewModel.setLanguage(code) },
+                                                role = Role.RadioButton
+                                            )
+                                            .padding(vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        RadioButton(
+                                            selected = state.userPreferences.languageCode == code,
+                                            onClick = null // Handled by Row selectable
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = name,
+                                            style = MaterialTheme.typography.bodyLarge
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
-                }
 
-                // Theme Settings Section
-                item {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = stringResource(R.string.theme_settings),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
+                    // Theme Settings Section
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.theme_settings),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
 
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            val themes = listOf(
-                                "system" to stringResource(R.string.system_default),
-                                "light" to stringResource(R.string.theme_light),
-                                "dark" to stringResource(R.string.theme_dark)
-                            )
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                val themes = listOf(
+                                    "system" to stringResource(R.string.system_default),
+                                    "light" to stringResource(R.string.theme_light),
+                                    "dark" to stringResource(R.string.theme_dark)
+                                )
 
-                            themes.forEach { (code, name) ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .selectable(
+                                themes.forEach { (code, name) ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .selectable(
+                                                selected = state.userPreferences.theme == code,
+                                                onClick = { viewModel.setTheme(code) },
+                                                role = Role.RadioButton
+                                            )
+                                            .padding(vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        RadioButton(
                                             selected = state.userPreferences.theme == code,
-                                            onClick = { viewModel.setTheme(code) },
-                                            role = Role.RadioButton
+                                            onClick = null // Handled by Row selectable
                                         )
-                                        .padding(vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    RadioButton(
-                                        selected = state.userPreferences.theme == code,
-                                        onClick = null // Handled by Row selectable
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = name,
-                                        style = MaterialTheme.typography.bodyLarge
-                                    )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = name,
+                                            style = MaterialTheme.typography.bodyLarge
+                                        )
+                                    }
                                 }
                             }
                         }

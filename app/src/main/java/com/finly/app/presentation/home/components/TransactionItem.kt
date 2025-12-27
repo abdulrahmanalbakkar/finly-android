@@ -25,7 +25,7 @@ import com.finly.app.domain.model.TransactionType
 fun TransactionItem(
     transaction: Transaction,
     currency: Currency?,
-    onDeleteClick: () -> Unit
+    onClick: () -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -33,7 +33,8 @@ fun TransactionItem(
             .padding(vertical = 4.dp),
         shape = RoundedCornerShape(8.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        onClick = onClick // Make card clickable
     ) {
         Row(
             modifier = Modifier
@@ -86,13 +87,7 @@ fun TransactionItem(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            IconButton(onClick = onDeleteClick) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = stringResource(R.string.delete),
-                    tint = Color.Gray
-                )
-            }
+
         }
     }
 }

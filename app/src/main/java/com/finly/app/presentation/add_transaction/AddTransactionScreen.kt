@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -47,10 +48,17 @@ fun AddTransactionScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.add_transaction_title)) },
+                title = { Text(if (state.isEditing) stringResource(R.string.edit_transaction_title) else stringResource(R.string.add_transaction_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateUp) {
                         Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                },
+                actions = {
+                    if (state.isEditing) {
+                        IconButton(onClick = { viewModel.onEvent(AddTransactionEvent.DeleteTransaction) }) {
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete), tint = MaterialTheme.colorScheme.error)
+                        }
                     }
                 }
             )
@@ -137,7 +145,7 @@ fun AddTransactionScreen(
                 onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction) },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(R.string.save_transaction))
+                Text(if (state.isEditing) stringResource(R.string.update_transaction) else stringResource(R.string.save_transaction))
             }
         }
     }

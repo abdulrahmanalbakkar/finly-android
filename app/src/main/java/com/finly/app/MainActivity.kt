@@ -77,8 +77,17 @@ class MainActivity : AppCompatActivity() {
                         // Route 1: Home Screen
                         composable(route = Screen.Home.route) {
                             HomeScreen(
-                                onNavigateToAddTransaction = {
-                                    navController.navigate(Screen.AddTransaction.route)
+                                onNavigateToAddTransaction = { transactionId ->
+                                    val route = if (transactionId != null) {
+                                        "add_transaction_screen?transactionId=$transactionId"
+                                    } else {
+                                        "add_transaction_screen?transactionId=-1" // Explicitly pass default or leave empty if handled
+                                    }
+                                    // Cleaner: construct route using Screen object if possible, but manual string is easy here.
+                                    // Actually, let's just append param.
+                                    navController.navigate(
+                                        "add_transaction_screen?transactionId=${transactionId ?: -1}"
+                                    )
                                 },
                                 onNavigateToSettings = {
                                     navController.navigate(Screen.Settings.route)
@@ -86,8 +95,16 @@ class MainActivity : AppCompatActivity() {
                             )
                         }
 
-                        // Route 2: Add Transaction Screen
-                        composable(route = Screen.AddTransaction.route) {
+                        // Route 2: Add Transaction Screen (Add or Edit)
+                        composable(
+                            route = Screen.AddTransaction.route,
+                            arguments = listOf(
+                                navArgument("transactionId") { 
+                                    defaultValue = -1 
+                                    type = androidx.navigation.NavType.IntType
+                                }
+                            )
+                        ) {
                             AddTransactionScreen(
                                 onNavigateUp = { navController.navigateUp() },
                                 onNavigateToCategoryManagement = { type ->

@@ -14,12 +14,14 @@
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">Add Transaction</string>
+    <string name="edit_transaction_title">Edit Transaction</string>
     <string name="back">Back</string>
     <string name="title_hint">Title</string>
     <string name="amount_hint">Amount</string>
     <string name="category_hint">Category</string>
     <string name="no_categories_found">No categories found</string>
     <string name="save_transaction">Save Transaction</string>
+    <string name="update_transaction">Update Transaction</string>
     <string name="manage_categories">Manage Categories</string>
     <string name="currency_label">Currency</string>
 

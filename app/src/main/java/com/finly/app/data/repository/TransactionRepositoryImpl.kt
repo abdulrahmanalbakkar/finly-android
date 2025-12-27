@@ -26,4 +26,8 @@ class TransactionRepositoryImpl(
     override suspend fun deleteTransaction(transaction: Transaction) {
         dao.deleteTransaction(transaction.toEntity())
     }
+
+    override suspend fun getTransactionById(id: Int): Transaction? {
+        return dao.getTransactionById(id)?.toDomain()
+    }
 }

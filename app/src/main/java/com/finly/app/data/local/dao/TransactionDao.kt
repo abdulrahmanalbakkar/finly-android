@@ -24,4 +24,7 @@ interface TransactionDao {
     // Simple search query
     @Query("SELECT * FROM transactions WHERE title LIKE '%' || :query || '%'")
     fun searchTransactions(query: String): Flow<List<TransactionEntity>>
+
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    suspend fun getTransactionById(id: Int): TransactionEntity?
 }

@@ -24,7 +24,7 @@ import com.finly.app.presentation.home.components.TransactionItem
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    onNavigateToAddTransaction: () -> Unit,
+    onNavigateToAddTransaction: (Int?) -> Unit,
     onNavigateToSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -43,7 +43,7 @@ fun HomeScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = onNavigateToAddTransaction,
+                onClick = { onNavigateToAddTransaction(null) },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
@@ -100,7 +100,7 @@ fun HomeScreen(
                     TransactionItem(
                         transaction = transaction,
                         currency = transactionCurrency,
-                        onDeleteClick = { viewModel.deleteTransaction(transaction) }
+                        onClick = { onNavigateToAddTransaction(transaction.id) }
                     )
                 }
             }

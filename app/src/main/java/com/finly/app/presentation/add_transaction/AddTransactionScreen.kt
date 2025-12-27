@@ -210,10 +210,13 @@ fun CurrencyDropdown(
         OutlinedTextField(
             modifier = Modifier
                 .menuAnchor()
-                .width(100.dp),
+                .width(140.dp),
             readOnly = true,
-            value = selectedCurrency?.symbol ?: selectedCurrencyCode,
+            value = selectedCurrency?.let { 
+                if (it.symbol == it.code) it.code else "${it.symbol} ${it.code}"
+            } ?: selectedCurrencyCode,
             onValueChange = {},
+            label = { Text(stringResource(R.string.currency_label)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
             singleLine = true
@@ -233,7 +236,9 @@ fun CurrencyDropdown(
             } else {
                 availableCurrencies.forEach { currency ->
                     DropdownMenuItem(
-                        text = { Text("${currency.symbol} ${currency.code}") },
+                        text = { 
+                            Text(currency.code)
+                        },
                         onClick = {
                             onCurrencySelected(currency.code)
                             expanded = false

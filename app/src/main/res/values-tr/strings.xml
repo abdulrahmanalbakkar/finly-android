@@ -23,6 +23,7 @@
     <string name="manage_categories">Kategorileri Yönet</string>
 
     <!-- Manage Categories Screen -->
+    <string name="currency_label">Para birimi</string>
     <string name="manage_categories_title">Kategorileri Yönet</string>
     <string name="new_category_hint">Yeni Kategori Adı</string>
     <string name="add">Ekle</string>

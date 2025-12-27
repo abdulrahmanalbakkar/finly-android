@@ -21,6 +21,7 @@
     <string name="no_categories_found">No categories found</string>
     <string name="save_transaction">Save Transaction</string>
     <string name="manage_categories">Manage Categories</string>
+    <string name="currency_label">Currency</string>
 
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">Manage Categories</string>

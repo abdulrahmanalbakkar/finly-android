@@ -186,7 +186,7 @@ private fun CurrencyRadioItem(
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(
-            text = "${currency.symbol} - ${stringResource(currency.nameResId)}",
+            text = "${currency.symbol} - ${currency.nameResId?.let { stringResource(it) } ?: currency.getDisplayName()}",
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f)
         )

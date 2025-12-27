@@ -23,6 +23,7 @@
     <string name="manage_categories">إدارة الفئات</string>
 
     <!-- Manage Categories Screen -->
+    <string name="currency_label">العملة</string>
     <string name="manage_categories_title">إدارة الفئات</string>
     <string name="new_category_hint">اسم الفئة الجديدة</string>
     <string name="add">إضافة</string>

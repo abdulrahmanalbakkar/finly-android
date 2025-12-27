@@ -24,10 +24,21 @@ class ManageCategoriesViewModel @Inject constructor(
     private val addCategoryUseCase: AddCategoryUseCase,
     private val deleteCategoryUseCase: DeleteCategoryUseCase,
     private val categoryRepository: com.finly.app.domain.repository.CategoryRepository,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val savedStateHandle: androidx.lifecycle.SavedStateHandle
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(ManageCategoriesState())
+    private val _state = MutableStateFlow(
+        ManageCategoriesState(
+            selectedTab = savedStateHandle.get<String>("tab")?.let {
+                try {
+                    TransactionType.valueOf(it)
+                } catch (e: Exception) {
+                    TransactionType.EXPENSE
+                }
+            } ?: TransactionType.EXPENSE
+        )
+    )
     val state = _state.asStateFlow()
 
     private var loadCategoriesJob: kotlinx.coroutines.Job? = null

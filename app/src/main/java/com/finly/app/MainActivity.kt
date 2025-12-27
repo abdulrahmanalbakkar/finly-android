@@ -13,6 +13,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.finly.app.common.CurrencyConstants
 import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.presentation.add_transaction.AddTransactionScreen
@@ -89,14 +90,17 @@ class MainActivity : AppCompatActivity() {
                         composable(route = Screen.AddTransaction.route) {
                             AddTransactionScreen(
                                 onNavigateUp = { navController.navigateUp() },
-                                onNavigateToCategoryManagement = {
-                                    navController.navigate(Screen.ManageCategories.route)
+                                onNavigateToCategoryManagement = { type ->
+                                    navController.navigate(Screen.ManageCategories.route + "?tab=${type.name}")
                                 }
                             )
                         }
 
                         // Route 3: Manage Categories Screen
-                        composable(route = Screen.ManageCategories.route) {
+                        composable(
+                            route = Screen.ManageCategories.route + "?tab={tab}",
+                            arguments = listOf(navArgument("tab") { defaultValue = "EXPENSE" })
+                        ) {
                             ManageCategoriesScreen(
                                 onNavigateUp = { navController.navigateUp() }
                             )

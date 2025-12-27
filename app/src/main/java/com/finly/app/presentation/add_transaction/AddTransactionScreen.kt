@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun AddTransactionScreen(
     onNavigateUp: () -> Unit,
-    onNavigateToCategoryManagement: () -> Unit,
+    onNavigateToCategoryManagement: (TransactionType) -> Unit,
     viewModel: AddTransactionViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -126,7 +126,7 @@ fun AddTransactionScreen(
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                IconButton(onClick = onNavigateToCategoryManagement) {
+                IconButton(onClick = { onNavigateToCategoryManagement(state.type) }) {
                     Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.manage_categories))
                 }
             }

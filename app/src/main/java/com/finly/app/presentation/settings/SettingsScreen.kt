@@ -1,5 +1,6 @@
 package com.finly.app.presentation.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,6 +13,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,6 +34,36 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    var showCurrencySheet by remember { mutableStateOf(false) }
+    var isMultiSelect by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState()
+    val scope = rememberCoroutineScope()
+
+    if (showCurrencySheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showCurrencySheet = false },
+            sheetState = sheetState
+        ) {
+            CurrencySelectionSheet(
+                allCurrencies = state.allCurrencies,
+                selectedCurrencyCodes = if (isMultiSelect) {
+                    state.userPreferences.favoriteCurrencyCodes
+                } else {
+                    setOf(state.userPreferences.defaultCurrencyCode)
+                },
+                onCurrencySelected = { currency ->
+                    if (isMultiSelect) {
+                        viewModel.toggleFavoriteCurrency(currency.code)
+                    } else {
+                        viewModel.setDefaultCurrency(currency.code)
+                        showCurrencySheet = false
+                    }
+                },
+                multiSelect = isMultiSelect,
+                onDismissRequest = { showCurrencySheet = false }
+            )
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -77,21 +112,38 @@ fun SettingsScreen(
 
                 item {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                isMultiSelect = false
+                                showCurrencySheet = true
+                            },
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant
                         )
                     ) {
-                        Column(
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .selectableGroup()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            state.allCurrencies.forEach { currency ->
-                                CurrencyRadioItem(
-                                    currency = currency,
-                                    isSelected = currency.code == state.userPreferences.defaultCurrencyCode,
-                                    onSelect = { viewModel.setDefaultCurrency(currency.code) }
+                            state.selectedCurrency?.let { currency ->
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "${currency.symbol} - ${currency.nameResId?.let { stringResource(it) } ?: currency.getDisplayName()}",
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                    Text(
+                                        text = currency.code,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
@@ -100,11 +152,24 @@ fun SettingsScreen(
 
                 // Favorite Currencies Section
                 item {
-                    Text(
-                        text = stringResource(R.string.favorite_currencies),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(top = 16.dp)
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.favorite_currencies),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        TextButton(
+                            onClick = {
+                                isMultiSelect = true
+                                showCurrencySheet = true
+                            }
+                        ) {
+                            Text("Manage")
+                        }
+                    }
                 }
 
                 item {
@@ -113,22 +178,23 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        state.allCurrencies.forEach { currency ->
-                            val isSelected = state.userPreferences.favoriteCurrencyCodes.contains(currency.code)
-                            val isDefault = currency.code == state.userPreferences.defaultCurrencyCode
-                            
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = { 
-                                    if (!isDefault) {
-                                        viewModel.toggleFavoriteCurrency(currency.code)
-                                    }
-                                },
-                                label = { Text("${currency.symbol} ${currency.code}") },
-                                leadingIcon = if (isSelected) {
-                                    { Icon(Icons.Default.Check, contentDescription = null, Modifier.size(18.dp)) }
-                                } else null,
-                                enabled = !isDefault || isSelected
+                        state.allCurrencies
+                            .filter { state.userPreferences.favoriteCurrencyCodes.contains(it.code) }
+                            .forEach { currency ->
+                                FilterChip(
+                                    selected = true,
+                                    onClick = { viewModel.toggleFavoriteCurrency(currency.code) },
+                                    label = { Text("${currency.symbol} ${currency.code}") },
+                                    leadingIcon = { Icon(Icons.Default.Check, contentDescription = null, Modifier.size(18.dp)) }
+                                )
+                            }
+                        
+                        if (state.userPreferences.favoriteCurrencyCodes.isEmpty()) {
+                            Text(
+                                text = "No favorite currencies selected",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(8.dp)
                             )
                         }
                     }
@@ -160,40 +226,5 @@ fun SettingsScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun CurrencyRadioItem(
-    currency: Currency,
-    isSelected: Boolean,
-    onSelect: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(
-                selected = isSelected,
-                onClick = onSelect,
-                role = Role.RadioButton
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioButton(
-            selected = isSelected,
-            onClick = null
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = "${currency.symbol} - ${currency.nameResId?.let { stringResource(it) } ?: currency.getDisplayName()}",
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f)
-        )
-        Text(
-            text = currency.code,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }

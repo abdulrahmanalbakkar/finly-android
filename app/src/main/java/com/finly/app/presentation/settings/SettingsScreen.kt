@@ -7,8 +7,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -92,111 +94,59 @@ fun SettingsScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Currency Settings Section
+                // Unified Currency Settings Section
                 item {
                     Text(
-                        text = stringResource(R.string.currency_settings),
+                        text = stringResource(R.string.my_currencies),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                 }
 
-                // Default Currency Section
-                item {
-                    Text(
-                        text = stringResource(R.string.default_currency),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                }
-
-                item {
-                    Card(
+                items(state.allCurrencies.filter { state.userPreferences.favoriteCurrencyCodes.contains(it.code) }) { currency ->
+                    val isDefault = currency.code == state.userPreferences.defaultCurrencyCode
+                    
+                    ListItem(
+                        headlineContent = { 
+                            Text("${currency.symbol} - ${currency.nameResId?.let { stringResource(it) } ?: currency.getDisplayName()}") 
+                        },
+                        supportingContent = { Text(currency.code) },
+                        leadingContent = {
+                            RadioButton(
+                                selected = isDefault,
+                                onClick = { viewModel.setDefaultCurrency(currency.code) }
+                            )
+                        },
+                        trailingContent = {
+                            IconButton(
+                                onClick = { viewModel.toggleFavoriteCurrency(currency.code) },
+                                enabled = !isDefault
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = stringResource(R.string.delete),
+                                    tint = if (isDefault) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f) else MaterialTheme.colorScheme.error
+                                )
+                            }
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
-                                isMultiSelect = false
-                                showCurrencySheet = true
-                            },
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant
-                        )
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            state.selectedCurrency?.let { currency ->
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "${currency.symbol} - ${currency.nameResId?.let { stringResource(it) } ?: currency.getDisplayName()}",
-                                        style = MaterialTheme.typography.bodyLarge
-                                    )
-                                    Text(
-                                        text = currency.code,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Favorite Currencies Section
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.favorite_currencies),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        TextButton(
-                            onClick = {
-                                isMultiSelect = true
-                                showCurrencySheet = true
-                            }
-                        ) {
-                            Text(stringResource(R.string.manage))
-                        }
-                    }
+                            .clickable { viewModel.setDefaultCurrency(currency.code) }
+                    )
+                    Divider()
                 }
 
                 item {
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Button(
+                        onClick = {
+                            isMultiSelect = true
+                            showCurrencySheet = true
+                        },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        state.allCurrencies
-                            .filter { state.userPreferences.favoriteCurrencyCodes.contains(it.code) }
-                            .forEach { currency ->
-                                FilterChip(
-                                    selected = true,
-                                    onClick = { viewModel.toggleFavoriteCurrency(currency.code) },
-                                    label = { Text("${currency.symbol} ${currency.code}") },
-                                    leadingIcon = { Icon(Icons.Default.Check, contentDescription = null, Modifier.size(18.dp)) }
-                                )
-                            }
-                        
-                        if (state.userPreferences.favoriteCurrencyCodes.isEmpty()) {
-                            Text(
-                                text = "No favorite currencies selected",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(8.dp)
-                            )
-                        }
+                        Icon(Icons.Default.Add, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.add_currency))
                     }
                 }
 

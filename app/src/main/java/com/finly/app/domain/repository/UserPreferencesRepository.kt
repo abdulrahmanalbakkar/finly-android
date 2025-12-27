@@ -36,4 +36,10 @@ interface UserPreferencesRepository {
      * Mark first launch as complete.
      */
     suspend fun setFirstLaunchComplete()
+
+    /**
+     * Set the application language.
+     * @param code Language code (e.g., "en", "tr", "ar") or "system" for system default.
+     */
+    suspend fun setLanguage(code: String)
 }

@@ -1,5 +1,6 @@
 package com.finly.app.presentation.settings
 
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.finly.app.common.CurrencyConstants
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import androidx.core.os.LocaleListCompat
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -51,6 +53,20 @@ class SettingsViewModel @Inject constructor(
     fun toggleFavoriteCurrency(currencyCode: String) {
         viewModelScope.launch {
             userPreferencesRepository.toggleFavoriteCurrency(currencyCode)
+        }
+    }
+
+    fun setLanguage(language: String) {
+        viewModelScope.launch {
+            // 1. Save to preferences
+            userPreferencesRepository.setLanguage(language)
+            
+            // 2. Apply to app
+            if (language == "system") {
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
+            } else {
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language))
+            }
         }
     }
 }

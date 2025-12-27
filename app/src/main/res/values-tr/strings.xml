@@ -40,6 +40,7 @@
     <string name="language_settings">Dil Ayarları</string>
     <string name="language_hint">Dili cihaz ayarlarından değiştirin</string>
     <string name="search_currency_hint">Para birimi ara</string>
+    <string name="system_default">Sistem Varsayılanı</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">ABD Doları</string>

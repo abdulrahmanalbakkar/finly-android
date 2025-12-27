@@ -40,6 +40,7 @@
     <string name="language_settings">Language Settings</string>
     <string name="language_hint">Change language in device settings</string>
     <string name="search_currency_hint">Search currency</string>
+    <string name="system_default">System Default</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">US Dollar</string>

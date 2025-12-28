@@ -2,9 +2,11 @@ package com.finly.app.presentation.manage_categories
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
@@ -24,6 +26,7 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Divider
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,7 +59,10 @@ fun ManageCategoriesScreen(
                 title = { Text(stringResource(R.string.manage_categories_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateUp) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(
+                            Icons.Default.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
+                        )
                     }
                 }
             )
@@ -86,13 +92,13 @@ fun ManageCategoriesSheet(
         AlertDialog(
             onDismissRequest = { viewModel.onEvent(ManageCategoriesEvent.CancelDeleteCategory) },
             title = { Text(stringResource(R.string.delete_category_title)) },
-            text = { 
+            text = {
                 Text(
                     stringResource(
-                        R.string.delete_category_message_with_count, 
+                        R.string.delete_category_message_with_count,
                         state.categoryDeletionTransactionCount
                     )
-                ) 
+                )
             },
             confirmButton = {
                 TextButton(
@@ -161,26 +167,54 @@ fun ManageCategoriesSheet(
                 }
             }
 
+            val listState = rememberLazyListState()
+
+            // Auto-scroll to top when a new category is added
+            LaunchedEffect(state.categories.size) {
+                if (state.categories.isNotEmpty()) {
+                    listState.animateScrollToItem(0)
+                }
+            }
+
             // 3. The List
             val categories = state.categories
-            val storedDefaultId = if (state.selectedTab == TransactionType.INCOME) state.defaultIncomeCategoryId else state.defaultExpenseCategoryId
-            // If no default is saved, we visually select the first one (implicit default)
-            val currentDefaultId = storedDefaultId ?: categories.firstOrNull()?.id
+            val storedDefaultId =
+                if (state.selectedTab == TransactionType.INCOME) state.defaultIncomeCategoryId else state.defaultExpenseCategoryId
+                
+            // Verify that the stored default actually exists in the current list
+            val verifiedDefaultId = storedDefaultId?.takeIf { id -> categories.any { it.id == id } }
             
+            // If no valid default is saved (or it points to a deleted item), we visually select the first one (implicit default)
+            val currentDefaultId = verifiedDefaultId ?: categories.firstOrNull()?.id
+
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(0.dp) // Removed spacing, handled by padding/dividers
             ) {
                 items(items = categories, key = { it.id }) { category ->
                     CategoryItem(
                         category = category,
                         isDefault = category.isDefault, // This is 'system default' (protected)
                         isUserDefault = category.id == currentDefaultId, // This is 'user preferred'
-                        onDelete = { viewModel.onEvent(ManageCategoriesEvent.DeleteCategoryRequest(category)) },
-                        onSetDefault = { viewModel.onEvent(ManageCategoriesEvent.SetDefaultCategory(category)) }
+                        onDelete = {
+                            viewModel.onEvent(
+                                ManageCategoriesEvent.DeleteCategoryRequest(
+                                    category
+                                )
+                            )
+                        },
+                        onSetDefault = {
+                            viewModel.onEvent(
+                                ManageCategoriesEvent.SetDefaultCategory(
+                                    category
+                                )
+                            )
+                        }
                     )
+                    Divider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                 }
             }
         }
@@ -196,37 +230,36 @@ fun CategoryItem(
     onDelete: () -> Unit,
     onSetDefault: () -> Unit
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onSetDefault)
+            .padding(vertical = 12.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp), // Check padding consistency
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Radio Button for Default Selection
-            RadioButton(
-                selected = isUserDefault,
-                onClick = onSetDefault
-            )
-            
-            Text(
-                text = getLocalizedCategoryName(category.name),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f)
-            )
-            
-            // Delete Icon
-            if (!isDefault) {
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
-                }
-            } else {
-                Spacer(modifier = Modifier.width(48.dp)) // Maintain alignment if needed
+        // Radio Button for Default Selection
+        RadioButton(
+            selected = isUserDefault,
+            onClick = onSetDefault
+        )
+
+        Text(
+            text = getLocalizedCategoryName(category.name),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f)
+        )
+
+        // Delete Icon
+        if (!isDefault) {
+            IconButton(onClick = onDelete) {
+                Icon(
+                    Icons.Default.Delete,
+                    contentDescription = "Delete",
+                    tint = MaterialTheme.colorScheme.error
+                )
             }
+        } else {
+            Spacer(modifier = Modifier.width(48.dp)) // Maintain alignment if needed
         }
     }
 }

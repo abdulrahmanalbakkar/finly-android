@@ -127,6 +127,38 @@ class ManageCategoriesViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
+    private fun performDelete(category: Category) {
+        viewModelScope.launch {
+            // Check if we are deleting the default category
+            val isDefault = when (category.type) {
+                TransactionType.INCOME -> _state.value.defaultIncomeCategoryId == category.id
+                TransactionType.EXPENSE -> _state.value.defaultExpenseCategoryId == category.id
+            }
+
+            if (isDefault) {
+                // Find a replacement default: Revert to System Default (Food/Salary)
+                val currentList = _state.value.categories
+                
+                // Find the system default category for this type
+                val systemDefault = currentList.find { it.isDefault }
+                
+                // Fallback to adjacent if for some reason system default is missing (shouldn't happen)
+                val fallback = systemDefault ?: run {
+                    val index = currentList.indexOfFirst { it.id == category.id }
+                    if (index != -1) currentList.getOrNull(index + 1) ?: currentList.getOrNull(index - 1) else null
+                }
+                    
+                if (fallback != null) {
+                    userPreferencesRepository.setDefaultCategory(category.type, fallback.id)
+                    // Small delay to ensure pref update propagates before delete triggers list refresh
+                    kotlinx.coroutines.delay(100) 
+                }
+            }
+
+            deleteCategoryUseCase(category)
+        }
+    }
+
     init {
         loadCategories()
         viewModelScope.launch {

@@ -11,6 +11,15 @@
     <string name="expense_label">Gider</string>
     <string name="recent_transactions">Son İşlemler</string>
     <string name="delete">Sil</string>
+    <string name="no_transactions_title">Henüz işlem yok</string>
+    <string name="search_transactions_hint">İşlemlerde ara</string>
+    <string name="filter_transactions_title">İşlemleri Filtrele</string>
+    <string name="filter_type">Tür</string>
+    <string name="filter_categories">Kategoriler</string>
+    <string name="filter_date_range">Tarih Aralığı</string>
+    <string name="clear_all">Tümünü Temizle</string>
+    <string name="apply_results">Sonuçları Uygula</string>
+    <string name="no_currencies_found">Para birimi bulunamadı</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">İşlem Ekle</string>
@@ -33,8 +42,6 @@
 
     <!-- Settings Screen -->
     <string name="settings_title">Ayarlar</string>
-    <string name="currency_search_hint">Para Birimi Ara</string>
-
     <string name="delete_category_title">Kategoriyi Sil?</string>
     <string name="delete_category_message">\'%1$s\' kategorisini silmek istediğinize emin misiniz? Mevcut işlemler silinmeyecektir.</string>
     <string name="delete_category_message_with_count">Bu kategori %1$d işlemde kullanılıyor. Silerseniz geçmiş veriler kalır ancak listenizden kaldırılır.</string>
@@ -63,6 +70,7 @@
     <string name="currency_syp">Suriye Lirası</string>
     <string name="currency_gbp">İngiliz Sterlini</string>
     <string name="currency_jpy">Japon Yeni</string>
+    <string name="currency_usd_code">USD</string>
 
     <!-- Default Categories - Expense -->
     <string name="category_food">Yiyecek</string>

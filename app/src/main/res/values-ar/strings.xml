@@ -11,6 +11,15 @@
     <string name="expense_label">المصروفات</string>
     <string name="recent_transactions">المعاملات الأخيرة</string>
     <string name="delete">حذف</string>
+    <string name="no_transactions_title">لا توجد معاملات بعد</string>
+    <string name="search_transactions_hint">بحث في المعاملات</string>
+    <string name="filter_transactions_title">تصفية المعاملات</string>
+    <string name="filter_type">النوع</string>
+    <string name="filter_categories">الفئات</string>
+    <string name="filter_date_range">الفترة الزمنية</string>
+    <string name="clear_all">مسح الكل</string>
+    <string name="apply_results">تطبيق النتائج</string>
+    <string name="no_currencies_found">لم يتم العثور على عملات</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">إضافة معاملة</string>
@@ -62,6 +71,7 @@
     <string name="currency_syp">الليرة السورية</string>
     <string name="currency_gbp">الجنيه الإسترليني</string>
     <string name="currency_jpy">الين الياباني</string>
+    <string name="currency_usd_code">USD</string>
 
     <!-- Default Categories - Expense -->
     <string name="category_food">طعام</string>

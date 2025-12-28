@@ -511,7 +511,7 @@ fun CurrencyDropdown(
             HorizontalDivider()
             if (availableCurrencies.isEmpty()) {
                 DropdownMenuItem(
-                    text = { Text("USD") },
+                    text = { Text(stringResource(R.string.currency_usd_code)) },
                     onClick = { 
                         onCurrencySelected("USD")
                         expanded = false 

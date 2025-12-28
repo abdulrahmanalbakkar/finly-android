@@ -29,6 +29,8 @@ import com.finly.app.common.CurrencyConstants
 import com.finly.app.common.CurrencyFormatter
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.presentation.home.components.TransactionItem
+import com.finly.app.presentation.home.components.getLocalizedTransactionType
+
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -109,12 +111,13 @@ fun HomeScreen(
             }
         }
     ) { paddingValues ->
-        BoxWithConstraints(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            val isLandscape = maxWidth >= 600.dp
+            val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+            val isLandscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
 
             val recentTransactionsTitle = if (isEmptyState) {
                 null
@@ -128,8 +131,7 @@ fun HomeScreen(
                 // Landscape Layout (Two Pane)
                 Row(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
+                        .fillMaxSize(), // Removed padding for edge-to-edge scrolling
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     // Left Pane: Balance Cards
@@ -138,12 +140,16 @@ fun HomeScreen(
                             .weight(0.4f)
                             .fillMaxHeight()
                     ) {
-                        Text(stringResource(R.string.total_balance), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(R.string.total_balance),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(start = 16.dp, top = 8.dp) // Manual padding
+                        )
                         Spacer(modifier = Modifier.height(8.dp))
 
                         LazyColumn(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
-                            contentPadding = PaddingValues(bottom = 80.dp)
+                            contentPadding = PaddingValues(start = 16.dp, bottom = 96.dp) // start margin + bottom inset (80+16)
                         ) {
                             if (state.currencyBalances.isEmpty()) {
                                 item { EmptyBalanceCard() }
@@ -167,13 +173,24 @@ fun HomeScreen(
                             .weight(0.6f)
                             .fillMaxHeight()
                     ) {
+                        if (recentTransactionsTitle != null) {
+                            Text(
+                                recentTransactionsTitle,
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(top = 8.dp, end = 16.dp) // Manual padding
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
+
                         if (!isEmptyState) {
                             // Search Bar
-                            SearchAndFilterBar(
-                                query = state.filterState.query,
-                                onQueryChange = viewModel::onSearchQueryChanged,
-                                onFilterClick = { showFilterSheet = true }
-                            )
+                            Column(modifier = Modifier.padding(end = 16.dp)) {
+                                SearchAndFilterBar(
+                                    query = state.filterState.query,
+                                    onQueryChange = viewModel::onSearchQueryChanged,
+                                    onFilterClick = { showFilterSheet = true }
+                                )
+                            }
 
                             // Active Chips
                             if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.dateRange.first != null) {
@@ -182,21 +199,18 @@ fun HomeScreen(
                                     filterState = state.filterState,
                                     onRemoveType = viewModel::removeTypeFilter,
                                     onRemoveCategory = viewModel::removeCategoryFilter,
-                                    onClearDate = viewModel::clearDateFilter
+                                    onClearDate = viewModel::clearDateFilter,
+                                    modifier = Modifier.padding(end = 16.dp)
                                 )
                             }
                         }
 
-                        if (recentTransactionsTitle != null) {
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(recentTransactionsTitle, style = MaterialTheme.typography.titleMedium)
-                            Spacer(modifier = Modifier.height(8.dp))
-                        }
-
                         if (!isEmptyState) {
+                            Spacer(modifier = Modifier.height(8.dp)) // Added space
                             TransactionList(
                                 transactions = state.transactions,
-                                onTransactionClick = onNavigateToAddTransaction
+                                onTransactionClick = onNavigateToAddTransaction,
+                                contentPadding = PaddingValues(end = 16.dp, bottom = 96.dp) // end margin + bottom inset
                             )
                         } else {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -219,17 +233,24 @@ fun HomeScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp)
+                                .padding(top = 0.dp, bottom = 8.dp) // Removed top padding
                         ) {
-                            Text(stringResource(R.string.total_balance), style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                stringResource(R.string.total_balance),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(horizontal = 16.dp)
+                            )
                             Spacer(modifier = Modifier.height(8.dp))
 
                             if (state.currencyBalances.isEmpty()) {
-                                EmptyBalanceCard()
+                                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                                    EmptyBalanceCard()
+                                }
                             } else {
                                 LazyRow(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    modifier = Modifier.padding(bottom = 16.dp)
+                                    contentPadding = PaddingValues(horizontal = 16.dp),
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
                                     items(state.currencyBalances) { currencyBalance ->
                                         CurrencyBalanceCard(
@@ -245,12 +266,23 @@ fun HomeScreen(
                     }
 
                     if (!isEmptyState) {
+                        // Title BEFORE Search Bar
+                        if (recentTransactionsTitle != null) {
+                            item {
+                                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(recentTransactionsTitle, style = MaterialTheme.typography.titleMedium)
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
+                            }
+                        }
+
                         stickyHeader {
                             Surface(
                                 color = MaterialTheme.colorScheme.background,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                                Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp, top = 8.dp)) {
                                     SearchAndFilterBar(
                                         query = state.filterState.query,
                                         onQueryChange = viewModel::onSearchQueryChanged,
@@ -261,6 +293,10 @@ fun HomeScreen(
                         }
 
                         item {
+                             // Active Chips are still useful to have under the search bar or inside sticky header?
+                             // User didn't specify, but standard is under search.
+                             // But since Search is sticky, chips will scroll away if here.
+                             // I will keep chips here as they were.
                             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                                 if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.dateRange.first != null) {
                                     ActiveFilterChips(
@@ -269,20 +305,15 @@ fun HomeScreen(
                                         onRemoveCategory = viewModel::removeCategoryFilter,
                                         onClearDate = viewModel::clearDateFilter
                                     )
-                                    Spacer(modifier = Modifier.height(8.dp))
                                 }
-
-                                if (recentTransactionsTitle != null) {
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Text(recentTransactionsTitle, style = MaterialTheme.typography.titleMedium)
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                }
+                                Spacer(modifier = Modifier.height(8.dp)) // Spacer moved outside if check
                             }
                         }
 
                         transactionListItems(
                             transactions = state.transactions,
-                            onTransactionClick = onNavigateToAddTransaction
+                            onTransactionClick = onNavigateToAddTransaction,
+                            itemModifier = Modifier.padding(horizontal = 16.dp)
                         )
                     } else {
                         item {
@@ -320,12 +351,12 @@ fun SearchAndFilterBar(
         value = query,
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth(),
-        placeholder = { Text("Search transactions...") },
+        placeholder = { Text(stringResource(R.string.search_transactions_hint)) },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = {
             IconButton(onClick = onFilterClick) {
                 // Swapped 'Tune' for 'List' to ensure compatibility without extra dependencies
-                Icon(Icons.Default.List, contentDescription = "Filter")
+                Icon(Icons.Default.List, contentDescription = stringResource(R.string.filter_transactions_title))
             }
         },
         singleLine = true,
@@ -354,7 +385,7 @@ fun ActiveFilterChips(
             InputChip(
                 selected = true,
                 onClick = { onRemoveType(type) },
-                label = { Text(type.name) },
+                label = { Text(getLocalizedTransactionType(type)) },
                 trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
             )
         }
@@ -364,7 +395,7 @@ fun ActiveFilterChips(
                 InputChip(
                     selected = true,
                     onClick = { onClearDate() },
-                    label = { Text("Date Range") },
+                    label = { Text(stringResource(R.string.filter_date_range)) },
                     leadingIcon = { Icon(Icons.Default.DateRange, null, Modifier.size(16.dp)) },
                     trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
                 )
@@ -375,7 +406,7 @@ fun ActiveFilterChips(
             InputChip(
                 selected = true,
                 onClick = { onRemoveCategory(cat) },
-                label = { Text(cat) },
+                label = { Text(com.finly.app.common.getLocalizedCategoryName(cat)) },
                 trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
             )
         }
@@ -399,7 +430,7 @@ fun FilterBottomSheet(
             .padding(bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text("Type", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.filter_type), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TransactionType.values().forEach { type ->
                 FilterChip(
@@ -411,12 +442,12 @@ fun FilterBottomSheet(
                             tempFilter.types + type
                         tempFilter = tempFilter.copy(types = newTypes)
                     },
-                    label = { Text(type.name) }
+                    label = { Text(getLocalizedTransactionType(type)) }
                 )
             }
         }
 
-        Text("Categories", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.filter_categories), style = MaterialTheme.typography.titleMedium)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth()
@@ -431,7 +462,7 @@ fun FilterBottomSheet(
                             tempFilter.categories + category
                         tempFilter = tempFilter.copy(categories = newCats)
                     },
-                    label = { Text(category) }
+                    label = { Text(com.finly.app.common.getLocalizedCategoryName(category)) }
                 )
             }
         }
@@ -446,7 +477,7 @@ fun FilterBottomSheet(
                 },
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Clear All")
+                Text(stringResource(R.string.clear_all))
             }
             Spacer(modifier = Modifier.width(16.dp))
             Button(
@@ -456,7 +487,7 @@ fun FilterBottomSheet(
                 },
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Apply Results")
+                Text(stringResource(R.string.apply_results))
             }
         }
     }
@@ -472,7 +503,7 @@ fun EmptyBalanceCard() {
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                "0.00",
+                CurrencyFormatter.formatAmount(0.0),
                 style = MaterialTheme.typography.displayMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -482,25 +513,29 @@ fun EmptyBalanceCard() {
 
 fun LazyListScope.transactionListItems(
     transactions: List<com.finly.app.domain.model.Transaction>,
-    onTransactionClick: (Int) -> Unit
+    onTransactionClick: (Int) -> Unit,
+    itemModifier: Modifier = Modifier
 ) {
     items(transactions) { transaction ->
         val transactionCurrency = CurrencyConstants.getCurrencyByCode(transaction.currencyCode)
-        TransactionItem(
-            transaction = transaction,
-            currency = transactionCurrency,
-            onClick = { onTransactionClick(transaction.id) }
-        )
+        Box(modifier = itemModifier) {
+             TransactionItem(
+                transaction = transaction,
+                currency = transactionCurrency,
+                onClick = { onTransactionClick(transaction.id) }
+            )
+        }
     }
 }
 
 @Composable
 fun TransactionList(
     transactions: List<com.finly.app.domain.model.Transaction>,
-    onTransactionClick: (Int) -> Unit
+    onTransactionClick: (Int) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(bottom = 80.dp)
 ) {
     LazyColumn(
-        contentPadding = PaddingValues(bottom = 80.dp)
+        contentPadding = contentPadding
     ) {
         transactionListItems(transactions, onTransactionClick)
     }

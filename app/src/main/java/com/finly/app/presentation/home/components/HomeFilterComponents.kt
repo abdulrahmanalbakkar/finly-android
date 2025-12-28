@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.presentation.home.TransactionFilterState
@@ -29,11 +30,11 @@ fun SearchAndFilterBar(
         value = query,
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth(),
-        placeholder = { Text("Search transactions...") },
+        placeholder = { Text(stringResource(com.finly.app.R.string.search_transactions_hint)) },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = {
             IconButton(onClick = onFilterClick) {
-                Icon(Icons.Default.Tune, contentDescription = "Filter")
+                Icon(Icons.Default.Tune, contentDescription = stringResource(com.finly.app.R.string.filter_transactions_title))
             }
         },
         singleLine = true,
@@ -63,7 +64,7 @@ fun ActiveFilterChips(
             InputChip(
                 selected = true,
                 onClick = { onRemoveType(type) },
-                label = { Text(type.name) },
+                label = { Text(getLocalizedTransactionType(type)) },
                 trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
             )
         }
@@ -74,7 +75,7 @@ fun ActiveFilterChips(
                 InputChip(
                     selected = true,
                     onClick = { onClearDate() },
-                    label = { Text("Date Range") },
+                    label = { Text(stringResource(com.finly.app.R.string.filter_date_range)) },
                     leadingIcon = { Icon(Icons.Default.DateRange, null, Modifier.size(16.dp)) },
                     trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
                 )
@@ -86,7 +87,7 @@ fun ActiveFilterChips(
             InputChip(
                 selected = true,
                 onClick = { onRemoveCategory(cat) },
-                label = { Text(cat) },
+                label = { Text(com.finly.app.common.getLocalizedCategoryName(cat)) },
                 trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
             )
         }
@@ -114,11 +115,11 @@ fun FilterBottomSheet(
             .padding(bottom = 16.dp), // Extra padding for nav bar
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Filter Transactions", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(com.finly.app.R.string.filter_transactions_title), style = MaterialTheme.typography.titleLarge)
         Divider()
 
         // 1. Type Filter
-        Text("Type", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(com.finly.app.R.string.filter_type), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TransactionType.values().forEach { type ->
                 FilterChip(
@@ -130,13 +131,13 @@ fun FilterBottomSheet(
                             tempFilter.types + type
                         tempFilter = tempFilter.copy(types = newTypes)
                     },
-                    label = { Text(type.name) }
+                    label = { Text(getLocalizedTransactionType(type)) }
                 )
             }
         }
 
         // 2. Categories
-        Text("Categories", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(com.finly.app.R.string.filter_categories), style = MaterialTheme.typography.titleMedium)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth()
@@ -151,7 +152,7 @@ fun FilterBottomSheet(
                             tempFilter.categories + category
                         tempFilter = tempFilter.copy(categories = newCats)
                     },
-                    label = { Text(category) }
+                    label = { Text(com.finly.app.common.getLocalizedCategoryName(category)) }
                 )
             }
         }
@@ -167,7 +168,7 @@ fun FilterBottomSheet(
                 },
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Clear All")
+                Text(stringResource(com.finly.app.R.string.clear_all))
             }
             Spacer(modifier = Modifier.width(16.dp))
             Button(
@@ -177,8 +178,16 @@ fun FilterBottomSheet(
                 },
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Apply Results")
+                Text(stringResource(com.finly.app.R.string.apply_results))
             }
         }
+    }
+}
+
+@Composable
+fun getLocalizedTransactionType(type: TransactionType): String {
+    return when (type) {
+        TransactionType.INCOME -> androidx.compose.ui.res.stringResource(com.finly.app.R.string.income_label)
+        TransactionType.EXPENSE -> androidx.compose.ui.res.stringResource(com.finly.app.R.string.expense_label)
     }
 }

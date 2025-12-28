@@ -12,6 +12,14 @@
     <string name="recent_transactions">Recent Transactions</string>
     <string name="delete">Delete</string>
     <string name="no_transactions_title">No transactions yet</string>
+    <string name="search_transactions_hint">Search transactions</string>
+    <string name="filter_transactions_title">Filter Transactions</string>
+    <string name="filter_type">Type</string>
+    <string name="filter_categories">Categories</string>
+    <string name="filter_date_range">Date Range</string>
+    <string name="clear_all">Clear All</string>
+    <string name="apply_results">Apply Results</string>
+    <string name="no_currencies_found">No currencies found</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">Add Transaction</string>
@@ -63,6 +71,7 @@
     <string name="currency_syp">Syrian Pound</string>
     <string name="currency_gbp">British Pound</string>
     <string name="currency_jpy">Japanese Yen</string>
+    <string name="currency_usd_code">USD</string>
 
     <!-- Default Categories - Expense -->
     <string name="category_food">Food</string>

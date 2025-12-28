@@ -23,8 +23,8 @@ object CurrencyFormatter {
         showSign: Boolean = false,
         isIncome: Boolean = true
     ): String {
-        val formattedAmount = NumberFormat.getNumberInstance(Locale.getDefault()).apply {
-            minimumFractionDigits = 2
+        val formattedAmount = NumberFormat.getNumberInstance(Locale.US).apply {
+            minimumFractionDigits = 0
             maximumFractionDigits = 2
         }.format(amount)
 
@@ -45,8 +45,8 @@ object CurrencyFormatter {
      * Simple format without sign, just symbol and amount.
      */
     fun formatSimple(amount: Double, currency: Currency): String {
-        val formattedAmount = NumberFormat.getNumberInstance(Locale.getDefault()).apply {
-            minimumFractionDigits = 2
+        val formattedAmount = NumberFormat.getNumberInstance(Locale.US).apply {
+            minimumFractionDigits = 0
             maximumFractionDigits = 2
         }.format(amount)
 
@@ -54,5 +54,15 @@ object CurrencyFormatter {
             "SAR", "AED", "SYP" -> "$formattedAmount ${currency.symbol}"
             else -> "${currency.symbol}$formattedAmount"
         }
+    }
+
+    /**
+     * Formats just the amount number without currency symbol.
+     */
+    fun formatAmount(amount: Double): String {
+        return NumberFormat.getNumberInstance(Locale.US).apply {
+            minimumFractionDigits = 0
+            maximumFractionDigits = 2
+        }.format(amount)
     }
 }

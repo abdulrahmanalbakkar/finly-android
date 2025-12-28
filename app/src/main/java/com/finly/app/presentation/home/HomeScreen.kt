@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -185,39 +186,104 @@ fun TransactionList(
 @Composable
 private fun CurrencyBalanceCard(
     currencyBalance: CurrencyBalance,
-    modifier: Modifier = Modifier.width(200.dp)
+    modifier: Modifier = Modifier.width(200.dp).height(140.dp)
 ) {
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            
             Text(
-                "${currencyBalance.currency.symbol} ${currencyBalance.currency.code}",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold
+                "${currencyBalance.currency.symbol} - ${currencyBalance.currency.getDisplayName()}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
             )
+            
             Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                CurrencyFormatter.formatSimple(currencyBalance.balance, currencyBalance.currency),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onPrimary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+            
+            // MAIN BALANCE: Row { Text(Code), Text(Amount) }
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = currencyBalance.currency.code,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
+                    modifier = Modifier.padding(bottom = 4.dp) // Align baseline-ish
+                )
+                Text(
+                    text = CurrencyFormatter.formatAmount(currencyBalance.balance),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            
+            Spacer(modifier = Modifier.weight(1f))
+            
+            // INCOME / EXPENSE Row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    "+${CurrencyFormatter.formatSimple(currencyBalance.income, currencyBalance.currency)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-                Text(
-                    "-${CurrencyFormatter.formatSimple(currencyBalance.expense, currencyBalance.currency)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
+                // Income
+                Column {
+                    Text(
+                        stringResource(R.string.income_label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            "+", 
+                            style = MaterialTheme.typography.bodyMedium, 
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                        Text(
+                            currencyBalance.currency.code, 
+                            style = MaterialTheme.typography.bodySmall, 
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha=0.9f)
+                        )
+                        Text(
+                            CurrencyFormatter.formatAmount(currencyBalance.income),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+
+                // Expense
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        stringResource(R.string.expense_label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            "-", 
+                            style = MaterialTheme.typography.bodyMedium, 
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                        Text(
+                            currencyBalance.currency.code, 
+                            style = MaterialTheme.typography.bodySmall, 
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha=0.9f)
+                        )
+                        Text(
+                            CurrencyFormatter.formatAmount(currencyBalance.expense),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
             }
         }
     }

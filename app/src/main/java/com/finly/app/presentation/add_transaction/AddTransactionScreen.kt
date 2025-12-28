@@ -137,7 +137,26 @@ fun AddTransactionScreen(
                         ) {
                             OutlinedTextField(
                                 value = state.amount,
-                                onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredAmount(it)) },
+                                onValueChange = { input -> 
+                                    // Normalize Arabic numerals to English
+                                    val normalized = input.map { char ->
+                                        when (char) {
+                                            '٠' -> '0'
+                                            '١' -> '1'
+                                            '٢' -> '2'
+                                            '٣' -> '3'
+                                            '٤' -> '4'
+                                            '٥' -> '5'
+                                            '٦' -> '6'
+                                            '٧' -> '7'
+                                            '٨' -> '8'
+                                            '٩' -> '9'
+                                            ',' -> '.' // Also normalize comma to dot
+                                            else -> char
+                                        }
+                                    }.joinToString("")
+                                    viewModel.onEvent(AddTransactionEvent.EnteredAmount(normalized)) 
+                                },
                                 label = { Text(stringResource(R.string.amount_hint)) },
                                 modifier = Modifier.weight(1f),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -209,7 +228,26 @@ fun AddTransactionScreen(
                     ) {
                         OutlinedTextField(
                             value = state.amount,
-                            onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredAmount(it)) },
+                            onValueChange = { input -> 
+                                // Normalize Arabic numerals to English
+                                val normalized = input.map { char ->
+                                    when (char) {
+                                        '٠' -> '0'
+                                        '١' -> '1'
+                                        '٢' -> '2'
+                                        '٣' -> '3'
+                                        '٤' -> '4'
+                                        '٥' -> '5'
+                                        '٦' -> '6'
+                                        '٧' -> '7'
+                                        '٨' -> '8'
+                                        '٩' -> '9'
+                                        ',' -> '.' // Also normalize comma to dot
+                                        else -> char
+                                    }
+                                }.joinToString("")
+                                viewModel.onEvent(AddTransactionEvent.EnteredAmount(normalized)) 
+                            },
                             label = { Text(stringResource(R.string.amount_hint)) },
                             modifier = Modifier.weight(1f),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

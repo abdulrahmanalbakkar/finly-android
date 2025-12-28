@@ -212,23 +212,12 @@ fun AddTransactionScreen(
                             modifier = Modifier.weight(1f),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(modifier = Modifier.weight(1f)) {
-                                CategoryDropdown(
-                                    selectedCategory = state.category,
-                                    categories = state.categories.filter { it.type == state.type },
-                                    onCategorySelected = { viewModel.onEvent(AddTransactionEvent.SelectCategory(it)) }
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            IconButton(
-                                onClick = { showManageCategoriesSheet = true }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Settings,
-                                    contentDescription = stringResource(R.string.manage_categories),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                            CategoryDropdown(
+                                selectedCategory = state.category,
+                                categories = state.categories.filter { it.type == state.type },
+                                onCategorySelected = { viewModel.onEvent(AddTransactionEvent.SelectCategory(it)) },
+                                onShowCategoryManager = { showManageCategoriesSheet = true }
+                            )
                         }
                     }
 
@@ -323,23 +312,12 @@ fun AddTransactionScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(modifier = Modifier.weight(1f)) {
-                            CategoryDropdown(
-                                selectedCategory = state.category,
-                                categories = state.categories.filter { it.type == state.type },
-                                onCategorySelected = { viewModel.onEvent(AddTransactionEvent.SelectCategory(it)) }
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        IconButton(
-                            onClick = { showManageCategoriesSheet = true }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = stringResource(R.string.manage_categories),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
+                        CategoryDropdown(
+                            selectedCategory = state.category,
+                            categories = state.categories.filter { it.type == state.type },
+                            onCategorySelected = { viewModel.onEvent(AddTransactionEvent.SelectCategory(it)) },
+                            onShowCategoryManager = { showManageCategoriesSheet = true }
+                        )
                     }
 
                     Spacer(modifier = Modifier.weight(1f))
@@ -416,7 +394,8 @@ fun TransactionTypeSegmentedControl(
 fun CategoryDropdown(
     selectedCategory: String,
     categories: List<com.finly.app.domain.model.Category>,
-    onCategorySelected: (String) -> Unit
+    onCategorySelected: (String) -> Unit,
+    onShowCategoryManager: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -440,6 +419,23 @@ fun CategoryDropdown(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
+            // "Edit categories..." Option
+            DropdownMenuItem(
+                text = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.manage_categories), color = MaterialTheme.colorScheme.primary)
+                    }
+                },
+                onClick = {
+                    expanded = false
+                    onShowCategoryManager()
+                },
+                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+            )
+            HorizontalDivider()
+
             if (categories.isEmpty()) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.no_categories_found)) },

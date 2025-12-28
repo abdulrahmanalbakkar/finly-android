@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalContext
 import com.finly.app.common.clearFocusOnTap
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,6 +49,7 @@ fun AddTransactionScreen(
     val sheetState = rememberModalBottomSheetState()
     
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
     val amountFocusRequester = remember { FocusRequester() }
 
     if (showManageCategoriesSheet) {
@@ -88,6 +90,7 @@ fun AddTransactionScreen(
             when (event) {
                 is AddTransactionViewModel.UiEvent.SaveTransaction -> onNavigateUp()
                 is AddTransactionViewModel.UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message)
+                is AddTransactionViewModel.UiEvent.ShowSnackbarRes -> snackbarHostState.showSnackbar(context.getString(event.messageId))
             }
         }
     }
@@ -140,7 +143,7 @@ fun AddTransactionScreen(
                         OutlinedTextField(
                             value = state.title,
                             onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
-                            label = { Text(stringResource(R.string.title_hint)) },
+                            label = { Text(stringResource(R.string.description_hint)) },
                             modifier = Modifier.weight(1f),
                             singleLine = false,
                             maxLines = 5,
@@ -245,7 +248,7 @@ fun AddTransactionScreen(
                     OutlinedTextField(
                         value = state.title,
                         onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
-                        label = { Text(stringResource(R.string.title_hint)) },
+                        label = { Text(stringResource(R.string.description_hint)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = false,
                         maxLines = 5,

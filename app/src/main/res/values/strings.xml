@@ -25,7 +25,7 @@
     <string name="add_transaction_title">Add Transaction</string>
     <string name="edit_transaction_title">Edit Transaction</string>
     <string name="back">Back</string>
-    <string name="title_hint">Title</string>
+    <string name="description_hint">Description</string>
     <string name="amount_hint">Amount</string>
     <string name="category_hint">Category</string>
     <string name="no_categories_found">No categories found</string>
@@ -93,7 +93,7 @@
     <string name="category_other">Other</string>
 
     <!-- Validation Messages -->
-    <string name="error_empty_title">Title cannot be empty</string>
+    <string name="error_empty_description">Description cannot be empty</string>
     <string name="error_invalid_amount">Please enter a valid amount</string>
     <string name="error_select_category">Please select a category</string>
 </resources>

@@ -25,7 +25,7 @@
     <string name="add_transaction_title">添加交易</string>
     <string name="edit_transaction_title">编辑交易</string>
     <string name="back">返回</string>
-    <string name="title_hint">标题</string>
+    <string name="description_hint">描述</string>
     <string name="amount_hint">金额</string>
     <string name="category_hint">类别</string>
     <string name="no_categories_found">未找到类别</string>
@@ -93,7 +93,7 @@
     <string name="category_other">其他</string>
 
     <!-- Validation Messages -->
-    <string name="error_empty_title">标题不能为空</string>
+    <string name="error_empty_description">描述不能为空</string>
     <string name="error_invalid_amount">请输入有效金额</string>
     <string name="error_select_category">请选择一个类别</string>
 </resources>

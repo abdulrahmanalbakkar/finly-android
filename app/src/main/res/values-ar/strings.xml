@@ -25,7 +25,7 @@
     <string name="add_transaction_title">إضافة معاملة</string>
     <string name="edit_transaction_title">تعديل المعاملة</string>
     <string name="back">رجوع</string>
-    <string name="title_hint">العنوان</string>
+    <string name="description_hint">الوصف</string>
     <string name="amount_hint">المبلغ</string>
     <string name="category_hint">الفئة</string>
     <string name="no_categories_found">لم يتم العثور على فئات</string>
@@ -93,7 +93,7 @@
     <string name="category_other">أخرى</string>
 
     <!-- Validation Messages -->
-    <string name="error_empty_title">العنوان لا يمكن أن يكون فارغاً</string>
+    <string name="error_empty_description">الوصف لا يمكن أن يكون فارغاً</string>
     <string name="error_invalid_amount">الرجاء إدخال مبلغ صحيح</string>
     <string name="error_select_category">الرجاء اختيار فئة</string>
 </resources>

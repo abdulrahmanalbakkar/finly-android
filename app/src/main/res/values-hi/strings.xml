@@ -25,7 +25,7 @@
     <string name="add_transaction_title">लेन-देन जोड़ें</string>
     <string name="edit_transaction_title">लेन-देन संपादित करें</string>
     <string name="back">वापस</string>
-    <string name="title_hint">शीर्षक</string>
+    <string name="description_hint">विवरण</string>
     <string name="amount_hint">राशि</string>
     <string name="category_hint">श्रेणी</string>
     <string name="no_categories_found">कोई श्रेणी नहीं मिली</string>
@@ -93,7 +93,7 @@
     <string name="category_other">अन्य</string>
 
     <!-- Validation Messages -->
-    <string name="error_empty_title">शीर्षक खाली नहीं हो सकता</string>
+    <string name="error_empty_description">विवरण खाली नहीं हो सकता</string>
     <string name="error_invalid_amount">कृपया एक मान्य राशि दर्ज करें</string>
     <string name="error_select_category">कृपया एक श्रेणी चुनें</string>
 </resources>

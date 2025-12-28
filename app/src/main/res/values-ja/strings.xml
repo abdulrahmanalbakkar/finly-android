@@ -25,7 +25,7 @@
     <string name="add_transaction_title">取引を追加</string>
     <string name="edit_transaction_title">取引を編集</string>
     <string name="back">戻る</string>
-    <string name="title_hint">タイトル</string>
+    <string name="description_hint">説明</string>
     <string name="amount_hint">金額</string>
     <string name="category_hint">カテゴリー</string>
     <string name="no_categories_found">カテゴリーが見つかりません</string>
@@ -93,7 +93,7 @@
     <string name="category_other">その他</string>
 
     <!-- Validation Messages -->
-    <string name="error_empty_title">タイトルを入力してください</string>
+    <string name="error_empty_description">説明を入力してください</string>
     <string name="error_invalid_amount">有効な金額を入力してください</string>
     <string name="error_select_category">カテゴリーを選択してください</string>
 </resources>

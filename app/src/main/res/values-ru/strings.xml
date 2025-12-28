@@ -25,7 +25,7 @@
     <string name="add_transaction_title">Добавить транзакцию</string>
     <string name="edit_transaction_title">Изменить транзакцию</string>
     <string name="back">Назад</string>
-    <string name="title_hint">Название</string>
+    <string name="description_hint">Описание</string>
     <string name="amount_hint">Сумма</string>
     <string name="category_hint">Категория</string>
     <string name="no_categories_found">Категории не найдены</string>
@@ -93,7 +93,7 @@
     <string name="category_other">Другое</string>
 
     <!-- Validation Messages -->
-    <string name="error_empty_title">Название не может быть пустым</string>
+    <string name="error_empty_description">Описание не может быть пустым</string>
     <string name="error_invalid_amount">Пожалуйста, введите корректную сумму</string>
     <string name="error_select_category">Пожалуйста, выберите категорию</string>
 </resources>

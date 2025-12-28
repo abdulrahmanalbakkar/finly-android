@@ -10,14 +10,19 @@ class AddTransactionUseCase @Inject constructor(
     @Throws(InvalidTransactionException::class)
     suspend operator fun invoke(transaction: Transaction) {
         if (transaction.title.isBlank()) {
-            throw InvalidTransactionException("The title of the transaction cannot be empty.")
+            throw InvalidTransactionException.EmptyDescriptionException()
         }
         if (transaction.amount <= 0) {
-            throw InvalidTransactionException("The amount must be greater than 0.")
+            throw InvalidTransactionException.InvalidAmountException()
         }
         repository.insertTransaction(transaction)
     }
 }
 
-// A simple custom exception for our rules
-class InvalidTransactionException(message: String) : Exception(message)
+// Sealed class for validation errors
+sealed class InvalidTransactionException : Exception() {
+    class EmptyDescriptionException : InvalidTransactionException()
+    class InvalidAmountException : InvalidTransactionException() {
+        private fun readResolve(): Any = InvalidAmountException()
+    }
+}

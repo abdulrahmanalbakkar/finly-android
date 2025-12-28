@@ -25,7 +25,7 @@
     <string name="add_transaction_title">İşlem Ekle</string>
     <string name="edit_transaction_title">İşlemi Düzenle</string>
     <string name="back">Geri</string>
-    <string name="title_hint">Başlık</string>
+    <string name="description_hint">Açıklama</string>
     <string name="amount_hint">Tutar</string>
     <string name="category_hint">Kategori</string>
     <string name="no_categories_found">Kategori bulunamadı</string>
@@ -92,7 +92,7 @@
     <string name="category_other">Diğer</string>
 
     <!-- Validation Messages -->
-    <string name="error_empty_title">Başlık boş olamaz</string>
+    <string name="error_empty_description">Açıklama boş olamaz</string>
     <string name="error_invalid_amount">Lütfen geçerli bir tutar girin</string>
     <string name="error_select_category">Lütfen bir kategori seçin</string>
 </resources>

@@ -25,7 +25,7 @@
     <string name="add_transaction_title">거래 추가</string>
     <string name="edit_transaction_title">거래 수정</string>
     <string name="back">뒤로</string>
-    <string name="title_hint">제목</string>
+    <string name="description_hint">설명</string>
     <string name="amount_hint">금액</string>
     <string name="category_hint">카테고리</string>
     <string name="no_categories_found">카테고리가 없습니다</string>
@@ -93,7 +93,7 @@
     <string name="category_other">기타</string>
 
     <!-- Validation Messages -->
-    <string name="error_empty_title">제목을 입력해주세요</string>
+    <string name="error_empty_description">설명을 입력해주세요</string>
     <string name="error_invalid_amount">올바른 금액을 입력해주세요</string>
     <string name="error_select_category">카테고리를 선택해주세요</string>
 </resources>

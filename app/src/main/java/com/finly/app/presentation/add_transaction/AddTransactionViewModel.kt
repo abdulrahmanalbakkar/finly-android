@@ -221,7 +221,11 @@ class AddTransactionViewModel @Inject constructor(
                 
                 _eventFlow.emit(UiEvent.SaveTransaction)
             } catch (e: InvalidTransactionException) {
-                _eventFlow.emit(UiEvent.ShowSnackbar(e.message ?: "Could not save transaction"))
+                val messageId = when(e) {
+                    is InvalidTransactionException.EmptyDescriptionException -> com.finly.app.R.string.error_empty_description
+                    is InvalidTransactionException.InvalidAmountException -> com.finly.app.R.string.error_invalid_amount
+                }
+                _eventFlow.emit(UiEvent.ShowSnackbarRes(messageId))
             }
         }
     }
@@ -241,6 +245,7 @@ class AddTransactionViewModel @Inject constructor(
     sealed class UiEvent {
         data object SaveTransaction : UiEvent()
         data class ShowSnackbar(val message: String) : UiEvent()
+        data class ShowSnackbarRes(val messageId: Int) : UiEvent()
     }
 }
 

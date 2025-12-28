@@ -33,6 +33,12 @@
 
     <!-- Settings Screen -->
     <string name="settings_title">Ayarlar</string>
+    <string name="currency_search_hint">Para Birimi Ara</string>
+
+    <string name="delete_category_title">Kategoriyi Sil?</string>
+    <string name="delete_category_message">\'%1$s\' kategorisini silmek istediğinize emin misiniz? Mevcut işlemler silinmeyecektir.</string>
+    <string name="delete_category_message_with_count">Bu kategori %1$d işlemde kullanılıyor. Silerseniz geçmiş veriler kalır ancak listenizden kaldırılır.</string>
+    <string name="cancel">İptal</string>
     <string name="currency_settings">Para Birimi Ayarları</string>
     <string name="default_currency">Varsayılan Para Birimi</string>
     <string name="favorite_currencies">Favori Para Birimleri</string>

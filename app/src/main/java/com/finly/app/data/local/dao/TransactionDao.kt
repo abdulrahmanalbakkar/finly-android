@@ -27,4 +27,7 @@ interface TransactionDao {
 
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun getTransactionById(id: Int): TransactionEntity?
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE category = :category AND type = :type")
+    suspend fun countTransactionsByCategory(category: String, type: String): Int
 }

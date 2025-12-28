@@ -23,6 +23,7 @@ class ManageCategoriesViewModel @Inject constructor(
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val addCategoryUseCase: AddCategoryUseCase,
     private val deleteCategoryUseCase: DeleteCategoryUseCase,
+    private val getCategoryUsageCountUseCase: com.finly.app.domain.usecase.GetCategoryUsageCountUseCase,
     private val categoryRepository: com.finly.app.domain.repository.CategoryRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val savedStateHandle: androidx.lifecycle.SavedStateHandle
@@ -65,9 +66,44 @@ class ManageCategoriesViewModel @Inject constructor(
                 }
             }
 
-            is ManageCategoriesEvent.DeleteCategory -> {
+            is ManageCategoriesEvent.DeleteCategoryRequest -> {
                 viewModelScope.launch {
-                    deleteCategoryUseCase(event.category)
+                    val count = getCategoryUsageCountUseCase(event.category.name, event.category.type)
+                    if (count > 0) {
+                        // Show dialog
+                        _state.update { 
+                            it.copy(
+                                categoryToDelete = event.category,
+                                categoryDeletionTransactionCount = count
+                            ) 
+                        }
+                    } else {
+                        // Delete immediately
+                        deleteCategoryUseCase(event.category)
+                    }
+                }
+            }
+
+            is ManageCategoriesEvent.ConfirmDeleteCategory -> {
+                viewModelScope.launch {
+                    _state.value.categoryToDelete?.let { category ->
+                        deleteCategoryUseCase(category)
+                        _state.update { 
+                            it.copy(
+                                categoryToDelete = null,
+                                categoryDeletionTransactionCount = 0
+                            ) 
+                        }
+                    }
+                }
+            }
+
+            is ManageCategoriesEvent.CancelDeleteCategory -> {
+                _state.update { 
+                    it.copy(
+                        categoryToDelete = null,
+                        categoryDeletionTransactionCount = 0
+                    ) 
                 }
             }
 
@@ -111,13 +147,17 @@ data class ManageCategoriesState(
     val categories: List<Category> = emptyList(),
     val newCategoryName: String = "",
     val defaultIncomeCategoryId: Int? = null,
-    val defaultExpenseCategoryId: Int? = null
+    val defaultExpenseCategoryId: Int? = null,
+    val categoryToDelete: Category? = null,
+    val categoryDeletionTransactionCount: Int = 0
 )
 
 sealed class ManageCategoriesEvent {
     data class ChangeTab(val type: TransactionType) : ManageCategoriesEvent()
     data class EnteredCategoryName(val name: String) : ManageCategoriesEvent()
     data object AddCategory : ManageCategoriesEvent()
-    data class DeleteCategory(val category: Category) : ManageCategoriesEvent()
+    data class DeleteCategoryRequest(val category: Category) : ManageCategoriesEvent()
+    data object ConfirmDeleteCategory : ManageCategoriesEvent()
+    data object CancelDeleteCategory : ManageCategoriesEvent()
     data class SetDefaultCategory(val category: Category) : ManageCategoriesEvent()
 }

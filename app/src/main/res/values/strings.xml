@@ -42,7 +42,12 @@
     <string name="select_currency">Select Currency</string>
     <string name="language_settings">Language Settings</string>
     <string name="language_hint">Change language in device settings</string>
-    <string name="search_currency_hint">Search currency</string>
+    <string name="search_currency_hint">Search Currency</string>
+
+    <string name="delete_category_title">Delete Category?</string>
+    <string name="delete_category_message">Are you sure you want to delete \'%1$s\'? Existing transactions will NOT be deleted.</string>
+    <string name="delete_category_message_with_count">This category is used in %1$d transactions. Deleting it will keep historical data but remove it from your list.</string>
+    <string name="cancel">Cancel</string>
     <string name="system_default">System Default</string>
     <string name="theme_settings">Theme</string>
     <string name="theme_light">Light</string>

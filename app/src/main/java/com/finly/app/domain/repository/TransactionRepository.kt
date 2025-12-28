@@ -11,4 +11,6 @@ interface TransactionRepository {
     suspend fun deleteTransaction(transaction: Transaction)
 
     suspend fun getTransactionById(id: Int): Transaction?
+
+    suspend fun getCategoryUsageCount(category: String, type: com.finly.app.domain.model.TransactionType): Int
 }

@@ -30,4 +30,8 @@ class TransactionRepositoryImpl(
     override suspend fun getTransactionById(id: Int): Transaction? {
         return dao.getTransactionById(id)?.toDomain()
     }
+
+    override suspend fun getCategoryUsageCount(category: String, type: com.finly.app.domain.model.TransactionType): Int {
+        return dao.countTransactionsByCategory(category, type.name)
+    }
 }

@@ -1,8 +1,6 @@
 package com.finly.app.presentation.home
 
 import androidx.compose.animation.core.*
-import androidx.compose.ui.draw.scale
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,14 +8,16 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,6 +25,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
 import com.finly.app.common.CurrencyConstants
 import com.finly.app.common.CurrencyFormatter
+import com.finly.app.domain.model.TransactionType
 import com.finly.app.presentation.home.components.TransactionItem
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,8 +36,27 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
-
     val isEmptyState = state.currencyBalances.isEmpty()
+
+    // Sheet State
+    var showFilterSheet by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState()
+
+    if (showFilterSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showFilterSheet = false },
+            sheetState = sheetState
+        ) {
+            FilterBottomSheet(
+                currentFilter = state.filterState,
+                allCategories = state.availableCategories,
+                onApply = { newFilters ->
+                    viewModel.updateFilters(newFilters)
+                },
+                onDismiss = { showFilterSheet = false }
+            )
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -70,7 +90,7 @@ fun HomeScreen(
                     modifier = Modifier.scale(scale)
                 ) {
                     Icon(
-                        Icons.Default.Add, 
+                        Icons.Default.Add,
                         contentDescription = stringResource(R.string.add_transaction),
                         modifier = Modifier.size(36.dp)
                     )
@@ -93,8 +113,7 @@ fun HomeScreen(
                 .padding(paddingValues)
         ) {
             val isLandscape = maxWidth >= 600.dp
-            
-            // Logic for Title: Hide if empty state
+
             val recentTransactionsTitle = if (isEmptyState) {
                 null
             } else if (state.selectedCurrencyFilter != null) {
@@ -119,20 +138,17 @@ fun HomeScreen(
                     ) {
                         Text(stringResource(R.string.total_balance), style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(8.dp))
-                        
-                        // Vertical list of cards for landscape
+
                         LazyColumn(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                             contentPadding = PaddingValues(bottom = 80.dp)
                         ) {
                             if (state.currencyBalances.isEmpty()) {
-                                item {
-                                    EmptyBalanceCard()
-                                }
+                                item { EmptyBalanceCard() }
                             } else {
                                 items(state.currencyBalances) { currencyBalance ->
                                     CurrencyBalanceCard(
-                                        currencyBalance = currencyBalance, 
+                                        currencyBalance = currencyBalance,
                                         modifier = Modifier.fillMaxWidth(),
                                         isSelected = state.selectedCurrencyFilter == currencyBalance.currency.code,
                                         isClickable = state.currencyBalances.size > 1,
@@ -142,28 +158,48 @@ fun HomeScreen(
                             }
                         }
                     }
-                    
-                    // Right Pane: Recent Transactions
+
+                    // Right Pane: Filters & Transactions
                     Column(
                         modifier = Modifier
                             .weight(0.6f)
                             .fillMaxHeight()
                     ) {
+                        if (!isEmptyState) {
+                            // Search Bar
+                            SearchAndFilterBar(
+                                query = state.filterState.query,
+                                onQueryChange = viewModel::onSearchQueryChanged,
+                                onFilterClick = { showFilterSheet = true }
+                            )
+
+                            // Active Chips
+                            if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.dateRange.first != null) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ActiveFilterChips(
+                                    filterState = state.filterState,
+                                    onRemoveType = viewModel::removeTypeFilter,
+                                    onRemoveCategory = viewModel::removeCategoryFilter,
+                                    onClearDate = viewModel::clearDateFilter
+                                )
+                            }
+                        }
+
                         if (recentTransactionsTitle != null) {
+                            Spacer(modifier = Modifier.height(16.dp))
                             Text(recentTransactionsTitle, style = MaterialTheme.typography.titleMedium)
                             Spacer(modifier = Modifier.height(8.dp))
                         }
-                        
+
                         if (!isEmptyState) {
                             TransactionList(
                                 transactions = state.transactions,
                                 onTransactionClick = onNavigateToAddTransaction
                             )
                         } else {
-                            // Optional: Could add a helper text here like "Tap + to start"
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Text(
-                                    stringResource(R.string.no_transactions_title), // "No transactions yet" - standard string
+                                    stringResource(R.string.no_transactions_title),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -172,20 +208,18 @@ fun HomeScreen(
                     }
                 }
             } else {
-                // Portrait Layout (Original)
+                // Portrait Layout
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(16.dp)
                 ) {
-                    // Per-Currency Balance Cards
                     Text(stringResource(R.string.total_balance), style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(8.dp))
-                    
+
                     if (state.currencyBalances.isEmpty()) {
                         EmptyBalanceCard()
                     } else {
-                        // Show horizontal scroll of currency balance cards
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.padding(bottom = 16.dp)
@@ -201,12 +235,32 @@ fun HomeScreen(
                         }
                     }
 
+                    if (!isEmptyState) {
+                        // Search Bar
+                        SearchAndFilterBar(
+                            query = state.filterState.query,
+                            onQueryChange = viewModel::onSearchQueryChanged,
+                            onFilterClick = { showFilterSheet = true }
+                        )
+
+                        // Active Chips
+                        if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.dateRange.first != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            ActiveFilterChips(
+                                filterState = state.filterState,
+                                onRemoveType = viewModel::removeTypeFilter,
+                                onRemoveCategory = viewModel::removeCategoryFilter,
+                                onClearDate = viewModel::clearDateFilter
+                            )
+                        }
+                    }
+
                     if (recentTransactionsTitle != null) {
+                        Spacer(modifier = Modifier.height(16.dp))
                         Text(recentTransactionsTitle, style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(8.dp))
                     }
 
-                    // The List
                     TransactionList(
                         transactions = state.transactions,
                         onTransactionClick = onNavigateToAddTransaction
@@ -216,6 +270,167 @@ fun HomeScreen(
         }
     }
 }
+
+// --- Helper Components & Search UI ---
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchAndFilterBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onFilterClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier.fillMaxWidth(),
+        placeholder = { Text("Search transactions...") },
+        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        trailingIcon = {
+            IconButton(onClick = onFilterClick) {
+                // Swapped 'Tune' for 'List' to ensure compatibility without extra dependencies
+                Icon(Icons.Default.List, contentDescription = "Filter")
+            }
+        },
+        singleLine = true,
+        shape = MaterialTheme.shapes.medium,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surface,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+        )
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ActiveFilterChips(
+    filterState: TransactionFilterState,
+    onRemoveType: (TransactionType) -> Unit,
+    onRemoveCategory: (String) -> Unit,
+    onClearDate: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(filterState.types.toList()) { type ->
+            InputChip(
+                selected = true,
+                onClick = { onRemoveType(type) },
+                label = { Text(type.name) },
+                trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
+            )
+        }
+
+        if (filterState.dateRange.first != null || filterState.dateRange.second != null) {
+            item {
+                InputChip(
+                    selected = true,
+                    onClick = { onClearDate() },
+                    label = { Text("Date Range") },
+                    leadingIcon = { Icon(Icons.Default.DateRange, null, Modifier.size(16.dp)) },
+                    trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
+                )
+            }
+        }
+
+        items(filterState.categories.toList()) { cat ->
+            InputChip(
+                selected = true,
+                onClick = { onRemoveCategory(cat) },
+                label = { Text(cat) },
+                trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun FilterBottomSheet(
+    currentFilter: TransactionFilterState,
+    allCategories: List<String>,
+    onApply: (TransactionFilterState) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var tempFilter by remember { mutableStateOf(currentFilter) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+            .padding(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text("Filter Transactions", style = MaterialTheme.typography.titleLarge)
+        Divider()
+
+        Text("Type", style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TransactionType.values().forEach { type ->
+                FilterChip(
+                    selected = tempFilter.types.contains(type),
+                    onClick = {
+                        val newTypes = if (tempFilter.types.contains(type))
+                            tempFilter.types - type
+                        else
+                            tempFilter.types + type
+                        tempFilter = tempFilter.copy(types = newTypes)
+                    },
+                    label = { Text(type.name) }
+                )
+            }
+        }
+
+        Text("Categories", style = MaterialTheme.typography.titleMedium)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            allCategories.forEach { category ->
+                FilterChip(
+                    selected = tempFilter.categories.contains(category),
+                    onClick = {
+                        val newCats = if (tempFilter.categories.contains(category))
+                            tempFilter.categories - category
+                        else
+                            tempFilter.categories + category
+                        tempFilter = tempFilter.copy(categories = newCats)
+                    },
+                    label = { Text(category) }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = {
+                    onApply(TransactionFilterState())
+                    onDismiss()
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Clear All")
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Button(
+                onClick = {
+                    onApply(tempFilter)
+                    onDismiss()
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Apply Results")
+            }
+        }
+    }
+}
+
+// --- Existing Components ---
 
 @Composable
 fun EmptyBalanceCard() {
@@ -239,10 +454,9 @@ fun TransactionList(
     onTransactionClick: (Int) -> Unit
 ) {
     LazyColumn(
-        contentPadding = PaddingValues(bottom = 80.dp) // Space for FAB
+        contentPadding = PaddingValues(bottom = 80.dp)
     ) {
         items(transactions) { transaction ->
-            // Get the currency for this specific transaction
             val transactionCurrency = CurrencyConstants.getCurrencyByCode(transaction.currencyCode)
             TransactionItem(
                 transaction = transaction,
@@ -261,7 +475,6 @@ private fun CurrencyBalanceCard(
     isClickable: Boolean = false,
     onClick: () -> Unit = {}
 ) {
-    // Visual State Logic
     val containerColor = if (isSelected) {
         MaterialTheme.colorScheme.primary
     } else {
@@ -273,24 +486,6 @@ private fun CurrencyBalanceCard(
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
-    
-    val shape = MaterialTheme.shapes.medium
-    
-    // Stroke/Border:
-    // If selected, we might want a ring or just rely on the color pop.
-    // User mentioned stroke not visible. Let's add a strong ring for selected if needed, 
-    // or just rely on the Green vs Gray contrast which is very strong.
-    // Let's add a border for 'Unselected' to define edges against white bg, and Solid for Selected.
-    // actually, let's try just solid colors first as they are cleanest.
-    // User specifically asked for visible stroke - let's give the Selected card an extra offset border or just rely on the fill.
-    // Re-reading: "stroke on the cards is not visible".
-    // I will add a border to the SELECTED card that contrasts.
-    // But Green on White is visible. Maybe they meant the White border on Green wasn't visible?
-    
-    // Strategy:
-    // Selected: Green Fill.
-    // Unselected: Gray Fill.
-    // This contrast is sufficient. I will remove the internal border logic which was confusing.
 
     Card(
         modifier = modifier.then(
@@ -300,25 +495,22 @@ private fun CurrencyBalanceCard(
             containerColor = containerColor,
             contentColor = contentColor
         ),
-        shape = shape,
-        // Optional: Add a subtle border to unselected cards to define them against background?
-        // Or keep it simple.
+        shape = MaterialTheme.shapes.medium,
         elevation = if (isSelected) CardDefaults.cardElevation(defaultElevation = 8.dp) else CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            
+
             Text(
                 "${currencyBalance.currency.symbol} - ${currencyBalance.currency.getDisplayName()}",
                 style = MaterialTheme.typography.labelMedium,
-                color = contentColor.copy(alpha = 0.8f) 
+                color = contentColor.copy(alpha = 0.8f)
             )
-            
+
             Spacer(modifier = Modifier.height(4.dp))
-            
-            // MAIN BALANCE
+
             Row(
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -345,14 +537,12 @@ private fun CurrencyBalanceCard(
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
-            
+
             Spacer(modifier = Modifier.weight(1f))
-            
-            // INCOME / EXPENSE Row
+
             Row(
                 modifier = Modifier.fillMaxWidth()
             ) {
-                // Income
                 Column {
                     Text(
                         stringResource(R.string.income_label),
@@ -361,8 +551,8 @@ private fun CurrencyBalanceCard(
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            currencyBalance.currency.code, 
-                            style = MaterialTheme.typography.bodySmall, 
+                            currencyBalance.currency.code,
+                            style = MaterialTheme.typography.bodySmall,
                             color = contentColor.copy(alpha=0.9f)
                         )
                         Text(
@@ -377,7 +567,6 @@ private fun CurrencyBalanceCard(
                 Spacer(modifier = Modifier.weight(1f))
                 Spacer(modifier = Modifier.width(16.dp))
 
-                // Expense
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         stringResource(R.string.expense_label),
@@ -386,8 +575,8 @@ private fun CurrencyBalanceCard(
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            currencyBalance.currency.code, 
-                            style = MaterialTheme.typography.bodySmall, 
+                            currencyBalance.currency.code,
+                            style = MaterialTheme.typography.bodySmall,
                             color = contentColor.copy(alpha=0.9f)
                         )
                         Text(

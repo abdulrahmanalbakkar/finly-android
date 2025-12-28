@@ -96,27 +96,42 @@ fun AddTransactionScreen(
             val isLandscape = maxWidth >= 600.dp
             
             if (isLandscape) {
-                // Landscape: Two Columns
-                Row(
+                // Landscape: Grid-like layout
+                Column(
                     modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Left Column (Details)
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    // Row 1: Title | Type Segmented Control
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         OutlinedTextField(
                             value = state.title,
                             onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
                             label = { Text(stringResource(R.string.title_hint)) },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.weight(1f),
                             singleLine = true
                         )
 
-                        // Amount + Currency Row
+                        Box(modifier = Modifier.weight(1f)) {
+                            TransactionTypeSegmentedControl(
+                                selectedType = state.type,
+                                onTypeSelected = { viewModel.onEvent(AddTransactionEvent.ChangeType(it)) }
+                            )
+                        }
+                    }
+
+                    // Row 2: Amount + Currency | Category Dropdown
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Amount + Currency (Left)
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.weight(1f),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -129,7 +144,6 @@ fun AddTransactionScreen(
                                 singleLine = true
                             )
                             
-                            // Currency Dropdown
                             CurrencyDropdown(
                                 selectedCurrencyCode = state.selectedCurrencyCode,
                                 availableCurrencies = state.availableCurrencies,
@@ -137,22 +151,10 @@ fun AddTransactionScreen(
                                 onShowCurrencyPicker = { showCurrencySheet = true }
                             )
                         }
-                    }
-                    
-                            // Right Column (Category & Action)
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        // Segmented Control (Income | Expense)
-                        TransactionTypeSegmentedControl(
-                            selectedType = state.type,
-                            onTypeSelected = { viewModel.onEvent(AddTransactionEvent.ChangeType(it)) }
-                        )
 
-                        // Category Dropdown Row
+                        // Category (Right)
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.weight(1f),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(modifier = Modifier.weight(1f)) {
@@ -173,14 +175,16 @@ fun AddTransactionScreen(
                                 )
                             }
                         }
+                    }
 
-                        // Save Button
-                        Button(
-                            onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction) },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(if (state.isEditing) stringResource(R.string.update_transaction) else stringResource(R.string.save_transaction))
-                        }
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    // Save Button
+                    Button(
+                        onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (state.isEditing) stringResource(R.string.update_transaction) else stringResource(R.string.save_transaction))
                     }
                 }
             } else {

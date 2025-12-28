@@ -11,6 +11,7 @@
     <string name="expense_label">Expense</string>
     <string name="recent_transactions">Recent Transactions</string>
     <string name="delete">Delete</string>
+    <string name="no_transactions_title">No transactions yet</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">Add Transaction</string>

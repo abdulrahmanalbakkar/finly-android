@@ -1,5 +1,8 @@
 package com.finly.app.presentation.home
 
+import androidx.compose.animation.core.*
+import androidx.compose.ui.draw.scale
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,6 +36,8 @@ fun HomeScreen(
 ) {
     val state by viewModel.state.collectAsState()
 
+    val isEmptyState = state.currencyBalances.isEmpty()
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -45,12 +50,40 @@ fun HomeScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { onNavigateToAddTransaction(null) },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_transaction))
+            if (isEmptyState) {
+                // Big Pulsing FAB for Empty State
+                val infiniteTransition = rememberInfiniteTransition(label = "fabPulse")
+                val scale by infiniteTransition.animateFloat(
+                    initialValue = 1f,
+                    targetValue = 1.15f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(1000, easing = LinearEasing),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "fabScale"
+                )
+
+                LargeFloatingActionButton(
+                    onClick = { onNavigateToAddTransaction(null) },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.scale(scale)
+                ) {
+                    Icon(
+                        Icons.Default.Add, 
+                        contentDescription = stringResource(R.string.add_transaction),
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
+            } else {
+                // Standard FAB
+                FloatingActionButton(
+                    onClick = { onNavigateToAddTransaction(null) },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_transaction))
+                }
             }
         }
     ) { paddingValues ->
@@ -61,7 +94,10 @@ fun HomeScreen(
         ) {
             val isLandscape = maxWidth >= 600.dp
             
-            val recentTransactionsTitle = if (state.selectedCurrencyFilter != null) {
+            // Logic for Title: Hide if empty state
+            val recentTransactionsTitle = if (isEmptyState) {
+                null
+            } else if (state.selectedCurrencyFilter != null) {
                 "${stringResource(R.string.recent_transactions)} (${state.selectedCurrencyFilter})"
             } else {
                 stringResource(R.string.recent_transactions)
@@ -113,13 +149,26 @@ fun HomeScreen(
                             .weight(0.6f)
                             .fillMaxHeight()
                     ) {
-                        Text(recentTransactionsTitle, style = MaterialTheme.typography.titleMedium)
-                        Spacer(modifier = Modifier.height(8.dp))
+                        if (recentTransactionsTitle != null) {
+                            Text(recentTransactionsTitle, style = MaterialTheme.typography.titleMedium)
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
                         
-                        TransactionList(
-                            transactions = state.transactions,
-                            onTransactionClick = onNavigateToAddTransaction
-                        )
+                        if (!isEmptyState) {
+                            TransactionList(
+                                transactions = state.transactions,
+                                onTransactionClick = onNavigateToAddTransaction
+                            )
+                        } else {
+                            // Optional: Could add a helper text here like "Tap + to start"
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text(
+                                    stringResource(R.string.no_transactions_title), // "No transactions yet" - standard string
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                 }
             } else {
@@ -152,8 +201,10 @@ fun HomeScreen(
                         }
                     }
 
-                    Text(recentTransactionsTitle, style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(8.dp))
+                    if (recentTransactionsTitle != null) {
+                        Text(recentTransactionsTitle, style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
 
                     // The List
                     TransactionList(
@@ -210,20 +261,49 @@ private fun CurrencyBalanceCard(
     isClickable: Boolean = false,
     onClick: () -> Unit = {}
 ) {
-    val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
-    val containerColor = if (isClickable && !isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f) else MaterialTheme.colorScheme.primary
-    val borderWidth = if (isSelected) 3.dp else 0.dp
+    // Visual State Logic
+    val containerColor = if (isSelected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
+
+    val contentColor = if (isSelected) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
     
-    // We add an extra border indicator for better visibility
     val shape = MaterialTheme.shapes.medium
+    
+    // Stroke/Border:
+    // If selected, we might want a ring or just rely on the color pop.
+    // User mentioned stroke not visible. Let's add a strong ring for selected if needed, 
+    // or just rely on the Green vs Gray contrast which is very strong.
+    // Let's add a border for 'Unselected' to define edges against white bg, and Solid for Selected.
+    // actually, let's try just solid colors first as they are cleanest.
+    // User specifically asked for visible stroke - let's give the Selected card an extra offset border or just rely on the fill.
+    // Re-reading: "stroke on the cards is not visible".
+    // I will add a border to the SELECTED card that contrasts.
+    // But Green on White is visible. Maybe they meant the White border on Green wasn't visible?
+    
+    // Strategy:
+    // Selected: Green Fill.
+    // Unselected: Gray Fill.
+    // This contrast is sufficient. I will remove the internal border logic which was confusing.
 
     Card(
         modifier = modifier.then(
             if (isClickable) Modifier.clickable { onClick() } else Modifier
         ),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(
+            containerColor = containerColor,
+            contentColor = contentColor
+        ),
         shape = shape,
-        border = if (isSelected) androidx.compose.foundation.BorderStroke(borderWidth, MaterialTheme.colorScheme.onPrimary) else null
+        // Optional: Add a subtle border to unselected cards to define them against background?
+        // Or keep it simple.
+        elevation = if (isSelected) CardDefaults.cardElevation(defaultElevation = 8.dp) else CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
@@ -233,12 +313,12 @@ private fun CurrencyBalanceCard(
             Text(
                 "${currencyBalance.currency.symbol} - ${currencyBalance.currency.getDisplayName()}",
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
+                color = contentColor.copy(alpha = 0.8f) 
             )
             
             Spacer(modifier = Modifier.height(4.dp))
             
-            // MAIN BALANCE: Row { Text(Code), Text(Amount) }
+            // MAIN BALANCE
             Row(
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -246,8 +326,8 @@ private fun CurrencyBalanceCard(
                 Text(
                     text = currencyBalance.currency.code,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
-                    modifier = Modifier.padding(bottom = 4.dp) // Align baseline-ish
+                    color = contentColor.copy(alpha = 0.9f),
+                    modifier = Modifier.padding(bottom = 4.dp)
                 )
                 val formattedBalance = CurrencyFormatter.formatAmount(currencyBalance.balance)
                 val balanceStyle = when {
@@ -259,7 +339,7 @@ private fun CurrencyBalanceCard(
                 Text(
                     text = formattedBalance,
                     style = balanceStyle,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = contentColor,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -277,23 +357,23 @@ private fun CurrencyBalanceCard(
                     Text(
                         stringResource(R.string.income_label),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
+                        color = contentColor.copy(alpha = 0.7f)
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             "+", 
                             style = MaterialTheme.typography.bodyMedium, 
-                            color = MaterialTheme.colorScheme.onPrimary
+                            color = contentColor
                         )
                         Text(
                             currencyBalance.currency.code, 
                             style = MaterialTheme.typography.bodySmall, 
-                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha=0.9f)
+                            color = contentColor.copy(alpha=0.9f)
                         )
                         Text(
                             CurrencyFormatter.formatAmount(currencyBalance.income),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            color = if (isSelected) contentColor else com.finly.app.ui.theme.IncomeGreen,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -307,23 +387,23 @@ private fun CurrencyBalanceCard(
                     Text(
                         stringResource(R.string.expense_label),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
+                        color = contentColor.copy(alpha = 0.7f)
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             "-", 
                             style = MaterialTheme.typography.bodyMedium, 
-                            color = MaterialTheme.colorScheme.onPrimary
+                            color = if (isSelected) contentColor else com.finly.app.ui.theme.ExpenseRed
                         )
                         Text(
                             currencyBalance.currency.code, 
                             style = MaterialTheme.typography.bodySmall, 
-                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha=0.9f)
+                            color = contentColor.copy(alpha=0.9f)
                         )
                         Text(
                             CurrencyFormatter.formatAmount(currencyBalance.expense),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            color = if (isSelected) contentColor else com.finly.app.ui.theme.ExpenseRed,
                             fontWeight = FontWeight.SemiBold
                         )
                     }

@@ -60,23 +60,6 @@ fun CurrencySelectionSheet(
             .clearFocusOnTap(focusManager)
             .padding(16.dp)
     ) {
-        // Header with Close Button
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.select_currency),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(onClick = onDismissRequest) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.back))
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
         // Search Bar
         OutlinedTextField(
             value = searchQuery,

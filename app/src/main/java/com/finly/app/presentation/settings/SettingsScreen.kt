@@ -36,36 +36,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    var showCurrencySheet by remember { mutableStateOf(false) }
-    var isMultiSelect by remember { mutableStateOf(false) }
-    val sheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
-
-    if (showCurrencySheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showCurrencySheet = false },
-            sheetState = sheetState
-        ) {
-            CurrencySelectionSheet(
-                allCurrencies = state.allCurrencies,
-                selectedCurrencyCodes = if (isMultiSelect) {
-                    state.userPreferences.favoriteCurrencyCodes
-                } else {
-                    setOf(state.userPreferences.defaultCurrencyCode)
-                },
-                onCurrencySelected = { currency ->
-                    if (isMultiSelect) {
-                        viewModel.toggleFavoriteCurrency(currency.code)
-                    } else {
-                        viewModel.setDefaultCurrency(currency.code)
-                        showCurrencySheet = false
-                    }
-                },
-                multiSelect = isMultiSelect,
-                onDismissRequest = { showCurrencySheet = false }
-            )
-        }
-    }
 
     Scaffold(
         topBar = {
@@ -102,75 +73,6 @@ fun SettingsScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Unified Currency Settings Section
-                    item {
-                        Text(
-                            text = stringResource(R.string.my_currencies),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    items(state.allCurrencies.filter {
-                        state.userPreferences.favoriteCurrencyCodes.contains(
-                            it.code
-                        )
-                    }) { currency ->
-                        val isDefault = currency.code == state.userPreferences.defaultCurrencyCode
-
-                        ListItem(
-                            headlineContent = {
-                                Text(
-                                    "${currency.symbol} - ${
-                                        currency.nameResId?.let {
-                                            stringResource(
-                                                it
-                                            )
-                                        } ?: currency.getDisplayName()
-                                    }")
-                            },
-                            supportingContent = { Text(currency.code) },
-                            leadingContent = {
-                                RadioButton(
-                                    selected = isDefault,
-                                    onClick = { viewModel.setDefaultCurrency(currency.code) }
-                                )
-                            },
-                            trailingContent = {
-                                IconButton(
-                                    onClick = { viewModel.toggleFavoriteCurrency(currency.code) },
-                                    enabled = !isDefault
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = stringResource(R.string.delete),
-                                        tint = if (isDefault) MaterialTheme.colorScheme.onSurface.copy(
-                                            alpha = 0.38f
-                                        ) else MaterialTheme.colorScheme.error
-                                    )
-                                }
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { viewModel.setDefaultCurrency(currency.code) }
-                        )
-                        Divider()
-                    }
-
-                    item {
-                        Button(
-                            onClick = {
-                                isMultiSelect = true
-                                showCurrencySheet = true
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.add_currency))
-                        }
-                    }
-
                     // Language Settings Section
                     item {
                         Spacer(modifier = Modifier.height(16.dp))

@@ -211,6 +211,10 @@ class AddTransactionViewModel @Inject constructor(
                         currencyCode = _state.value.selectedCurrencyCode
                     )
                 )
+                
+                // Auto-save last used currency as default
+                userPreferencesRepository.setDefaultCurrency(_state.value.selectedCurrencyCode)
+                
                 _eventFlow.emit(UiEvent.SaveTransaction)
             } catch (e: InvalidTransactionException) {
                 _eventFlow.emit(UiEvent.ShowSnackbar(e.message ?: "Could not save transaction"))

@@ -27,6 +27,11 @@ import com.finly.app.common.getLocalizedCategoryName
 import com.finly.app.presentation.settings.CurrencySelectionSheet
 import androidx.compose.material.icons.filled.Edit
 import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardActions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,6 +44,9 @@ fun AddTransactionScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var showCurrencySheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
+    
+    val focusManager = LocalFocusManager.current
+    val amountFocusRequester = remember { FocusRequester() }
 
     if (showCurrencySheet) {
         ModalBottomSheet(
@@ -112,7 +120,11 @@ fun AddTransactionScreen(
                             onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
                             label = { Text(stringResource(R.string.title_hint)) },
                             modifier = Modifier.weight(1f),
-                            singleLine = true
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(
+                                onNext = { amountFocusRequester.requestFocus() }
+                            )
                         )
 
                         Box(modifier = Modifier.weight(1f)) {
@@ -158,7 +170,9 @@ fun AddTransactionScreen(
                                     viewModel.onEvent(AddTransactionEvent.EnteredAmount(normalized)) 
                                 },
                                 label = { Text(stringResource(R.string.amount_hint)) },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .focusRequester(amountFocusRequester),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true
                             )
@@ -217,7 +231,11 @@ fun AddTransactionScreen(
                         onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
                         label = { Text(stringResource(R.string.title_hint)) },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        keyboardActions = KeyboardActions(
+                            onNext = { amountFocusRequester.requestFocus() }
+                        )
                     )
 
                     // Amount + Currency Row
@@ -249,7 +267,9 @@ fun AddTransactionScreen(
                                 viewModel.onEvent(AddTransactionEvent.EnteredAmount(normalized)) 
                             },
                             label = { Text(stringResource(R.string.amount_hint)) },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusRequester(amountFocusRequester),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true
                         )

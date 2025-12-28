@@ -32,6 +32,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.draw.scale
 import com.finly.app.common.clearFocusOnTap
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -98,7 +99,11 @@ fun AddTransactionScreen(
                 title = { Text(if (state.isEditing) stringResource(R.string.edit_transaction_title) else stringResource(R.string.add_transaction_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateUp) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            modifier = Modifier.scale(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1f else 1f, 1f)
+                        )
                     }
                 },
                 actions = {

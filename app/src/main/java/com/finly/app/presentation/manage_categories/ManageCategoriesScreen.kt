@@ -34,10 +34,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
+import com.finly.app.common.clearFocusOnTap
 import com.finly.app.domain.model.Category
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.common.getLocalizedCategoryName
@@ -109,9 +111,12 @@ fun ManageCategoriesSheet(
             }
         )
     }
+    val focusManager = LocalFocusManager.current
 
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .clearFocusOnTap(focusManager),
         contentAlignment = Alignment.TopCenter
     ) {
         Column(

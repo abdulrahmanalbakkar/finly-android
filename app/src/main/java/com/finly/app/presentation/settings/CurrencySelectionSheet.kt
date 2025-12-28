@@ -14,9 +14,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.finly.app.R
+import com.finly.app.common.clearFocusOnTap
 import com.finly.app.domain.model.Currency
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -29,7 +31,7 @@ fun CurrencySelectionSheet(
     onDismissRequest: () -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
-    
+
     // We only want to re-sort when search query changes or ALL currencies change.
     // We explicitly exclude 'selectedCurrencyCodes' from remember keys so that
     // the list doesn't re-shuffle *while* the user is clicking items.
@@ -38,21 +40,24 @@ fun CurrencySelectionSheet(
         val list = if (searchQuery.isBlank()) {
             allCurrencies
         } else {
-            allCurrencies.filter { 
+            allCurrencies.filter {
                 it.code.contains(searchQuery, ignoreCase = true) ||
                 it.getDisplayName().contains(searchQuery, ignoreCase = true)
             }
         }
-        
+
         list.sortedWith(
             compareByDescending<Currency> { selectedCurrencyCodes.contains(it.code) }
                 .thenBy { it.code }
         )
     }
 
+    val focusManager = LocalFocusManager.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .clearFocusOnTap(focusManager)
             .padding(16.dp)
     ) {
         // Header with Close Button
@@ -91,7 +96,7 @@ fun CurrencySelectionSheet(
         ) {
             items(filteredCurrencies, key = { it.code }) { currency ->
                 val isSelected = selectedCurrencyCodes.contains(currency.code)
-                
+
                 CurrencyItem(
                     currency = currency,
                     isSelected = isSelected,
@@ -129,7 +134,7 @@ private fun CurrencyItem(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        
+
         if (showCheckbox) {
             Checkbox(
                 checked = isSelected,

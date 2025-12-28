@@ -78,20 +78,26 @@ class AddTransactionViewModel @Inject constructor(
     }
 
     private fun loadCurrencies() {
-        viewModelScope.launch {
-            val prefs = userPreferencesRepository.getUserPreferences().first()
-            val favoriteCurrencies = prefs.favoriteCurrencyCodes.mapNotNull { code ->
-                CurrencyConstants.getCurrencyByCode(code)
+        userPreferencesRepository.getUserPreferences()
+            .onEach { prefs ->
+                val favoriteCurrencies = prefs.favoriteCurrencyCodes.mapNotNull { code ->
+                    CurrencyConstants.getCurrencyByCode(code)
+                }
+                _state.update { state ->
+                    // Only set default if nothing selected yet AND it's a new transaction
+                    val currentSelection = state.selectedCurrencyCode
+                    val targetSelection = if (currentTransactionId == null && currentSelection.isEmpty()) 
+                        prefs.defaultCurrencyCode 
+                    else 
+                        currentSelection
+
+                    state.copy(
+                        availableCurrencies = favoriteCurrencies,
+                        selectedCurrencyCode = targetSelection
+                    )
+                }
             }
-            _state.update { state ->
-                state.copy(
-                    availableCurrencies = favoriteCurrencies,
-                    // Only set default if we are NOT editing (i.e. selectedCurrencyCode is default "USD" or empty)
-                    // But easier: if `currentTransactionId` is null, use default.
-                    selectedCurrencyCode = if (currentTransactionId == null) prefs.defaultCurrencyCode else state.selectedCurrencyCode
-                )
-            }
-        }
+            .launchIn(viewModelScope)
     }
 
     fun onEvent(event: AddTransactionEvent) {
@@ -130,6 +136,11 @@ class AddTransactionViewModel @Inject constructor(
             is AddTransactionEvent.SelectCurrency -> _state.update { it.copy(selectedCurrencyCode = event.value) }
             is AddTransactionEvent.SaveTransaction -> saveTransaction()
             is AddTransactionEvent.DeleteTransaction -> deleteTransaction()
+            is AddTransactionEvent.ToggleFavoriteCurrency -> {
+                viewModelScope.launch {
+                    userPreferencesRepository.toggleFavoriteCurrency(event.value)
+                }
+            }
         }
     }
 
@@ -232,6 +243,7 @@ sealed class AddTransactionEvent {
     data class ChangeType(val value: TransactionType) : AddTransactionEvent()
     data class SelectCategory(val value: String) : AddTransactionEvent()
     data class SelectCurrency(val value: String) : AddTransactionEvent()
+    data class ToggleFavoriteCurrency(val value: String) : AddTransactionEvent()
     data object SaveTransaction : AddTransactionEvent()
     data object DeleteTransaction : AddTransactionEvent()
 }

@@ -10,7 +10,7 @@ data class AddTransactionState(
     val type: TransactionType = TransactionType.EXPENSE,
     val category: String = "",
     val categories: List<Category> = emptyList(),
-    val selectedCurrencyCode: String = "USD",
+    val selectedCurrencyCode: String = "",
     val availableCurrencies: List<Currency> = emptyList(),
     val isLoading: Boolean = false,
     val isEditing: Boolean = false

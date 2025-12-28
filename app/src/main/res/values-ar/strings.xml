@@ -38,6 +38,7 @@
     <string name="favorite_currencies">العملات المفضلة</string>
     <string name="my_currencies">عملاتي</string>
     <string name="add_currency">إضافة عملة</string>
+    <string name="edit_currencies">تعديل</string>
     <string name="select_currency">اختر العملة</string>
     <string name="language_settings">إعدادات اللغة</string>
     <string name="language_hint">تغيير اللغة من إعدادات الجهاز</string>

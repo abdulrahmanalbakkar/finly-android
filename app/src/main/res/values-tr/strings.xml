@@ -38,6 +38,7 @@
     <string name="favorite_currencies">Favori Para Birimleri</string>
     <string name="my_currencies">Para Birimlerim</string>
     <string name="add_currency">Para Birimi Ekle</string>
+    <string name="edit_currencies">Düzenle</string>
     <string name="select_currency">Para Birimi Seç</string>
     <string name="language_settings">Dil Ayarları</string>
     <string name="language_hint">Dili cihaz ayarlarından değiştirin</string>

@@ -24,6 +24,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.common.getLocalizedCategoryName
+import com.finly.app.presentation.settings.CurrencySelectionSheet
+import androidx.compose.material.icons.filled.Edit
 import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,6 +37,26 @@ fun AddTransactionScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    var showCurrencySheet by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState()
+
+    if (showCurrencySheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showCurrencySheet = false },
+            sheetState = sheetState
+        ) {
+            CurrencySelectionSheet(
+                allCurrencies = com.finly.app.common.CurrencyConstants.supportedCurrencies,
+                // We want to show which ones are currently "available" (favorites) as selected
+                selectedCurrencyCodes = state.availableCurrencies.map { it.code }.toSet(),
+                onCurrencySelected = { currency ->
+                    viewModel.onEvent(AddTransactionEvent.ToggleFavoriteCurrency(currency.code))
+                },
+                multiSelect = true,
+                onDismissRequest = { showCurrencySheet = false }
+            )
+        }
+    }
 
     LaunchedEffect(key1 = true) {
         viewModel.eventFlow.collectLatest { event ->
@@ -111,7 +133,8 @@ fun AddTransactionScreen(
                             CurrencyDropdown(
                                 selectedCurrencyCode = state.selectedCurrencyCode,
                                 availableCurrencies = state.availableCurrencies,
-                                onCurrencySelected = { viewModel.onEvent(AddTransactionEvent.SelectCurrency(it)) }
+                                onCurrencySelected = { viewModel.onEvent(AddTransactionEvent.SelectCurrency(it)) },
+                                onShowCurrencyPicker = { showCurrencySheet = true }
                             )
                         }
                     }
@@ -193,7 +216,8 @@ fun AddTransactionScreen(
                         CurrencyDropdown(
                             selectedCurrencyCode = state.selectedCurrencyCode,
                             availableCurrencies = state.availableCurrencies,
-                            onCurrencySelected = { viewModel.onEvent(AddTransactionEvent.SelectCurrency(it)) }
+                            onCurrencySelected = { viewModel.onEvent(AddTransactionEvent.SelectCurrency(it)) },
+                            onShowCurrencyPicker = { showCurrencySheet = true }
                         )
                     }
 
@@ -353,7 +377,8 @@ fun CategoryDropdown(
 fun CurrencyDropdown(
     selectedCurrencyCode: String,
     availableCurrencies: List<com.finly.app.domain.model.Currency>,
-    onCurrencySelected: (String) -> Unit
+    onCurrencySelected: (String) -> Unit,
+    onShowCurrencyPicker: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
     
@@ -381,6 +406,24 @@ fun CurrencyDropdown(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
+            
+            // "Edit currencies..." Option
+            DropdownMenuItem(
+                text = { 
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.edit_currencies), color = MaterialTheme.colorScheme.primary)
+                    }
+                },
+                onClick = { 
+                    expanded = false 
+                    onShowCurrencyPicker()
+                },
+                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+            )
+            
+            HorizontalDivider()
             if (availableCurrencies.isEmpty()) {
                 DropdownMenuItem(
                     text = { Text("USD") },

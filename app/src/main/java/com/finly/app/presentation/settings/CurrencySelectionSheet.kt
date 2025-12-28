@@ -1,7 +1,9 @@
 package com.finly.app.presentation.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -28,8 +30,12 @@ fun CurrencySelectionSheet(
 ) {
     var searchQuery by remember { mutableStateOf("") }
     
+    // We only want to re-sort when search query changes or ALL currencies change.
+    // We explicitly exclude 'selectedCurrencyCodes' from remember keys so that
+    // the list doesn't re-shuffle *while* the user is clicking items.
+    // The sorting will update next time the sheet is opened (recomposed from scratch).
     val filteredCurrencies = remember(allCurrencies, searchQuery) {
-        if (searchQuery.isBlank()) {
+        val list = if (searchQuery.isBlank()) {
             allCurrencies
         } else {
             allCurrencies.filter { 
@@ -37,6 +43,11 @@ fun CurrencySelectionSheet(
                 it.getDisplayName().contains(searchQuery, ignoreCase = true)
             }
         }
+        
+        list.sortedWith(
+            compareByDescending<Currency> { selectedCurrencyCodes.contains(it.code) }
+                .thenBy { it.code }
+        )
     }
 
     Column(

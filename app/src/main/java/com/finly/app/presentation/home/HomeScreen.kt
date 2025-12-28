@@ -368,7 +368,7 @@ private fun CurrencyBalanceCard(
                         Text(
                             CurrencyFormatter.formatAmount(currencyBalance.income),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (isSelected) contentColor else com.finly.app.ui.theme.IncomeGreen,
+                            color = if (isSelected) contentColor else com.finly.app.ui.theme.TransactionIncomeColor,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -393,7 +393,7 @@ private fun CurrencyBalanceCard(
                         Text(
                             CurrencyFormatter.formatAmount(currencyBalance.expense),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (isSelected) contentColor else com.finly.app.ui.theme.ExpenseRed,
+                            color = if (isSelected) contentColor else com.finly.app.ui.theme.TransactionExpenseColor,
                             fontWeight = FontWeight.SemiBold
                         )
                     }

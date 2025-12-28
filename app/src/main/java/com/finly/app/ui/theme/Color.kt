@@ -30,6 +30,10 @@ val OnErrorContainerLight = Color(0xFF410002)
 val IncomeGreen = GreenPrimaryLight // #00bf63
 val ExpenseRed = ErrorLight // #BA1A1A
 
+// Transaction Colors (Matching TransactionItem)
+val TransactionIncomeColor = Color(0xFF4CAF50)
+val TransactionExpenseColor = Color(0xFFE57373)
+
 val BackgroundLight = Color(0xFFFFFFFF) // Pure White
 val OnBackgroundLight = Color(0xFF191C1A)
 val SurfaceLight = Color(0xFFFFFFFF) // Pure White

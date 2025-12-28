@@ -63,9 +63,9 @@ fun TransactionItem(
 
             // Amount Logic: Green for Income, Red for Expense
             val amountColor = if (transaction.type == TransactionType.INCOME) {
-                Color(0xFF4CAF50) // Green
+                com.finly.app.ui.theme.TransactionIncomeColor
             } else {
-                Color(0xFFE57373) // Red
+                com.finly.app.ui.theme.TransactionExpenseColor
             }
 
             val isIncome = transaction.type == TransactionType.INCOME

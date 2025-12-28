@@ -14,12 +14,14 @@
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">إضافة معاملة</string>
+    <string name="edit_transaction_title">تعديل المعاملة</string>
     <string name="back">رجوع</string>
     <string name="title_hint">العنوان</string>
     <string name="amount_hint">المبلغ</string>
     <string name="category_hint">الفئة</string>
     <string name="no_categories_found">لم يتم العثور على فئات</string>
     <string name="save_transaction">حفظ المعاملة</string>
+    <string name="update_transaction">تحديث المعاملة</string>
     <string name="manage_categories">إدارة الفئات</string>
 
     <!-- Manage Categories Screen -->

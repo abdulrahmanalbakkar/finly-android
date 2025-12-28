@@ -103,6 +103,11 @@ class MainActivity : AppCompatActivity() {
                         val countryCode = Locale.getDefault().country
                         val defaultCurrency = CurrencyConstants.getDefaultCurrencyForCountry(countryCode)
                         userPreferencesRepository.setDefaultCurrency(defaultCurrency)
+                        
+                        // Add major currencies as favorites by default
+                        userPreferencesRepository.addFavoriteCurrency("USD")
+                        userPreferencesRepository.addFavoriteCurrency("EUR")
+                        
                         userPreferencesRepository.setFirstLaunchComplete()
                     }
                 }

@@ -8,7 +8,7 @@ data class AddTransactionState(
     val title: String = "",
     val amount: String = "", // String because text fields output Strings
     val type: TransactionType = TransactionType.EXPENSE,
-    val category: String = "General",
+    val category: String = "",
     val categories: List<Category> = emptyList(),
     val selectedCurrencyCode: String = "USD",
     val availableCurrencies: List<Currency> = emptyList(),

@@ -14,12 +14,14 @@
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">İşlem Ekle</string>
+    <string name="edit_transaction_title">İşlemi Düzenle</string>
     <string name="back">Geri</string>
     <string name="title_hint">Başlık</string>
     <string name="amount_hint">Tutar</string>
     <string name="category_hint">Kategori</string>
     <string name="no_categories_found">Kategori bulunamadı</string>
     <string name="save_transaction">İşlemi Kaydet</string>
+    <string name="update_transaction">İşlemi Güncelle</string>
     <string name="manage_categories">Kategorileri Yönet</string>
 
     <!-- Manage Categories Screen -->

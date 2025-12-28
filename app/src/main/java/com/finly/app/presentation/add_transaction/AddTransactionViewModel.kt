@@ -63,7 +63,11 @@ class AddTransactionViewModel @Inject constructor(
                 _state.update { 
                     it.copy(
                         title = txn.title,
-                        amount = txn.amount.toString(),
+                        amount = if (txn.amount % 1.0 == 0.0) {
+                            txn.amount.toLong().toString()
+                        } else {
+                            txn.amount.toString()
+                        },
                         type = txn.type,
                         category = txn.category,
                         selectedCurrencyCode = txn.currencyCode,

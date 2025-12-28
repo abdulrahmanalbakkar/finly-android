@@ -26,6 +26,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,8 +69,15 @@ fun ManageCategoriesScreen(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun ManageCategoriesSheet(
-    viewModel: ManageCategoriesViewModel = hiltViewModel()
+    viewModel: ManageCategoriesViewModel = hiltViewModel(),
+    initialType: TransactionType? = null
 ) {
+    LaunchedEffect(initialType) {
+        if (initialType != null) {
+            viewModel.onEvent(ManageCategoriesEvent.ChangeTab(initialType))
+        }
+    }
+
     val state by viewModel.state.collectAsState()
 
     if (state.categoryToDelete != null) {
@@ -129,15 +137,13 @@ fun ManageCategoriesSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)
-                    .padding(8.dp),
+                    .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedTextField(
                     value = state.newCategoryName,
                     onValueChange = { viewModel.onEvent(ManageCategoriesEvent.EnteredCategoryName(it)) },
-                    placeholder = { Text(stringResource(R.string.new_category_hint)) },
+                    label = { Text(stringResource(R.string.new_category_hint)) },
                     modifier = Modifier.weight(1f),
                     singleLine = true
                 )

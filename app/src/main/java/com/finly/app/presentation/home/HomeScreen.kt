@@ -186,14 +186,14 @@ fun TransactionList(
 @Composable
 private fun CurrencyBalanceCard(
     currencyBalance: CurrencyBalance,
-    modifier: Modifier = Modifier.width(200.dp).height(140.dp)
+    modifier: Modifier = Modifier.widthIn(min = 150.dp).height(140.dp)
 ) {
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             
@@ -216,11 +216,20 @@ private fun CurrencyBalanceCard(
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
                     modifier = Modifier.padding(bottom = 4.dp) // Align baseline-ish
                 )
+                val formattedBalance = CurrencyFormatter.formatAmount(currencyBalance.balance)
+                val balanceStyle = when {
+                    formattedBalance.length > 10 -> MaterialTheme.typography.titleLarge
+                    formattedBalance.length > 7 -> MaterialTheme.typography.headlineSmall
+                    else -> MaterialTheme.typography.headlineMedium
+                }
+
                 Text(
-                    text = CurrencyFormatter.formatAmount(currencyBalance.balance),
-                    style = MaterialTheme.typography.headlineMedium,
+                    text = formattedBalance,
+                    style = balanceStyle,
                     color = MaterialTheme.colorScheme.onPrimary,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
             
@@ -228,8 +237,7 @@ private fun CurrencyBalanceCard(
             
             // INCOME / EXPENSE Row
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier.fillMaxWidth()
             ) {
                 // Income
                 Column {
@@ -257,6 +265,9 @@ private fun CurrencyBalanceCard(
                         )
                     }
                 }
+
+                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.width(16.dp))
 
                 // Expense
                 Column(horizontalAlignment = Alignment.End) {

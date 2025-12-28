@@ -57,7 +57,9 @@ fun AddTransactionScreen(
             // Since it's a separate feature, hiltViewModel() will give a fresh scoped one
             // unless we scope it to a navigation graph, but since we are in a sheet,
             // independent lifecycle is fine/expected for this "sub-screen".
-            com.finly.app.presentation.manage_categories.ManageCategoriesSheet()
+            com.finly.app.presentation.manage_categories.ManageCategoriesSheet(
+                initialType = state.type
+            )
         }
     }
 
@@ -133,7 +135,8 @@ fun AddTransactionScreen(
                             onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
                             label = { Text(stringResource(R.string.title_hint)) },
                             modifier = Modifier.weight(1f),
-                            singleLine = true,
+                            singleLine = false,
+                            maxLines = 5,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(
                                 onNext = { amountFocusRequester.requestFocus() }
@@ -180,7 +183,11 @@ fun AddTransactionScreen(
                                             else -> char
                                         }
                                     }.joinToString("")
-                                    viewModel.onEvent(AddTransactionEvent.EnteredAmount(normalized)) 
+
+                                    // Validate: Max 12 chars, Max 2 decimal places
+                                    if (normalized.length <= 12 && normalized.matches(Regex("^\\d*(\\.\\d{0,2})?$"))) {
+                                        viewModel.onEvent(AddTransactionEvent.EnteredAmount(normalized)) 
+                                    } 
                                 },
                                 label = { Text(stringResource(R.string.amount_hint)) },
                                 modifier = Modifier
@@ -244,7 +251,8 @@ fun AddTransactionScreen(
                         onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
                         label = { Text(stringResource(R.string.title_hint)) },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
+                        singleLine = false,
+                        maxLines = 5,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         keyboardActions = KeyboardActions(
                             onNext = { amountFocusRequester.requestFocus() }
@@ -277,7 +285,11 @@ fun AddTransactionScreen(
                                         else -> char
                                     }
                                 }.joinToString("")
-                                viewModel.onEvent(AddTransactionEvent.EnteredAmount(normalized)) 
+
+                                // Validate: Max 12 chars, Max 2 decimal places
+                                if (normalized.length <= 12 && normalized.matches(Regex("^\\d*(\\.\\d{0,2})?$"))) {
+                                    viewModel.onEvent(AddTransactionEvent.EnteredAmount(normalized)) 
+                                } 
                             },
                             label = { Text(stringResource(R.string.amount_hint)) },
                             modifier = Modifier

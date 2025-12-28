@@ -2,8 +2,10 @@ package com.finly.app.presentation.home
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -28,7 +30,7 @@ import com.finly.app.common.CurrencyFormatter
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.presentation.home.components.TransactionItem
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     onNavigateToAddTransaction: (Int?) -> Unit,
@@ -209,62 +211,95 @@ fun HomeScreen(
                 }
             } else {
                 // Portrait Layout
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp)
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 80.dp)
                 ) {
-                    Text(stringResource(R.string.total_balance), style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    if (state.currencyBalances.isEmpty()) {
-                        EmptyBalanceCard()
-                    } else {
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.padding(bottom = 16.dp)
+                    item {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
                         ) {
-                            items(state.currencyBalances) { currencyBalance ->
-                                CurrencyBalanceCard(
-                                    currencyBalance = currencyBalance,
-                                    isSelected = state.selectedCurrencyFilter == currencyBalance.currency.code,
-                                    isClickable = state.currencyBalances.size > 1,
-                                    onClick = { viewModel.onToggleCurrencyFilter(currencyBalance.currency.code) }
-                                )
+                            Text(stringResource(R.string.total_balance), style = MaterialTheme.typography.titleMedium)
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            if (state.currencyBalances.isEmpty()) {
+                                EmptyBalanceCard()
+                            } else {
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier.padding(bottom = 16.dp)
+                                ) {
+                                    items(state.currencyBalances) { currencyBalance ->
+                                        CurrencyBalanceCard(
+                                            currencyBalance = currencyBalance,
+                                            isSelected = state.selectedCurrencyFilter == currencyBalance.currency.code,
+                                            isClickable = state.currencyBalances.size > 1,
+                                            onClick = { viewModel.onToggleCurrencyFilter(currencyBalance.currency.code) }
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
 
                     if (!isEmptyState) {
-                        // Search Bar
-                        SearchAndFilterBar(
-                            query = state.filterState.query,
-                            onQueryChange = viewModel::onSearchQueryChanged,
-                            onFilterClick = { showFilterSheet = true }
-                        )
+                        stickyHeader {
+                            Surface(
+                                color = MaterialTheme.colorScheme.background,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                                    SearchAndFilterBar(
+                                        query = state.filterState.query,
+                                        onQueryChange = viewModel::onSearchQueryChanged,
+                                        onFilterClick = { showFilterSheet = true }
+                                    )
+                                }
+                            }
+                        }
 
-                        // Active Chips
-                        if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.dateRange.first != null) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            ActiveFilterChips(
-                                filterState = state.filterState,
-                                onRemoveType = viewModel::removeTypeFilter,
-                                onRemoveCategory = viewModel::removeCategoryFilter,
-                                onClearDate = viewModel::clearDateFilter
-                            )
+                        item {
+                            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                                if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.dateRange.first != null) {
+                                    ActiveFilterChips(
+                                        filterState = state.filterState,
+                                        onRemoveType = viewModel::removeTypeFilter,
+                                        onRemoveCategory = viewModel::removeCategoryFilter,
+                                        onClearDate = viewModel::clearDateFilter
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
+
+                                if (recentTransactionsTitle != null) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(recentTransactionsTitle, style = MaterialTheme.typography.titleMedium)
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
+                            }
+                        }
+
+                        transactionListItems(
+                            transactions = state.transactions,
+                            onTransactionClick = onNavigateToAddTransaction
+                        )
+                    } else {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(200.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    stringResource(R.string.no_transactions_title),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
-
-                    if (recentTransactionsTitle != null) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(recentTransactionsTitle, style = MaterialTheme.typography.titleMedium)
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-
-                    TransactionList(
-                        transactions = state.transactions,
-                        onTransactionClick = onNavigateToAddTransaction
-                    )
                 }
             }
         }
@@ -445,6 +480,20 @@ fun EmptyBalanceCard() {
     }
 }
 
+fun LazyListScope.transactionListItems(
+    transactions: List<com.finly.app.domain.model.Transaction>,
+    onTransactionClick: (Int) -> Unit
+) {
+    items(transactions) { transaction ->
+        val transactionCurrency = CurrencyConstants.getCurrencyByCode(transaction.currencyCode)
+        TransactionItem(
+            transaction = transaction,
+            currency = transactionCurrency,
+            onClick = { onTransactionClick(transaction.id) }
+        )
+    }
+}
+
 @Composable
 fun TransactionList(
     transactions: List<com.finly.app.domain.model.Transaction>,
@@ -453,14 +502,7 @@ fun TransactionList(
     LazyColumn(
         contentPadding = PaddingValues(bottom = 80.dp)
     ) {
-        items(transactions) { transaction ->
-            val transactionCurrency = CurrencyConstants.getCurrencyByCode(transaction.currencyCode)
-            TransactionItem(
-                transaction = transaction,
-                currency = transactionCurrency,
-                onClick = { onTransactionClick(transaction.id) }
-            )
-        }
+        transactionListItems(transactions, onTransactionClick)
     }
 }
 

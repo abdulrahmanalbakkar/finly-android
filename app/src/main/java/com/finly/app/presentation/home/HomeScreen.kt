@@ -361,11 +361,6 @@ private fun CurrencyBalanceCard(
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            "+", 
-                            style = MaterialTheme.typography.bodyMedium, 
-                            color = contentColor
-                        )
-                        Text(
                             currencyBalance.currency.code, 
                             style = MaterialTheme.typography.bodySmall, 
                             color = contentColor.copy(alpha=0.9f)
@@ -390,11 +385,6 @@ private fun CurrencyBalanceCard(
                         color = contentColor.copy(alpha = 0.7f)
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            "-", 
-                            style = MaterialTheme.typography.bodyMedium, 
-                            color = if (isSelected) contentColor else com.finly.app.ui.theme.ExpenseRed
-                        )
                         Text(
                             currencyBalance.currency.code, 
                             style = MaterialTheme.typography.bodySmall, 

@@ -55,10 +55,16 @@ class MainActivity : AppCompatActivity() {
             AppCompatDelegate.setDefaultNightMode(mode)
             
             // Language
-            if (prefs.languageCode == "system") {
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
+            // Language
+            val currentAppLocales = AppCompatDelegate.getApplicationLocales()
+            val desiredLocales = if (prefs.languageCode == "system") {
+                LocaleListCompat.getEmptyLocaleList()
             } else {
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(prefs.languageCode))
+                LocaleListCompat.forLanguageTags(prefs.languageCode)
+            }
+
+            if (currentAppLocales.toLanguageTags() != desiredLocales.toLanguageTags()) {
+                AppCompatDelegate.setApplicationLocales(desiredLocales)
             }
         }
 

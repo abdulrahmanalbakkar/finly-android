@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Finly</string>
+
+    <!-- Home Screen -->
+    <string name="dashboard_title">FiNLY</string>
+    <string name="add_transaction">取引を追加</string>
+    <string name="total_balance">総残高</string>
+    <string name="income_label">収入</string>
+    <string name="expense_label">支出</string>
+    <string name="recent_transactions">最近の取引</string>
+    <string name="delete">削除</string>
+    <string name="no_transactions_title">取引はまだありません</string>
+    <string name="search_transactions_hint">取引を検索</string>
+    <string name="filter_transactions_title">取引をフィルタリング</string>
+    <string name="filter_type">タイプ</string>
+    <string name="filter_categories">カテゴリー</string>
+    <string name="filter_date_range">日付範囲</string>
+    <string name="clear_all">すべてクリア</string>
+    <string name="apply_results">適用</string>
+    <string name="no_currencies_found">通貨が見つかりません</string>
+
+    <!-- Add Transaction Screen -->
+    <string name="add_transaction_title">取引を追加</string>
+    <string name="edit_transaction_title">取引を編集</string>
+    <string name="back">戻る</string>
+    <string name="title_hint">タイトル</string>
+    <string name="amount_hint">金額</string>
+    <string name="category_hint">カテゴリー</string>
+    <string name="no_categories_found">カテゴリーが見つかりません</string>
+    <string name="save_transaction">保存</string>
+    <string name="update_transaction">更新</string>
+    <string name="manage_categories">カテゴリー管理</string>
+    <string name="currency_label">通貨</string>
+
+    <!-- Manage Categories Screen -->
+    <string name="manage_categories_title">カテゴリー管理</string>
+    <string name="new_category_hint">新しいカテゴリー名</string>
+    <string name="add">追加</string>
+    <string name="manage">管理</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">設定</string>
+    <string name="currency_settings">通貨設定</string>
+    <string name="default_currency">デフォルト通貨</string>
+    <string name="favorite_currencies">お気に入り通貨</string>
+    <string name="my_currencies">マイ通貨</string>
+    <string name="add_currency">通貨を追加</string>
+    <string name="edit_currencies">編集</string>
+    <string name="select_currency">通貨を選択</string>
+    <string name="language_settings">言語設定</string>
+    <string name="language_hint">デバイスの設定で言語を変更</string>
+    <string name="search_currency_hint">通貨を検索</string>
+
+    <string name="delete_category_title">カテゴリーを削除しますか？</string>
+    <string name="delete_category_message">\'%1$s\' を削除してもよろしいですか？既存の取引は削除されません。</string>
+    <string name="delete_category_message_with_count">このカテゴリーは %1$d 件の取引で使用されています。削除すると、履歴データは残りますがリストからは削除されます。</string>
+    <string name="cancel">キャンセル</string>
+    <string name="system_default">システムデフォルト</string>
+    <string name="theme_settings">テーマ</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+
+    <!-- Currency Names -->
+    <string name="currency_usd">米ドル</string>
+    <string name="currency_eur">ユーロ</string>
+    <string name="currency_try">トルコリラ</string>
+    <string name="currency_sar">サウジアラビア・リヤル</string>
+    <string name="currency_aed">UAEディルハム</string>
+    <string name="currency_syp">シリア・ポンド</string>
+    <string name="currency_gbp">英国ポンド</string>
+    <string name="currency_jpy">日本円</string>
+    <string name="currency_usd_code">USD</string>
+
+    <!-- Default Categories - Expense -->
+    <string name="category_food">食費</string>
+    <string name="category_transport">交通費</string>
+    <string name="category_rent">家賃</string>
+    <string name="category_bills">請求書</string>
+    <string name="category_entertainment">娯楽</string>
+    <string name="category_shopping">買い物</string>
+    <string name="category_health">健康</string>
+    <string name="category_education">教育</string>
+    <string name="category_general">一般</string>
+
+    <!-- Default Categories - Income -->
+    <string name="category_salary">給与</string>
+    <string name="category_freelance">フリーランス</string>
+    <string name="category_business">ビジネス</string>
+    <string name="category_investment">投資</string>
+    <string name="category_gift">贈り物</string>
+    <string name="category_other">その他</string>
+
+    <!-- Validation Messages -->
+    <string name="error_empty_title">タイトルを入力してください</string>
+    <string name="error_invalid_amount">有効な金額を入力してください</string>
+    <string name="error_select_category">カテゴリーを選択してください</string>
+</resources>

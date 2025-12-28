@@ -4,7 +4,7 @@
     <string name="app_name">Finly</string>
 
     <!-- Home Screen -->
-    <string name="dashboard_title">Finly Kontrol Paneli</string>
+    <string name="dashboard_title">FiNLY</string>
     <string name="add_transaction">İşlem Ekle</string>
     <string name="total_balance">Toplam Bakiye</string>
     <string name="income_label">Gelir</string>

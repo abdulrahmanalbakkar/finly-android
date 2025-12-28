@@ -73,55 +73,6 @@ fun SettingsScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Language Settings Section
-                    item {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = stringResource(R.string.language_settings),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
-
-                    item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                val languages = listOf(
-                                    "system" to stringResource(R.string.system_default),
-                                    "en" to "English",
-                                    "tr" to "Türkçe",
-                                    "ar" to "العربية"
-                                )
-
-                                languages.forEach { (code, name) ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .selectable(
-                                                selected = state.userPreferences.languageCode == code,
-                                                onClick = { viewModel.setLanguage(code) },
-                                                role = Role.RadioButton
-                                            )
-                                            .padding(vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        RadioButton(
-                                            selected = state.userPreferences.languageCode == code,
-                                            onClick = null // Handled by Row selectable
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = name,
-                                            style = MaterialTheme.typography.bodyLarge
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
                     // Theme Settings Section
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
@@ -157,6 +108,63 @@ fun SettingsScreen(
                                     ) {
                                         RadioButton(
                                             selected = state.userPreferences.theme == code,
+                                            onClick = null // Handled by Row selectable
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = name,
+                                            style = MaterialTheme.typography.bodyLarge
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Language Settings Section
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.language_settings),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                val languages = listOf(
+                                    "system" to stringResource(R.string.system_default),
+                                    "en" to "English",
+                                    "tr" to "Türkçe",
+                                    "ar" to "العربية",
+                                    "hi" to "हिन्दी",
+                                    "fr" to "Français",
+                                    "es" to "Español",
+                                    "pt" to "Português",
+                                    "ru" to "Русский",
+                                    "ja" to "日本語",
+                                    "zh" to "中文",
+                                    "ko" to "한국어"
+                                )
+
+                                languages.forEach { (code, name) ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .selectable(
+                                                selected = state.userPreferences.languageCode == code,
+                                                onClick = { viewModel.setLanguage(code) },
+                                                role = Role.RadioButton
+                                            )
+                                            .padding(vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        RadioButton(
+                                            selected = state.userPreferences.languageCode == code,
                                             onClick = null // Handled by Row selectable
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))

@@ -4,7 +4,7 @@
     <string name="app_name">Finly</string>
 
     <!-- Home Screen -->
-    <string name="dashboard_title">Finly Dashboard</string>
+    <string name="dashboard_title">FiNLY</string>
     <string name="add_transaction">Add Transaction</string>
     <string name="total_balance">Total Balance</string>
     <string name="income_label">Income</string>

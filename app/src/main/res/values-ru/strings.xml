@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Finly</string>
+
+    <!-- Home Screen -->
+    <string name="dashboard_title">FiNLY</string>
+    <string name="add_transaction">Добавить</string>
+    <string name="total_balance">Общий баланс</string>
+    <string name="income_label">Доход</string>
+    <string name="expense_label">Расход</string>
+    <string name="recent_transactions">Недавние транзакции</string>
+    <string name="delete">Удалить</string>
+    <string name="no_transactions_title">Нет транзакций</string>
+    <string name="search_transactions_hint">Поиск...</string>
+    <string name="filter_transactions_title">Фильтр транзакций</string>
+    <string name="filter_type">Тип</string>
+    <string name="filter_categories">Категории</string>
+    <string name="filter_date_range">Период</string>
+    <string name="clear_all">Очистить</string>
+    <string name="apply_results">Применить</string>
+    <string name="no_currencies_found">Валюты не найдены</string>
+
+    <!-- Add Transaction Screen -->
+    <string name="add_transaction_title">Добавить транзакцию</string>
+    <string name="edit_transaction_title">Изменить транзакцию</string>
+    <string name="back">Назад</string>
+    <string name="title_hint">Название</string>
+    <string name="amount_hint">Сумма</string>
+    <string name="category_hint">Категория</string>
+    <string name="no_categories_found">Категории не найдены</string>
+    <string name="save_transaction">Сохранить</string>
+    <string name="update_transaction">Обновить</string>
+    <string name="manage_categories">Управление категориями</string>
+    <string name="currency_label">Валюта</string>
+
+    <!-- Manage Categories Screen -->
+    <string name="manage_categories_title">Управление категориями</string>
+    <string name="new_category_hint">Новая категория</string>
+    <string name="add">Добавить</string>
+    <string name="manage">Управление</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Настройки</string>
+    <string name="currency_settings">Настройки валюты</string>
+    <string name="default_currency">Валюта по умолчанию</string>
+    <string name="favorite_currencies">Избранные валюты</string>
+    <string name="my_currencies">Мои валюты</string>
+    <string name="add_currency">Добавить валюту</string>
+    <string name="edit_currencies">Изменить</string>
+    <string name="select_currency">Выбрать валюту</string>
+    <string name="language_settings">Язык</string>
+    <string name="language_hint">Измените язык в настройках устройства</string>
+    <string name="search_currency_hint">Поиск валюты</string>
+
+    <string name="delete_category_title">Удалить категорию?</string>
+    <string name="delete_category_message">Вы уверены, что хотите удалить \'%1$s\'? Существующие транзакции НЕ будут удалены.</string>
+    <string name="delete_category_message_with_count">Эта категория используется в %1$d транзакциях. При удалении исторические данные сохранятся, но категория исчезнет из списка.</string>
+    <string name="cancel">Отмена</string>
+    <string name="system_default">Системная</string>
+    <string name="theme_settings">Тема</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+
+    <!-- Currency Names -->
+    <string name="currency_usd">Доллар США</string>
+    <string name="currency_eur">Евро</string>
+    <string name="currency_try">Турецкая лира</string>
+    <string name="currency_sar">Саудовский риял</string>
+    <string name="currency_aed">Дирхам ОАЭ</string>
+    <string name="currency_syp">Сирийский фунт</string>
+    <string name="currency_gbp">Фунт стерлингов</string>
+    <string name="currency_jpy">Японская иена</string>
+    <string name="currency_usd_code">USD</string>
+
+    <!-- Default Categories - Expense -->
+    <string name="category_food">Еда</string>
+    <string name="category_transport">Транспорт</string>
+    <string name="category_rent">Аренда</string>
+    <string name="category_bills">Счета</string>
+    <string name="category_entertainment">Развлечения</string>
+    <string name="category_shopping">Покупки</string>
+    <string name="category_health">Здоровье</string>
+    <string name="category_education">Образование</string>
+    <string name="category_general">Общее</string>
+
+    <!-- Default Categories - Income -->
+    <string name="category_salary">Зарплата</string>
+    <string name="category_freelance">Фриланс</string>
+    <string name="category_business">Бизнес</string>
+    <string name="category_investment">Инвестиции</string>
+    <string name="category_gift">Подарок</string>
+    <string name="category_other">Другое</string>
+
+    <!-- Validation Messages -->
+    <string name="error_empty_title">Название не может быть пустым</string>
+    <string name="error_invalid_amount">Пожалуйста, введите корректную сумму</string>
+    <string name="error_select_category">Пожалуйста, выберите категорию</string>
+</resources>

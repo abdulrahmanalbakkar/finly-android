@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Finly</string>
+
+    <!-- Home Screen -->
+    <string name="dashboard_title">FiNLY</string>
+    <string name="add_transaction">Ajouter une transaction</string>
+    <string name="total_balance">Solde total</string>
+    <string name="income_label">Revenu</string>
+    <string name="expense_label">Dépense</string>
+    <string name="recent_transactions">Transactions récentes</string>
+    <string name="delete">Supprimer</string>
+    <string name="no_transactions_title">Aucune transaction pour le moment</string>
+    <string name="search_transactions_hint">Rechercher des transactions</string>
+    <string name="filter_transactions_title">Filtrer les transactions</string>
+    <string name="filter_type">Type</string>
+    <string name="filter_categories">Catégories</string>
+    <string name="filter_date_range">Plage de dates</string>
+    <string name="clear_all">Tout effacer</string>
+    <string name="apply_results">Appliquer</string>
+    <string name="no_currencies_found">Aucune devise trouvée</string>
+
+    <!-- Add Transaction Screen -->
+    <string name="add_transaction_title">Ajouter une transaction</string>
+    <string name="edit_transaction_title">Modifier la transaction</string>
+    <string name="back">Retour</string>
+    <string name="title_hint">Titre</string>
+    <string name="amount_hint">Montant</string>
+    <string name="category_hint">Catégorie</string>
+    <string name="no_categories_found">Aucune catégorie trouvée</string>
+    <string name="save_transaction">Enregistrer</string>
+    <string name="update_transaction">Mettre à jour</string>
+    <string name="manage_categories">Gérer les catégories</string>
+    <string name="currency_label">Devise</string>
+
+    <!-- Manage Categories Screen -->
+    <string name="manage_categories_title">Gérer les catégories</string>
+    <string name="new_category_hint">Nom de la nouvelle catégorie</string>
+    <string name="add">Ajouter</string>
+    <string name="manage">Gérer</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Paramètres</string>
+    <string name="currency_settings">Paramètres de devise</string>
+    <string name="default_currency">Devise par défaut</string>
+    <string name="favorite_currencies">Devises favorites</string>
+    <string name="my_currencies">Mes devises</string>
+    <string name="add_currency">Ajouter une devise</string>
+    <string name="edit_currencies">Modifier</string>
+    <string name="select_currency">Sélectionner une devise</string>
+    <string name="language_settings">Paramètres de langue</string>
+    <string name="language_hint">Changer la langue dans les paramètres de l\'appareil</string>
+    <string name="search_currency_hint">Rechercher une devise</string>
+
+    <string name="delete_category_title">Supprimer la catégorie ?</string>
+    <string name="delete_category_message">Êtes-vous sûr de vouloir supprimer \'%1$s\' ? Les transactions existantes ne seront pas supprimées.</string>
+    <string name="delete_category_message_with_count">Cette catégorie est utilisée dans %1$d transactions. La suppression conservera les données historiques mais les retirera de votre liste.</string>
+    <string name="cancel">Annuler</string>
+    <string name="system_default">Défaut système</string>
+    <string name="theme_settings">Thème</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+
+    <!-- Currency Names -->
+    <string name="currency_usd">Dollar américain</string>
+    <string name="currency_eur">Euro</string>
+    <string name="currency_try">Lire turque</string>
+    <string name="currency_sar">Riyal saoudien</string>
+    <string name="currency_aed">Dirham des EAU</string>
+    <string name="currency_syp">Livre syrienne</string>
+    <string name="currency_gbp">Livre sterling</string>
+    <string name="currency_jpy">Yen japonais</string>
+    <string name="currency_usd_code">USD</string>
+
+    <!-- Default Categories - Expense -->
+    <string name="category_food">Nourriture</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_rent">Loyer</string>
+    <string name="category_bills">Factures</string>
+    <string name="category_entertainment">Divertissement</string>
+    <string name="category_shopping">Courses</string>
+    <string name="category_health">Santé</string>
+    <string name="category_education">Éducation</string>
+    <string name="category_general">Général</string>
+
+    <!-- Default Categories - Income -->
+    <string name="category_salary">Salaire</string>
+    <string name="category_freelance">Freelance</string>
+    <string name="category_business">Commerce</string>
+    <string name="category_investment">Investissement</string>
+    <string name="category_gift">Cadeau</string>
+    <string name="category_other">Autre</string>
+
+    <!-- Validation Messages -->
+    <string name="error_empty_title">Le titre ne peut pas être vide</string>
+    <string name="error_invalid_amount">Veuillez entrer un montant valide</string>
+    <string name="error_select_category">Veuillez sélectionner une catégorie</string>
+</resources>

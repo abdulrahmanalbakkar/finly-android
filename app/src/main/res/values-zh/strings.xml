@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Finly</string>
+
+    <!-- Home Screen -->
+    <string name="dashboard_title">FiNLY</string>
+    <string name="add_transaction">添加交易</string>
+    <string name="total_balance">总余额</string>
+    <string name="income_label">收入</string>
+    <string name="expense_label">支出</string>
+    <string name="recent_transactions">最近交易</string>
+    <string name="delete">删除</string>
+    <string name="no_transactions_title">暂无交易</string>
+    <string name="search_transactions_hint">搜索交易</string>
+    <string name="filter_transactions_title">筛选交易</string>
+    <string name="filter_type">类型</string>
+    <string name="filter_categories">类别</string>
+    <string name="filter_date_range">日期范围</string>
+    <string name="clear_all">全部清除</string>
+    <string name="apply_results">应用结果</string>
+    <string name="no_currencies_found">未找到货币</string>
+
+    <!-- Add Transaction Screen -->
+    <string name="add_transaction_title">添加交易</string>
+    <string name="edit_transaction_title">编辑交易</string>
+    <string name="back">返回</string>
+    <string name="title_hint">标题</string>
+    <string name="amount_hint">金额</string>
+    <string name="category_hint">类别</string>
+    <string name="no_categories_found">未找到类别</string>
+    <string name="save_transaction">保存交易</string>
+    <string name="update_transaction">更新交易</string>
+    <string name="manage_categories">管理类别</string>
+    <string name="currency_label">货币</string>
+
+    <!-- Manage Categories Screen -->
+    <string name="manage_categories_title">管理类别</string>
+    <string name="new_category_hint">新类别名称</string>
+    <string name="add">添加</string>
+    <string name="manage">管理</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">设置</string>
+    <string name="currency_settings">货币设置</string>
+    <string name="default_currency">默认货币</string>
+    <string name="favorite_currencies">常用货币</string>
+    <string name="my_currencies">我的货币</string>
+    <string name="add_currency">添加货币</string>
+    <string name="edit_currencies">编辑</string>
+    <string name="select_currency">选择货币</string>
+    <string name="language_settings">语言设置</string>
+    <string name="language_hint">在设备设置中更改语言</string>
+    <string name="search_currency_hint">搜索货币</string>
+
+    <string name="delete_category_title">删除类别？</string>
+    <string name="delete_category_message">确定要删除“%1$s”吗？现有交易不会被删除。</string>
+    <string name="delete_category_message_with_count">此类别用于 %1$d 笔交易。删除它将保留历史数据，但会将其从列表中移除。</string>
+    <string name="cancel">取消</string>
+    <string name="system_default">系统默认</string>
+    <string name="theme_settings">主题</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+
+    <!-- Currency Names -->
+    <string name="currency_usd">美元</string>
+    <string name="currency_eur">欧元</string>
+    <string name="currency_try">土耳其里拉</string>
+    <string name="currency_sar">沙特里亚尔</string>
+    <string name="currency_aed">阿联酋迪拉姆</string>
+    <string name="currency_syp">叙利亚镑</string>
+    <string name="currency_gbp">英镑</string>
+    <string name="currency_jpy">日元</string>
+    <string name="currency_usd_code">USD</string>
+
+    <!-- Default Categories - Expense -->
+    <string name="category_food">餐饮</string>
+    <string name="category_transport">交通</string>
+    <string name="category_rent">房租</string>
+    <string name="category_bills">账单</string>
+    <string name="category_entertainment">娱乐</string>
+    <string name="category_shopping">购物</string>
+    <string name="category_health">医疗</string>
+    <string name="category_education">教育</string>
+    <string name="category_general">其他</string>
+
+    <!-- Default Categories - Income -->
+    <string name="category_salary">工资</string>
+    <string name="category_freelance">兼职</string>
+    <string name="category_business">生意</string>
+    <string name="category_investment">投资</string>
+    <string name="category_gift">礼物</string>
+    <string name="category_other">其他</string>
+
+    <!-- Validation Messages -->
+    <string name="error_empty_title">标题不能为空</string>
+    <string name="error_invalid_amount">请输入有效金额</string>
+    <string name="error_select_category">请选择一个类别</string>
+</resources>

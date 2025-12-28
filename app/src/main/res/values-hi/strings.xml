@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Finly</string>
+
+    <!-- Home Screen -->
+    <string name="dashboard_title">FiNLY</string>
+    <string name="add_transaction">लेन-देन जोड़ें</string>
+    <string name="total_balance">कुल शेष</string>
+    <string name="income_label">आय</string>
+    <string name="expense_label">व्यय</string>
+    <string name="recent_transactions">हाल के लेन-देन</string>
+    <string name="delete">हटाएं</string>
+    <string name="no_transactions_title">अभी तक कोई लेन-देन नहीं</string>
+    <string name="search_transactions_hint">लेन-देन खोजें</string>
+    <string name="filter_transactions_title">लेन-देन फ़िल्टर करें</string>
+    <string name="filter_type">प्रकार</string>
+    <string name="filter_categories">श्रेणियां</string>
+    <string name="filter_date_range">तिथि सीमा</string>
+    <string name="clear_all">सभी साफ़ करें</string>
+    <string name="apply_results">परिणाम लागू करें</string>
+    <string name="no_currencies_found">कोई मुद्रा नहीं मिली</string>
+
+    <!-- Add Transaction Screen -->
+    <string name="add_transaction_title">लेन-देन जोड़ें</string>
+    <string name="edit_transaction_title">लेन-देन संपादित करें</string>
+    <string name="back">वापस</string>
+    <string name="title_hint">शीर्षक</string>
+    <string name="amount_hint">राशि</string>
+    <string name="category_hint">श्रेणी</string>
+    <string name="no_categories_found">कोई श्रेणी नहीं मिली</string>
+    <string name="save_transaction">लेन-देन सहेजें</string>
+    <string name="update_transaction">लेन-देन अपडेट करें</string>
+    <string name="manage_categories">श्रेणियां प्रबंधित करें</string>
+    <string name="currency_label">मुद्रा</string>
+
+    <!-- Manage Categories Screen -->
+    <string name="manage_categories_title">श्रेणियां प्रबंधित करें</string>
+    <string name="new_category_hint">नई श्रेणी का नाम</string>
+    <string name="add">जोड़ें</string>
+    <string name="manage">प्रबंधित करें</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="currency_settings">मुद्रा सेटिंग्स</string>
+    <string name="default_currency">डिफ़ॉल्ट मुद्रा</string>
+    <string name="favorite_currencies">पसंदीदा मुद्राएं</string>
+    <string name="my_currencies">मेरी मुद्राएं</string>
+    <string name="add_currency">मुद्रा जोड़ें</string>
+    <string name="edit_currencies">संपादित करें</string>
+    <string name="select_currency">मुद्रा चुनें</string>
+    <string name="language_settings">भाषा सेटिंग्स</string>
+    <string name="language_hint">डिवाइस सेटिंग्स में भाषा बदलें</string>
+    <string name="search_currency_hint">मुद्रा खोजें</string>
+
+    <string name="delete_category_title">श्रेणी हटाएं?</string>
+    <string name="delete_category_message">क्या आप वाकई \'%1$s\' को हटाना चाहते हैं? मौजूदा लेन-देन नहीं हटाए जाएंगे।</string>
+    <string name="delete_category_message_with_count">यह श्रेणी %1$d लेन-देन में उपयोग की जाती है। इसे हटाने से ऐतिहासिक डेटा रहेगा लेकिन यह आपकी सूची से हट जाएगा।</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="system_default">सिस्टम डिफ़ॉल्ट</string>
+    <string name="theme_settings">थीम</string>
+    <string name="theme_light">लाइट</string>
+    <string name="theme_dark">डार्क</string>
+
+    <!-- Currency Names -->
+    <string name="currency_usd">अमेरिकी डॉलर</string>
+    <string name="currency_eur">यूरो</string>
+    <string name="currency_try">तुर्की लीरा</string>
+    <string name="currency_sar">सऊदी रियाल</string>
+    <string name="currency_aed">संयुक्त अरब अमीरात दिरहम</string>
+    <string name="currency_syp">सीरियाई पाउंड</string>
+    <string name="currency_gbp">ब्रिटिश पाउंड</string>
+    <string name="currency_jpy">जापानी येन</string>
+    <string name="currency_usd_code">USD</string>
+
+    <!-- Default Categories - Expense -->
+    <string name="category_food">भोजन</string>
+    <string name="category_transport">परिवहन</string>
+    <string name="category_rent">किराया</string>
+    <string name="category_bills">बिल</string>
+    <string name="category_entertainment">मनोरंजन</string>
+    <string name="category_shopping">खरीदारी</string>
+    <string name="category_health">स्वास्थ्य</string>
+    <string name="category_education">शिक्षा</string>
+    <string name="category_general">सामान्य</string>
+
+    <!-- Default Categories - Income -->
+    <string name="category_salary">वेतन</string>
+    <string name="category_freelance">फ्रीलांस</string>
+    <string name="category_business">व्यवसाय</string>
+    <string name="category_investment">निवेश</string>
+    <string name="category_gift">उपहार</string>
+    <string name="category_other">अन्य</string>
+
+    <!-- Validation Messages -->
+    <string name="error_empty_title">शीर्षक खाली नहीं हो सकता</string>
+    <string name="error_invalid_amount">कृपया एक मान्य राशि दर्ज करें</string>
+    <string name="error_select_category">कृपया एक श्रेणी चुनें</string>
+</resources>

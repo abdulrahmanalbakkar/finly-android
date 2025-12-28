@@ -4,7 +4,7 @@
     <string name="app_name">فينلي</string>
 
     <!-- Home Screen -->
-    <string name="dashboard_title">لوحة التحكم</string>
+    <string name="dashboard_title">FiNLY</string>
     <string name="add_transaction">إضافة معاملة</string>
     <string name="total_balance">الرصيد الإجمالي</string>
     <string name="income_label">الدخل</string>

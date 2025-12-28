@@ -12,7 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
@@ -23,8 +23,10 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
+import com.finly.app.common.clearFocusOnTap
 import com.finly.app.common.CurrencyConstants
 import com.finly.app.common.CurrencyFormatter
 import com.finly.app.domain.model.TransactionType
@@ -45,6 +47,7 @@ fun HomeScreen(
     // Sheet State
     var showFilterSheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
+    val focusManager = LocalFocusManager.current
 
     if (showFilterSheet) {
         ModalBottomSheet(
@@ -122,6 +125,7 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .clearFocusOnTap(focusManager)
         ) {
             val configuration = androidx.compose.ui.platform.LocalConfiguration.current
             val isLandscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
@@ -363,7 +367,7 @@ fun SearchAndFilterBar(
         trailingIcon = {
             IconButton(onClick = onFilterClick) {
                 // Swapped 'Tune' for 'List' to ensure compatibility without extra dependencies
-                Icon(Icons.Default.List, contentDescription = stringResource(R.string.filter_transactions_title))
+                Icon(Icons.Default.FilterList, contentDescription = stringResource(R.string.filter_transactions_title))
             }
         },
         singleLine = true,

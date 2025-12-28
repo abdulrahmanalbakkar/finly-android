@@ -8,7 +8,7 @@
     <string name="add_transaction">إضافة معاملة</string>
     <string name="total_balance">الرصيد الإجمالي</string>
     <string name="income_label">الدخل</string>
-    <string name="expense_label">المصروفات</string>
+    <string name="expense_label">المصاريف</string>
     <string name="recent_transactions">المعاملات الأخيرة</string>
     <string name="delete">حذف</string>
     <string name="no_transactions_title">لا توجد معاملات بعد</string>

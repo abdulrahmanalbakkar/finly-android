@@ -16,5 +16,6 @@ data class CurrencyBalance(
 data class HomeState(
     val transactions: List<Transaction> = emptyList(),
     val currencyBalances: List<CurrencyBalance> = emptyList(), // Per-currency balances
-    val defaultCurrency: Currency? = null
+    val defaultCurrency: Currency? = null,
+    val selectedCurrencyFilter: String? = null
 )

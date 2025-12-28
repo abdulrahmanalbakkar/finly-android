@@ -23,14 +23,17 @@ class HomeViewModel @Inject constructor(
     private val deleteTransactionUseCase: DeleteTransactionUseCase
 ) : ViewModel() {
 
+    private val _selectedCurrencyFilter = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
     // Combine transactions with user preferences to get currency balances
     val state: StateFlow<HomeState> = combine(
         getTransactionsUseCase(),
-        userPreferencesRepository.getUserPreferences()
-    ) { list, prefs ->
+        userPreferencesRepository.getUserPreferences(),
+        _selectedCurrencyFilter
+    ) { list, prefs, filter ->
         val defaultCurrency = CurrencyConstants.getCurrencyByCode(prefs.defaultCurrencyCode)
         
-        // Group transactions by currency code and calculate balances
+        // Group transactions by currency code and calculate balances (Using ALL transactions)
         val currencyBalances = list
             .groupBy { it.currencyCode }
             .mapNotNull { (currencyCode, transactions) ->
@@ -46,16 +49,28 @@ class HomeViewModel @Inject constructor(
             }
             .sortedByDescending { it.currency.code == prefs.defaultCurrencyCode } // Default currency first
 
+        // Filter transactions only for the list view
+        val filteredTransactions = if (filter != null) {
+            list.filter { it.currencyCode == filter }
+        } else {
+            list
+        }
+
         HomeState(
-            transactions = list,
+            transactions = filteredTransactions,
             currencyBalances = currencyBalances,
-            defaultCurrency = defaultCurrency
+            defaultCurrency = defaultCurrency,
+            selectedCurrencyFilter = filter
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = HomeState()
     )
+
+    fun onToggleCurrencyFilter(currencyCode: String) {
+        _selectedCurrencyFilter.value = if (_selectedCurrencyFilter.value == currencyCode) null else currencyCode
+    }
 
     fun deleteTransaction(transaction: Transaction) {
         viewModelScope.launch {

@@ -30,6 +30,8 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.runBlocking
 
+import androidx.core.os.LocaleListCompat
+
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
@@ -40,15 +42,24 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Apply theme preference
+        // Apply theme and language preference
         runBlocking {
             val prefs = userPreferencesRepository.getUserPreferences().first()
+            
+            // Theme
             val mode = when (prefs.theme) {
                 "light" -> AppCompatDelegate.MODE_NIGHT_NO
                 "dark" -> AppCompatDelegate.MODE_NIGHT_YES
                 else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
             }
             AppCompatDelegate.setDefaultNightMode(mode)
+            
+            // Language
+            if (prefs.languageCode == "system") {
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
+            } else {
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(prefs.languageCode))
+            }
         }
 
         setContent {

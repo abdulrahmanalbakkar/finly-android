@@ -37,16 +37,29 @@ import androidx.compose.foundation.text.KeyboardActions
 @Composable
 fun AddTransactionScreen(
     onNavigateUp: () -> Unit,
-    onNavigateToCategoryManagement: (TransactionType) -> Unit,
     viewModel: AddTransactionViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var showCurrencySheet by remember { mutableStateOf(false) }
+    var showManageCategoriesSheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
     
     val focusManager = LocalFocusManager.current
     val amountFocusRequester = remember { FocusRequester() }
+
+    if (showManageCategoriesSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showManageCategoriesSheet = false },
+            sheetState = sheetState
+        ) {
+            // We can reuse the existing View Model or a new one. 
+            // Since it's a separate feature, hiltViewModel() will give a fresh scoped one
+            // unless we scope it to a navigation graph, but since we are in a sheet,
+            // independent lifecycle is fine/expected for this "sub-screen".
+            com.finly.app.presentation.manage_categories.ManageCategoriesSheet()
+        }
+    }
 
     if (showCurrencySheet) {
         ModalBottomSheet(
@@ -199,7 +212,7 @@ fun AddTransactionScreen(
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             IconButton(
-                                onClick = { onNavigateToCategoryManagement(state.type) }
+                                onClick = { showManageCategoriesSheet = true }
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Settings,
@@ -305,7 +318,7 @@ fun AddTransactionScreen(
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         IconButton(
-                            onClick = { onNavigateToCategoryManagement(state.type) }
+                            onClick = { showManageCategoriesSheet = true }
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Settings,

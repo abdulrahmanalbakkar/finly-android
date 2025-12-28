@@ -153,10 +153,7 @@ class MainActivity : AppCompatActivity() {
                             )
                         ) {
                             AddTransactionScreen(
-                                onNavigateUp = { navController.navigateUp() },
-                                onNavigateToCategoryManagement = { type ->
-                                    navController.navigate(Screen.ManageCategories.route + "?tab=${type.name}")
-                                }
+                                onNavigateUp = { navController.navigateUp() }
                             )
                         }
 

@@ -24,6 +24,6 @@ interface CategoryDao {
     @Delete
     suspend fun deleteCategory(category: CategoryEntity)
 
-    @Query("SELECT * FROM categories WHERE type = :type ORDER BY sortOrder ASC, id ASC")
+    @Query("SELECT * FROM categories WHERE type = :type ORDER BY sortOrder ASC, id DESC")
     fun getCategoriesByType(type: String): Flow<List<CategoryEntity>>
 }

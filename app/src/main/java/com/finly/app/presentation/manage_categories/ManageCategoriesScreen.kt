@@ -90,30 +90,7 @@ fun ManageCategoriesSheet(
                 )
             }
 
-            // 2. The List
-            val categories = state.categories
-            val storedDefaultId = if (state.selectedTab == TransactionType.INCOME) state.defaultIncomeCategoryId else state.defaultExpenseCategoryId
-            // If no default is saved, we visually select the first one (implicit default)
-            val currentDefaultId = storedDefaultId ?: categories.firstOrNull()?.id
-            
-            LazyColumn(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(items = categories, key = { it.id }) { category ->
-                    CategoryItem(
-                        category = category,
-                        isDefault = category.isDefault, // This is 'system default' (protected)
-                        isUserDefault = category.id == currentDefaultId, // This is 'user preferred'
-                        onDelete = { viewModel.onEvent(ManageCategoriesEvent.DeleteCategory(category)) },
-                        onSetDefault = { viewModel.onEvent(ManageCategoriesEvent.SetDefaultCategory(category)) }
-                    )
-                }
-            }
-
-            // 3. Add New Section
+            // 2. Add New Section (Moved to Top)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -135,6 +112,29 @@ fun ManageCategoriesSheet(
                     enabled = state.newCategoryName.isNotBlank()
                 ) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add))
+                }
+            }
+
+            // 3. The List
+            val categories = state.categories
+            val storedDefaultId = if (state.selectedTab == TransactionType.INCOME) state.defaultIncomeCategoryId else state.defaultExpenseCategoryId
+            // If no default is saved, we visually select the first one (implicit default)
+            val currentDefaultId = storedDefaultId ?: categories.firstOrNull()?.id
+            
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(items = categories, key = { it.id }) { category ->
+                    CategoryItem(
+                        category = category,
+                        isDefault = category.isDefault, // This is 'system default' (protected)
+                        isUserDefault = category.id == currentDefaultId, // This is 'user preferred'
+                        onDelete = { viewModel.onEvent(ManageCategoriesEvent.DeleteCategory(category)) },
+                        onSetDefault = { viewModel.onEvent(ManageCategoriesEvent.SetDefaultCategory(category)) }
+                    )
                 }
             }
         }

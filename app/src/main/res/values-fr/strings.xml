@@ -20,6 +20,14 @@
     <string name="clear_all">Tout effacer</string>
     <string name="apply_results">Appliquer</string>
     <string name="no_currencies_found">Aucune devise trouvée</string>
+    <string name="sort_by">Trier par</string>
+    <string name="sort_newest">Plus récents</string>
+    <string name="sort_oldest">Plus anciens</string>
+    <string name="sort_highest">Montant le plus élevé</string>
+    <string name="sort_lowest">Montant le plus faible</string>
+    <string name="title_oldest_transactions">Plus anciennes transactions</string>
+    <string name="title_highest_amount">Montant le plus élevé</string>
+    <string name="title_lowest_amount">Montant le plus faible</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">Ajouter une transaction</string>
@@ -33,6 +41,11 @@
     <string name="update_transaction">Mettre à jour</string>
     <string name="manage_categories">Gérer les catégories</string>
     <string name="currency_label">Devise</string>
+    <string name="date_hint">Date</string>
+    <string name="select_date">Sélectionner la date</string>
+    <string name="select_date_range">Sélectionner la plage de dates</string>
+    <string name="date_from">De</string>
+    <string name="date_to">À</string>
 
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">Gérer les catégories</string>
@@ -61,6 +74,15 @@
     <string name="theme_settings">Thème</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
+    <string name="color_theme_settings">Thème de couleur</string>
+    <string name="color_theme_green">Vert</string>
+    <string name="color_theme_blue">Bleu</string>
+    <string name="color_theme_purple">Violet</string>
+    <string name="color_theme_orange">Orange</string>
+    <string name="color_theme_red">Rouge</string>
+    <string name="color_theme_grey">Gris</string>
+    <string name="app_version">Version %s</string>
+    <string name="select_color_theme">Choisir le thème de couleur</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">Dollar américain</string>
@@ -94,6 +116,31 @@
 
     <!-- Validation Messages -->
     <string name="error_empty_description">La description ne peut pas être vide</string>
+    <string name="error_empty_amount">Le montant ne peut pas être vide</string>
     <string name="error_invalid_amount">Veuillez entrer un montant valide</string>
     <string name="error_select_category">Veuillez sélectionner une catégorie</string>
+    <string name="error_category_exists">La catégorie existe déjà</string>
+
+    <!-- Data Management -->
+    <string name="data_management">Gestion des données</string>
+    <string name="backup_data">Sauvegarder les données</string>
+    <string name="restore_data">Restaurer les données</string>
+    <string name="backup_success">Sauvegarde effectuée avec succès</string>
+    <string name="backup_error">Échec de la sauvegarde. Veuillez réessayer.</string>
+    <string name="restore_success">Données restaurées avec succès</string>
+    <string name="restore_error">Échec de la restauration. Vérifiez le fichier et réessayez.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Ignorer</string>
+    <string name="onboarding_next">Suivant</string>
+    <string name="onboarding_get_started">Commencer</string>
+    <string name="onboarding_title_1">Suivez Votre Argent</string>
+    <string name="onboarding_desc_1">Ajoutez revenus et dépenses rapidement.\nVoyez votre solde se mettre à jour instantanément.</string>
+    <string name="onboarding_title_2">Plusieurs Devises</string>
+    <string name="onboarding_desc_2">Support pour plus de 150 devises.\nParfait si vous voyagez ou travaillez à l\'étranger.</string>
+    <string name="onboarding_title_3">Catégories Intelligentes</string>
+    <string name="onboarding_desc_3">Organisez les transactions par catégorie.\nTrouvez tout avec une recherche puissante.</string>
+    <string name="onboarding_title_4">Prêt à Commencer ?</string>
+    <string name="onboarding_desc_4">Vos données restent sur cet appareil.\nAppuyez ci-dessous pour ajouter votre première transaction.</string>
+    <string name="press_back_again_to_exit">Appuyez encore une fois pour quitter</string>
 </resources>

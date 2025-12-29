@@ -20,6 +20,14 @@
     <string name="clear_all">Tümünü Temizle</string>
     <string name="apply_results">Sonuçları Uygula</string>
     <string name="no_currencies_found">Para birimi bulunamadı</string>
+    <string name="sort_by">Sırala</string>
+    <string name="sort_newest">En Yeni</string>
+    <string name="sort_oldest">En Eski</string>
+    <string name="sort_highest">En Yüksek Tutar</string>
+    <string name="sort_lowest">En Düşük Tutar</string>
+    <string name="title_oldest_transactions">En Eski İşlemler</string>
+    <string name="title_highest_amount">En Yüksek Tutar</string>
+    <string name="title_lowest_amount">En Düşük Tutar</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">İşlem Ekle</string>
@@ -32,9 +40,14 @@
     <string name="save_transaction">İşlemi Kaydet</string>
     <string name="update_transaction">İşlemi Güncelle</string>
     <string name="manage_categories">Kategorileri Yönet</string>
+    <string name="currency_label">Para birimi</string>
+    <string name="date_hint">Tarih</string>
+    <string name="select_date">Tarih seç</string>
+    <string name="select_date_range">Tarih aralığı seç</string>
+    <string name="date_from">Başlangıç</string>
+    <string name="date_to">Bitiş</string>
 
     <!-- Manage Categories Screen -->
-    <string name="currency_label">Para birimi</string>
     <string name="manage_categories_title">Kategorileri Yönet</string>
     <string name="new_category_hint">Yeni Kategori Adı</string>
     <string name="add">Ekle</string>
@@ -60,6 +73,15 @@
     <string name="theme_settings">Tema</string>
     <string name="theme_light">Açık</string>
     <string name="theme_dark">Koyu</string>
+    <string name="color_theme_settings">Renk Teması</string>
+    <string name="color_theme_green">Yeşil</string>
+    <string name="color_theme_blue">Mavi</string>
+    <string name="color_theme_purple">Mor</string>
+    <string name="color_theme_orange">Turuncu</string>
+    <string name="color_theme_red">Kırmızı</string>
+    <string name="color_theme_grey">Gri</string>
+    <string name="app_version">Sürüm %s</string>
+    <string name="select_color_theme">Renk Teması Seç</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">ABD Doları</string>
@@ -93,6 +115,31 @@
 
     <!-- Validation Messages -->
     <string name="error_empty_description">Açıklama boş olamaz</string>
+    <string name="error_empty_amount">Tutar boş olamaz</string>
     <string name="error_invalid_amount">Lütfen geçerli bir tutar girin</string>
     <string name="error_select_category">Lütfen bir kategori seçin</string>
+    <string name="error_category_exists">Kategori zaten mevcut</string>
+
+    <!-- Data Management -->
+    <string name="data_management">Veri Yönetimi</string>
+    <string name="backup_data">Verileri Yedekle</string>
+    <string name="restore_data">Verileri Geri Yükle</string>
+    <string name="backup_success">Yedekleme başarıyla tamamlandı</string>
+    <string name="backup_error">Yedekleme başarısız. Lütfen tekrar deneyin.</string>
+    <string name="restore_success">Veriler başarıyla geri yüklendi</string>
+    <string name="restore_error">Geri yükleme başarısız. Lütfen dosyayı kontrol edip tekrar deneyin.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Atla</string>
+    <string name="onboarding_next">İleri</string>
+    <string name="onboarding_get_started">Başla</string>
+    <string name="onboarding_title_1">Paranı Takip Et</string>
+    <string name="onboarding_desc_1">Gelir ve giderleri hızlıca ekle.\nBakiyen anında güncellenir.</string>
+    <string name="onboarding_title_2">Çoklu Para Birimi</string>
+    <string name="onboarding_desc_2">150+ dünya para birimi desteği.\nSeyahat ediyorsan veya yurtdışında çalışıyorsan ideal.</string>
+    <string name="onboarding_title_3">Akıllı Kategoriler</string>
+    <string name="onboarding_desc_3">İşlemleri kategoriye göre düzenle.\nGüçlü arama ile her şeyi bul.</string>
+    <string name="onboarding_title_4">Başlamaya Hazır mısın?</string>
+    <string name="onboarding_desc_4">Verilerin bu cihazda kalır.\nİlk işlemini eklemek için aşağıya dokun.</string>
+    <string name="press_back_again_to_exit">Çıkmak için tekrar geri basın</string>
 </resources>

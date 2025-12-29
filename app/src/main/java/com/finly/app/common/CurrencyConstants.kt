@@ -4,10 +4,24 @@ import com.finly.app.R
 import com.finly.app.domain.model.Currency
 
 /**
- * Constants for supported currencies with locale-based detection.
+ * Centralized source for all supported currencies.
+ *
+ * Provides a prioritized list of currencies with commonly used ones first,
+ * plus all currencies available on the device. Also handles country-to-currency
+ * mapping for automatic locale-based defaults.
+ *
+ * Key features:
+ * - Priority currencies (USD, EUR, TRY, etc.) appear first
+ * - Extended symbol map for accurate currency symbols
+ * - Country code to currency code mapping
+ * - Lazy initialization for performance
  */
 object CurrencyConstants {
 
+    /**
+     * Extended currency symbols for codes where the system provides
+     * incorrect or locale-dependent symbols.
+     */
     private val EXTENDED_CURRENCY_SYMBOLS = mapOf(
         "AUD" to "$",
         "CAD" to "$",
@@ -53,6 +67,13 @@ object CurrencyConstants {
         "YER" to "ر.ي"
     )
 
+    /**
+     * Complete list of supported currencies.
+     *
+     * Priority currencies (with localized names) appear first, followed
+     * by all other currencies from the device's available currencies,
+     * sorted alphabetically by code.
+     */
     val supportedCurrencies: List<Currency> by lazy {
         val priorityCurrencies = listOf(
             Currency(code = "USD", symbol = "$", nameResId = R.string.currency_usd),
@@ -84,12 +105,16 @@ object CurrencyConstants {
         priorityCurrencies + otherCurrencies
     }
 
-    // Map of country codes to currency codes
-    // Dynamic map of country codes to currency codes
+    /**
+     * Maps ISO 3166-1 alpha-2 country codes to ISO 4217 currency codes.
+     *
+     * Built dynamically from system locales with priority overrides
+     * for commonly used countries.
+     */
     private val countryToCurrency: Map<String, String> by lazy {
         val map = mutableMapOf<String, String>()
         
-        // Add priority overrides first
+        // Priority overrides
         map["US"] = "USD"
         map["TR"] = "TRY"
         map["SA"] = "SAR"
@@ -108,22 +133,27 @@ object CurrencyConstants {
                     }
                 }
             } catch (e: Exception) {
-                // Ignore locales with no currency
+                // Ignore locales with no associated currency
             }
         }
         map
     }
 
     /**
-     * Gets the default currency code based on the device's country code.
-     * Falls back to USD if the country is not in the mapping.
+     * Gets the appropriate currency code for a country.
+     *
+     * @param countryCode ISO 3166-1 alpha-2 country code (e.g., "US", "TR").
+     * @return The currency code for that country, or "USD" as fallback.
      */
     fun getDefaultCurrencyForCountry(countryCode: String): String {
         return countryToCurrency[countryCode.uppercase()] ?: "USD"
     }
 
     /**
-     * Gets a Currency object by its code.
+     * Finds a Currency object by its ISO 4217 code.
+     *
+     * @param code The currency code to look up (e.g., "USD", "EUR").
+     * @return The Currency object if found, null otherwise.
      */
     fun getCurrencyByCode(code: String): Currency? {
         return supportedCurrencies.find { it.code == code }

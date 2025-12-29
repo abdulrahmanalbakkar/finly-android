@@ -31,4 +31,12 @@ class CategoryRepositoryImpl @Inject constructor(
     override suspend fun deleteCategory(category: Category) {
         dao.deleteCategory(category.toEntity())
     }
+
+    override suspend fun getAllCategoriesOneShot(): List<Category> {
+        return dao.getAllCategoriesOneShot().map { it.toDomain() }
+    }
+
+    override suspend fun insertAll(categories: List<Category>) {
+        dao.insertAll(categories.map { it.toEntity() })
+    }
 }

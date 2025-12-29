@@ -20,6 +20,14 @@
     <string name="clear_all">مسح الكل</string>
     <string name="apply_results">تطبيق النتائج</string>
     <string name="no_currencies_found">لم يتم العثور على عملات</string>
+    <string name="sort_by">ترتيب حسب</string>
+    <string name="sort_newest">الأحدث</string>
+    <string name="sort_oldest">الأقدم</string>
+    <string name="sort_highest">الأعلى مبلغاً</string>
+    <string name="sort_lowest">الأقل مبلغاً</string>
+    <string name="title_oldest_transactions">أقدم المعاملات</string>
+    <string name="title_highest_amount">الأعلى مبلغاً</string>
+    <string name="title_lowest_amount">الأقل مبلغاً</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">إضافة معاملة</string>
@@ -32,9 +40,14 @@
     <string name="save_transaction">حفظ المعاملة</string>
     <string name="update_transaction">تحديث المعاملة</string>
     <string name="manage_categories">إدارة الفئات</string>
+    <string name="currency_label">العملة</string>
+    <string name="date_hint">التاريخ</string>
+    <string name="select_date">اختر التاريخ</string>
+    <string name="select_date_range">اختر الفترة الزمنية</string>
+    <string name="date_from">من</string>
+    <string name="date_to">إلى</string>
 
     <!-- Manage Categories Screen -->
-    <string name="currency_label">العملة</string>
     <string name="manage_categories_title">إدارة الفئات</string>
     <string name="new_category_hint">اسم الفئة الجديدة</string>
     <string name="add">إضافة</string>
@@ -61,6 +74,15 @@
     <string name="theme_settings">المظهر</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
+    <string name="color_theme_settings">سمة اللون</string>
+    <string name="color_theme_green">أخضر</string>
+    <string name="color_theme_blue">أزرق</string>
+    <string name="color_theme_purple">أرجواني</string>
+    <string name="color_theme_orange">برتقالي</string>
+    <string name="color_theme_red">أحمر</string>
+    <string name="color_theme_grey">رمادي</string>
+    <string name="app_version">الإصدار %s</string>
+    <string name="select_color_theme">اختر سمة اللون</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">الدولار الأمريكي</string>
@@ -94,6 +116,31 @@
 
     <!-- Validation Messages -->
     <string name="error_empty_description">الوصف لا يمكن أن يكون فارغاً</string>
+    <string name="error_empty_amount">المبلغ لا يمكن أن يكون فارغاً</string>
     <string name="error_invalid_amount">الرجاء إدخال مبلغ صحيح</string>
     <string name="error_select_category">الرجاء اختيار فئة</string>
+    <string name="error_category_exists">الفئة موجودة بالفعل</string>
+
+    <!-- Data Management -->
+    <string name="data_management">إدارة البيانات</string>
+    <string name="backup_data">نسخ البيانات احتياطياً</string>
+    <string name="restore_data">استعادة البيانات</string>
+    <string name="backup_success">تم النسخ الاحتياطي بنجاح</string>
+    <string name="backup_error">فشل النسخ الاحتياطي. يرجى المحاولة مرة أخرى.</string>
+    <string name="restore_success">تمت استعادة البيانات بنجاح</string>
+    <string name="restore_error">فشلت الاستعادة. يرجى التحقق من الملف والمحاولة مرة أخرى.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">تخطي</string>
+    <string name="onboarding_next">التالي</string>
+    <string name="onboarding_get_started">ابدأ الآن</string>
+    <string name="onboarding_title_1">تتبع أموالك</string>
+    <string name="onboarding_desc_1">أضف الدخل والمصاريف بسرعة.\nشاهد رصيدك يتحدث فوراً.</string>
+    <string name="onboarding_title_2">عملات متعددة</string>
+    <string name="onboarding_desc_2">دعم لأكثر من 150 عملة عالمية.\nمثالي إذا كنت تسافر أو تعمل في الخارج.</string>
+    <string name="onboarding_title_3">تصنيفات ذكية</string>
+    <string name="onboarding_desc_3">نظّم معاملاتك حسب الفئة.\nابحث عن أي شيء بسهولة.</string>
+    <string name="onboarding_title_4">جاهز للبدء؟</string>
+    <string name="onboarding_desc_4">بياناتك تبقى على هذا الجهاز.\nاضغط أدناه لإضافة أول معاملة.</string>
+    <string name="press_back_again_to_exit">اضغط مرة أخرى للخروج</string>
 </resources>

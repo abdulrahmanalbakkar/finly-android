@@ -20,6 +20,14 @@
     <string name="clear_all">Limpar Tudo</string>
     <string name="apply_results">Aplicar Resultados</string>
     <string name="no_currencies_found">Nenhuma moeda encontrada</string>
+    <string name="sort_by">Ordenar por</string>
+    <string name="sort_newest">Mais recentes</string>
+    <string name="sort_oldest">Mais antigos</string>
+    <string name="sort_highest">Maior valor</string>
+    <string name="sort_lowest">Menor valor</string>
+    <string name="title_oldest_transactions">Transações antigas</string>
+    <string name="title_highest_amount">Maior valor</string>
+    <string name="title_lowest_amount">Menor valor</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">Adicionar Transação</string>
@@ -33,6 +41,11 @@
     <string name="update_transaction">Atualizar Transação</string>
     <string name="manage_categories">Gerenciar Categorias</string>
     <string name="currency_label">Moeda</string>
+    <string name="date_hint">Data</string>
+    <string name="select_date">Selecionar data</string>
+    <string name="select_date_range">Selecionar intervalo de datas</string>
+    <string name="date_from">De</string>
+    <string name="date_to">Até</string>
 
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">Gerenciar Categorias</string>
@@ -61,6 +74,15 @@
     <string name="theme_settings">Tema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
+    <string name="color_theme_settings">Tema de cor</string>
+    <string name="color_theme_green">Verde</string>
+    <string name="color_theme_blue">Azul</string>
+    <string name="color_theme_purple">Roxo</string>
+    <string name="color_theme_orange">Laranja</string>
+    <string name="color_theme_red">Vermelho</string>
+    <string name="color_theme_grey">Cinza</string>
+    <string name="app_version">Versão %s</string>
+    <string name="select_color_theme">Selecionar tema de cor</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">Dólar Americano</string>
@@ -94,6 +116,31 @@
 
     <!-- Validation Messages -->
     <string name="error_empty_description">A descrição não pode estar vazia</string>
+    <string name="error_empty_amount">O valor não pode estar vazio</string>
     <string name="error_invalid_amount">Por favor, insira um valor válido</string>
     <string name="error_select_category">Por favor, selecione uma categoria</string>
+    <string name="error_category_exists">A categoria já existe</string>
+
+    <!-- Data Management -->
+    <string name="data_management">Gerenciamento de dados</string>
+    <string name="backup_data">Backup dos dados</string>
+    <string name="restore_data">Restaurar dados</string>
+    <string name="backup_success">Backup concluído com sucesso</string>
+    <string name="backup_error">Falha no backup. Tente novamente.</string>
+    <string name="restore_success">Dados restaurados com sucesso</string>
+    <string name="restore_error">Falha na restauração. Verifique o arquivo e tente novamente.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Pular</string>
+    <string name="onboarding_next">Próximo</string>
+    <string name="onboarding_get_started">Começar</string>
+    <string name="onboarding_title_1">Controle Seu Dinheiro</string>
+    <string name="onboarding_desc_1">Adicione receitas e despesas rapidamente.\nVeja seu saldo atualizar instantaneamente.</string>
+    <string name="onboarding_title_2">Várias Moedas</string>
+    <string name="onboarding_desc_2">Suporte para mais de 150 moedas.\nPerfeito se você viaja ou trabalha no exterior.</string>
+    <string name="onboarding_title_3">Categorias Inteligentes</string>
+    <string name="onboarding_desc_3">Organize transações por categoria.\nEncontre qualquer coisa com busca poderosa.</string>
+    <string name="onboarding_title_4">Pronto para Começar?</string>
+    <string name="onboarding_desc_4">Seus dados ficam neste dispositivo.\nToque abaixo para adicionar sua primeira transação.</string>
+    <string name="press_back_again_to_exit">Pressione voltar novamente para sair</string>
 </resources>

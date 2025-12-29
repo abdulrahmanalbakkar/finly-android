@@ -1,6 +1,5 @@
 package com.finly.app.common
 
-import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.finly.app.R

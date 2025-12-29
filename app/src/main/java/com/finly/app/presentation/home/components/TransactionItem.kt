@@ -1,25 +1,31 @@
 package com.finly.app.presentation.home.components
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.finly.app.R
 import com.finly.app.common.CurrencyFormatter
 import com.finly.app.common.DateUtils
 import com.finly.app.common.getLocalizedCategoryName
 import com.finly.app.domain.model.Currency
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
+import com.finly.app.ui.theme.TransactionExpenseColor
+import com.finly.app.ui.theme.TransactionIncomeColor
 
 @Composable
 fun TransactionItem(
@@ -63,9 +69,9 @@ fun TransactionItem(
 
             // Amount Logic: Green for Income, Red for Expense
             val amountColor = if (transaction.type == TransactionType.INCOME) {
-                com.finly.app.ui.theme.TransactionIncomeColor
+                TransactionIncomeColor
             } else {
-                com.finly.app.ui.theme.TransactionExpenseColor
+                TransactionExpenseColor
             }
 
             val isIncome = transaction.type == TransactionType.INCOME

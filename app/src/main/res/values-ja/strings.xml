@@ -20,6 +20,14 @@
     <string name="clear_all">すべてクリア</string>
     <string name="apply_results">適用</string>
     <string name="no_currencies_found">通貨が見つかりません</string>
+    <string name="sort_by">並び替え</string>
+    <string name="sort_newest">新しい順</string>
+    <string name="sort_oldest">古い順</string>
+    <string name="sort_highest">金額が高い順</string>
+    <string name="sort_lowest">金額が低い順</string>
+    <string name="title_oldest_transactions">最も古い取引</string>
+    <string name="title_highest_amount">最高額の取引</string>
+    <string name="title_lowest_amount">最低額の取引</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">取引を追加</string>
@@ -33,6 +41,11 @@
     <string name="update_transaction">更新</string>
     <string name="manage_categories">カテゴリー管理</string>
     <string name="currency_label">通貨</string>
+    <string name="date_hint">日付</string>
+    <string name="select_date">日付を選択</string>
+    <string name="select_date_range">日付範囲を選択</string>
+    <string name="date_from">開始</string>
+    <string name="date_to">終了</string>
 
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">カテゴリー管理</string>
@@ -61,6 +74,15 @@
     <string name="theme_settings">テーマ</string>
     <string name="theme_light">ライト</string>
     <string name="theme_dark">ダーク</string>
+    <string name="color_theme_settings">カラーテーマ</string>
+    <string name="color_theme_green">緑</string>
+    <string name="color_theme_blue">青</string>
+    <string name="color_theme_purple">紫</string>
+    <string name="color_theme_orange">オレンジ</string>
+    <string name="color_theme_red">赤</string>
+    <string name="color_theme_grey">グレー</string>
+    <string name="app_version">バージョン %s</string>
+    <string name="select_color_theme">カラーテーマを選択</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">米ドル</string>
@@ -94,6 +116,30 @@
 
     <!-- Validation Messages -->
     <string name="error_empty_description">説明を入力してください</string>
+    <string name="error_empty_amount">金額を入力してください</string>
     <string name="error_invalid_amount">有効な金額を入力してください</string>
     <string name="error_select_category">カテゴリーを選択してください</string>
+    <string name="error_category_exists">カテゴリーは既に存在します</string>
+
+    <!-- Data Management -->
+    <string name="data_management">データ管理</string>
+    <string name="backup_data">データをバックアップ</string>
+    <string name="restore_data">データを復元</string>
+    <string name="backup_success">バックアップが完了しました</string>
+    <string name="backup_error">バックアップに失敗しました。再試行してください。</string>
+    <string name="restore_success">データが正常に復元されました</string>
+    <string name="restore_error">復元に失敗しました。ファイルを確認して再試行してください。</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">スキップ</string>
+    <string name="onboarding_next">次へ</string>
+    <string name="onboarding_get_started">始める</string>
+    <string name="onboarding_title_1">お金を管理</string>
+    <string name="onboarding_desc_1">収入と支出をすばやく追加。\n残高がすぐに更新されます。</string>
+    <string name="onboarding_title_2">複数の通貨</string>
+    <string name="onboarding_desc_2">150以上の通貨に対応。\n海外旅行や出張に最適です。</string>
+    <string name="onboarding_title_3">スマートなカテゴリー</string>
+    <string name="onboarding_desc_3">取引をカテゴリーで整理。\n強力な検索で何でも見つかります。</string>
+    <string name="onboarding_title_4">始める準備はできましたか？</string>
+    <string name="onboarding_desc_4">データはこのデバイスに保存されます。\n下をタップして最初の取引を追加しましょう。</string>
 </resources>

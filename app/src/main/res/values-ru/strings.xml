@@ -20,6 +20,14 @@
     <string name="clear_all">Очистить</string>
     <string name="apply_results">Применить</string>
     <string name="no_currencies_found">Валюты не найдены</string>
+    <string name="sort_by">Сортировать по</string>
+    <string name="sort_newest">Сначала новые</string>
+    <string name="sort_oldest">Сначала старые</string>
+    <string name="sort_highest">Наибольшая сумма</string>
+    <string name="sort_lowest">Наименьшая сумма</string>
+    <string name="title_oldest_transactions">Старые транзакции</string>
+    <string name="title_highest_amount">Наибольшая сумма</string>
+    <string name="title_lowest_amount">Наименьшая сумма</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">Добавить транзакцию</string>
@@ -33,6 +41,11 @@
     <string name="update_transaction">Обновить</string>
     <string name="manage_categories">Управление категориями</string>
     <string name="currency_label">Валюта</string>
+    <string name="date_hint">Дата</string>
+    <string name="select_date">Выбрать дату</string>
+    <string name="select_date_range">Выбрать период</string>
+    <string name="date_from">С</string>
+    <string name="date_to">По</string>
 
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">Управление категориями</string>
@@ -61,6 +74,15 @@
     <string name="theme_settings">Тема</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
+    <string name="color_theme_settings">Цветовая тема</string>
+    <string name="color_theme_green">Зеленый</string>
+    <string name="color_theme_blue">Синий</string>
+    <string name="color_theme_purple">Фиолетовый</string>
+    <string name="color_theme_orange">Оранжевый</string>
+    <string name="color_theme_red">Красный</string>
+    <string name="color_theme_grey">Серый</string>
+    <string name="app_version">Версия %s</string>
+    <string name="select_color_theme">Выберите цветовую тему</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">Доллар США</string>
@@ -94,6 +116,30 @@
 
     <!-- Validation Messages -->
     <string name="error_empty_description">Описание не может быть пустым</string>
+    <string name="error_empty_amount">Сумма не может быть пустой</string>
     <string name="error_invalid_amount">Пожалуйста, введите корректную сумму</string>
     <string name="error_select_category">Пожалуйста, выберите категорию</string>
+    <string name="error_category_exists">Категория уже существует</string>
+
+    <!-- Data Management -->
+    <string name="data_management">Управление данными</string>
+    <string name="backup_data">Резервное копирование</string>
+    <string name="restore_data">Восстановить данные</string>
+    <string name="backup_success">Резервное копирование завершено</string>
+    <string name="backup_error">Ошибка резервного копирования. Попробуйте снова.</string>
+    <string name="restore_success">Данные успешно восстановлены</string>
+    <string name="restore_error">Ошибка восстановления. Проверьте файл и попробуйте снова.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_next">Далее</string>
+    <string name="onboarding_get_started">Начать</string>
+    <string name="onboarding_title_1">Отслеживайте деньги</string>
+    <string name="onboarding_desc_1">Быстро добавляйте доходы и расходы.\nБаланс обновляется мгновенно.</string>
+    <string name="onboarding_title_2">Много валют</string>
+    <string name="onboarding_desc_2">Поддержка более 150 валют мира.\nИдеально если вы путешествуете или работаете за рубежом.</string>
+    <string name="onboarding_title_3">Умные категории</string>
+    <string name="onboarding_desc_3">Организуйте транзакции по категориям.\nНайдите что угодно с мощным поиском.</string>
+    <string name="onboarding_title_4">Готовы начать?</string>
+    <string name="onboarding_desc_4">Ваши данные остаются на этом устройстве.\nНажмите ниже чтобы добавить первую транзакцию.</string>
 </resources>

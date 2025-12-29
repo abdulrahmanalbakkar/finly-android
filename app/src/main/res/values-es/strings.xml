@@ -20,6 +20,14 @@
     <string name="clear_all">Borrar todo</string>
     <string name="apply_results">Aplicar resultados</string>
     <string name="no_currencies_found">No se encontraron monedas</string>
+    <string name="sort_by">Ordenar por</string>
+    <string name="sort_newest">Más recientes</string>
+    <string name="sort_oldest">Más antiguos</string>
+    <string name="sort_highest">Mayor cantidad</string>
+    <string name="sort_lowest">Menor cantidad</string>
+    <string name="title_oldest_transactions">Transacciones antiguas</string>
+    <string name="title_highest_amount">Mayor cantidad</string>
+    <string name="title_lowest_amount">Menor cantidad</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">Añadir transacción</string>
@@ -33,6 +41,11 @@
     <string name="update_transaction">Actualizar transacción</string>
     <string name="manage_categories">Gestionar categorías</string>
     <string name="currency_label">Moneda</string>
+    <string name="date_hint">Fecha</string>
+    <string name="select_date">Seleccionar fecha</string>
+    <string name="select_date_range">Seleccionar rango de fechas</string>
+    <string name="date_from">Desde</string>
+    <string name="date_to">Hasta</string>
 
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">Gestionar categorías</string>
@@ -61,6 +74,15 @@
     <string name="theme_settings">Tema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
+    <string name="color_theme_settings">Tema de color</string>
+    <string name="color_theme_green">Verde</string>
+    <string name="color_theme_blue">Azul</string>
+    <string name="color_theme_purple">Púrpura</string>
+    <string name="color_theme_orange">Naranja</string>
+    <string name="color_theme_red">Rojo</string>
+    <string name="color_theme_grey">Gris</string>
+    <string name="app_version">Versión %s</string>
+    <string name="select_color_theme">Seleccionar tema de color</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">Dólar estadounidense</string>
@@ -94,6 +116,31 @@
 
     <!-- Validation Messages -->
     <string name="error_empty_description">La descripción no puede estar vacía</string>
+    <string name="error_empty_amount">El monto no puede estar vacío</string>
     <string name="error_invalid_amount">Por favor, introduce una cantidad válida</string>
     <string name="error_select_category">Por favor, selecciona una categoría</string>
+    <string name="error_category_exists">La categoría ya existe</string>
+
+    <!-- Data Management -->
+    <string name="data_management">Gestión de datos</string>
+    <string name="backup_data">Copia de seguridad</string>
+    <string name="restore_data">Restaurar datos</string>
+    <string name="backup_success">Copia de seguridad completada</string>
+    <string name="backup_error">Error en la copia de seguridad. Inténtalo de nuevo.</string>
+    <string name="restore_success">Datos restaurados correctamente</string>
+    <string name="restore_error">Error al restaurar. Verifica el archivo e inténtalo de nuevo.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Omitir</string>
+    <string name="onboarding_next">Siguiente</string>
+    <string name="onboarding_get_started">Empezar</string>
+    <string name="onboarding_title_1">Controla Tu Dinero</string>
+    <string name="onboarding_desc_1">Añade ingresos y gastos rápidamente.\nVe tu saldo actualizarse al instante.</string>
+    <string name="onboarding_title_2">Múltiples Monedas</string>
+    <string name="onboarding_desc_2">Soporte para más de 150 monedas.\nPerfecto si viajas o trabajas en el extranjero.</string>
+    <string name="onboarding_title_3">Categorías Inteligentes</string>
+    <string name="onboarding_desc_3">Organiza transacciones por categoría.\nEncuentra cualquier cosa con búsqueda potente.</string>
+    <string name="onboarding_title_4">¿Listo para Empezar?</string>
+    <string name="onboarding_desc_4">Tus datos permanecen en este dispositivo.\nToca abajo para añadir tu primera transacción.</string>
+    <string name="press_back_again_to_exit">Presiona atrás de nuevo para salir</string>
 </resources>

@@ -1,12 +1,53 @@
 package com.finly.app.presentation.add_transaction
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -16,25 +57,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
-import com.finly.app.domain.model.TransactionType
-import com.finly.app.common.getLocalizedCategoryName
-import com.finly.app.presentation.settings.CurrencySelectionSheet
-import androidx.compose.material.icons.filled.Edit
-import kotlinx.coroutines.flow.collectLatest
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.platform.LocalContext
+import com.finly.app.common.CurrencyConstants
 import com.finly.app.common.clearFocusOnTap
+import com.finly.app.common.getLocalizedCategoryName
+import com.finly.app.domain.model.Category
+import com.finly.app.domain.model.Currency
+import com.finly.app.domain.model.TransactionType
+import com.finly.app.presentation.manage_categories.ManageCategoriesSheet
+import com.finly.app.presentation.settings.CurrencySelectionSheet
+import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,22 +90,38 @@ fun AddTransactionScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var showCurrencySheet by remember { mutableStateOf(false) }
     var showManageCategoriesSheet by remember { mutableStateOf(false) }
+    var showDatePicker by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
     
     val focusManager = LocalFocusManager.current
     val context = LocalContext.current
     val amountFocusRequester = remember { FocusRequester() }
+    val descriptionFocusRequester = remember { FocusRequester() }
+
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val isLandscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    
+    var currentFocusedField by remember { mutableStateOf(FocusedField.NONE) }
+
+    LaunchedEffect(Unit) {
+        if (!state.isEditing && !isLandscape) {
+            // Small delay to ensure composition is ready
+            kotlinx.coroutines.delay(100)
+            amountFocusRequester.requestFocus()
+        }
+    }
 
     if (showManageCategoriesSheet) {
         ModalBottomSheet(
             onDismissRequest = { showManageCategoriesSheet = false },
             sheetState = sheetState
         ) {
+            com.finly.app.common.ForceHideSystemBarsInLandscape()
             // We can reuse the existing View Model or a new one. 
             // Since it's a separate feature, hiltViewModel() will give a fresh scoped one
             // unless we scope it to a navigation graph, but since we are in a sheet,
             // independent lifecycle is fine/expected for this "sub-screen".
-            com.finly.app.presentation.manage_categories.ManageCategoriesSheet(
+            ManageCategoriesSheet(
                 initialType = state.type
             )
         }
@@ -72,8 +132,9 @@ fun AddTransactionScreen(
             onDismissRequest = { showCurrencySheet = false },
             sheetState = sheetState
         ) {
+            com.finly.app.common.ForceHideSystemBarsInLandscape()
             CurrencySelectionSheet(
-                allCurrencies = com.finly.app.common.CurrencyConstants.supportedCurrencies,
+                allCurrencies = CurrencyConstants.supportedCurrencies,
                 // We want to show which ones are currently "available" (favorites) as selected
                 selectedCurrencyCodes = state.availableCurrencies.map { it.code }.toSet(),
                 onCurrencySelected = { currency ->
@@ -82,6 +143,41 @@ fun AddTransactionScreen(
                 multiSelect = true,
                 onDismissRequest = { showCurrencySheet = false }
             )
+        }
+    }
+
+    if (showDatePicker) {
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = state.selectedDate
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { selectedMillis ->
+                            viewModel.onEvent(AddTransactionEvent.SelectDate(selectedMillis))
+                        }
+                        showDatePicker = false
+                    }
+                ) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 500.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                DatePicker(state = datePickerState)
+            }
         }
     }
 
@@ -131,37 +227,12 @@ fun AddTransactionScreen(
             if (isLandscape) {
                 // Landscape: Grid-like layout
                 Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Row 1: Title | Type Segmented Control
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        OutlinedTextField(
-                            value = state.title,
-                            onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
-                            label = { Text(stringResource(R.string.description_hint)) },
-                            modifier = Modifier.weight(1f),
-                            singleLine = false,
-                            maxLines = 5,
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(
-                                onNext = { amountFocusRequester.requestFocus() }
-                            )
-                        )
-
-                        Box(modifier = Modifier.weight(1f)) {
-                            TransactionTypeSegmentedControl(
-                                selectedType = state.type,
-                                onTypeSelected = { viewModel.onEvent(AddTransactionEvent.ChangeType(it)) }
-                            )
-                        }
-                    }
-
-                    // Row 2: Amount + Currency | Category Dropdown
+                    // Row 1: Amount + Currency | Type Segmented Control
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -202,8 +273,10 @@ fun AddTransactionScreen(
                                 label = { Text(stringResource(R.string.amount_hint)) },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .focusRequester(amountFocusRequester),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                    .focusRequester(amountFocusRequester)
+                                    .onFocusChanged { if (it.isFocused) currentFocusedField = FocusedField.AMOUNT },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { descriptionFocusRequester.requestFocus() }),
                                 singleLine = true
                             )
                             
@@ -214,6 +287,34 @@ fun AddTransactionScreen(
                                 onShowCurrencyPicker = { showCurrencySheet = true }
                             )
                         }
+
+                        Box(modifier = Modifier.weight(1f)) {
+                            TransactionTypeSegmentedControl(
+                                selectedType = state.type,
+                                onTypeSelected = { viewModel.onEvent(AddTransactionEvent.ChangeType(it)) }
+                            )
+                        }
+                    }
+
+                    // Row 2: Description | Category Dropdown
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = state.title,
+                            onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
+                            label = { Text(stringResource(R.string.description_hint)) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusRequester(descriptionFocusRequester)
+                                .onFocusChanged { if (it.isFocused) currentFocusedField = FocusedField.DESCRIPTION },
+                            singleLine = false,
+                            maxLines = 5,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() })
+                        )
 
                         // Category (Right)
                         Row(
@@ -229,11 +330,31 @@ fun AddTransactionScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.weight(1f))
+                    // Row 3: Date Picker
+                    OutlinedTextField(
+                        value = com.finly.app.common.DateUtils.formatDatePickerDate(state.selectedDate),
+                        onValueChange = {},
+                        label = { Text(stringResource(R.string.date_hint)) },
+                        modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true },
+                        readOnly = true,
+                        enabled = false,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                            disabledBorderColor = MaterialTheme.colorScheme.outline,
+                            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = stringResource(R.string.select_date)
+                            )
+                        }
+                    )
 
                     // Save Button
                     Button(
-                        onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction) },
+                        onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction(currentFocusedField)) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(if (state.isEditing) stringResource(R.string.update_transaction) else stringResource(R.string.save_transaction))
@@ -245,19 +366,6 @@ fun AddTransactionScreen(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    OutlinedTextField(
-                        value = state.title,
-                        onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
-                        label = { Text(stringResource(R.string.description_hint)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = false,
-                        maxLines = 5,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                        keyboardActions = KeyboardActions(
-                            onNext = { amountFocusRequester.requestFocus() }
-                        )
-                    )
-
                     // Amount + Currency Row
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -293,8 +401,10 @@ fun AddTransactionScreen(
                             label = { Text(stringResource(R.string.amount_hint)) },
                             modifier = Modifier
                                 .weight(1f)
-                                .focusRequester(amountFocusRequester),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                .focusRequester(amountFocusRequester)
+                                .onFocusChanged { if (it.isFocused) currentFocusedField = FocusedField.AMOUNT },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { descriptionFocusRequester.requestFocus() }),
                             singleLine = true
                         )
                         
@@ -306,6 +416,20 @@ fun AddTransactionScreen(
                             onShowCurrencyPicker = { showCurrencySheet = true }
                         )
                     }
+
+                    OutlinedTextField(
+                        value = state.title,
+                        onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
+                        label = { Text(stringResource(R.string.description_hint)) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(descriptionFocusRequester)
+                            .onFocusChanged { if (it.isFocused) currentFocusedField = FocusedField.DESCRIPTION },
+                        singleLine = false,
+                        maxLines = 5,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() })
+                    )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -328,10 +452,32 @@ fun AddTransactionScreen(
                         )
                     }
 
+                    // Date Picker
+                    OutlinedTextField(
+                        value = com.finly.app.common.DateUtils.formatDatePickerDate(state.selectedDate),
+                        onValueChange = {},
+                        label = { Text(stringResource(R.string.date_hint)) },
+                        modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true },
+                        readOnly = true,
+                        enabled = false,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                            disabledBorderColor = MaterialTheme.colorScheme.outline,
+                            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = stringResource(R.string.select_date)
+                            )
+                        }
+                    )
+
                     Spacer(modifier = Modifier.weight(1f))
 
                     Button(
-                        onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction) },
+                        onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction(currentFocusedField)) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(if (state.isEditing) stringResource(R.string.update_transaction) else stringResource(R.string.save_transaction))
@@ -347,50 +493,64 @@ fun TransactionTypeSegmentedControl(
     selectedType: TransactionType,
     onTypeSelected: (TransactionType) -> Unit
 ) {
-    Row(
+    val borderColor = MaterialTheme.colorScheme.outline
+    val selectedColor = MaterialTheme.colorScheme.primary
+    val onSelectedColor = MaterialTheme.colorScheme.onPrimary
+    val unselectedColor = Color.Transparent
+    val onUnselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
+
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        shape = androidx.compose.foundation.shape.CircleShape,
+        border = BorderStroke(1.dp, borderColor),
+        color = unselectedColor
     ) {
-        // Income Button
-        val isIncome = selectedType == TransactionType.INCOME
-        val incomeColor = if (isIncome) com.finly.app.ui.theme.IncomeGreen else MaterialTheme.colorScheme.surfaceVariant
-        val incomeContentColor = if (isIncome) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
-        
-        Surface(
-            onClick = { onTypeSelected(TransactionType.INCOME) },
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            shape = MaterialTheme.shapes.medium,
-            color = incomeColor,
-            border = if (!isIncome) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha=0.5f)) else null
+        Row(
+            modifier = Modifier.fillMaxSize()
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            // Income Option
+            val isIncome = selectedType == TransactionType.INCOME
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .background(if (isIncome) selectedColor else unselectedColor)
+                    .clickable { onTypeSelected(TransactionType.INCOME) },
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
                     text = stringResource(R.string.income_label).uppercase(),
                     style = MaterialTheme.typography.labelLarge,
-                    color = incomeContentColor
+                    color = if (isIncome) onSelectedColor else onUnselectedColor,
+                    fontWeight = if (isIncome) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal
                 )
             }
-        }
 
-        // Expense Button
-        val isExpense = selectedType == TransactionType.EXPENSE
-        val expenseColor = if (isExpense) com.finly.app.ui.theme.ExpenseRed else MaterialTheme.colorScheme.surfaceVariant
-        val expenseContentColor = if (isExpense) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+            // Divider
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .fillMaxHeight()
+                    .background(borderColor)
+            )
 
-        Surface(
-            onClick = { onTypeSelected(TransactionType.EXPENSE) },
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            shape = MaterialTheme.shapes.medium,
-            color = expenseColor,
-            border = if (!isExpense) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha=0.5f)) else null
-        ) {
-            Box(contentAlignment = Alignment.Center) {
+            // Expense Option
+            val isExpense = selectedType == TransactionType.EXPENSE
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .background(if (isExpense) selectedColor else unselectedColor)
+                    .clickable { onTypeSelected(TransactionType.EXPENSE) },
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
                     text = stringResource(R.string.expense_label).uppercase(),
                     style = MaterialTheme.typography.labelLarge,
-                    color = expenseContentColor
+                    color = if (isExpense) onSelectedColor else onUnselectedColor,
+                    fontWeight = if (isExpense) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal
                 )
             }
         }
@@ -401,7 +561,7 @@ fun TransactionTypeSegmentedControl(
 @Composable
 fun CategoryDropdown(
     selectedCategory: String,
-    categories: List<com.finly.app.domain.model.Category>,
+    categories: List<Category>,
     onCategorySelected: (String) -> Unit,
     onShowCategoryManager: () -> Unit
 ) {
@@ -469,7 +629,7 @@ fun CategoryDropdown(
 @Composable
 fun CurrencyDropdown(
     selectedCurrencyCode: String,
-    availableCurrencies: List<com.finly.app.domain.model.Currency>,
+    availableCurrencies: List<Currency>,
     onCurrencySelected: (String) -> Unit,
     onShowCurrencyPicker: () -> Unit
 ) {

@@ -20,6 +20,14 @@
     <string name="clear_all">모두 지우기</string>
     <string name="apply_results">적용</string>
     <string name="no_currencies_found">통화를 찾을 수 없습니다</string>
+    <string name="sort_by">정렬</string>
+    <string name="sort_newest">최신순</string>
+    <string name="sort_oldest">오래된순</string>
+    <string name="sort_highest">금액 높은순</string>
+    <string name="sort_lowest">금액 낮은순</string>
+    <string name="title_oldest_transactions">오래된 거래</string>
+    <string name="title_highest_amount">최고 금액 거래</string>
+    <string name="title_lowest_amount">최저 금액 거래</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">거래 추가</string>
@@ -33,6 +41,11 @@
     <string name="update_transaction">업데이트</string>
     <string name="manage_categories">카테고리 관리</string>
     <string name="currency_label">통화</string>
+    <string name="date_hint">날짜</string>
+    <string name="select_date">날짜 선택</string>
+    <string name="select_date_range">날짜 범위 선택</string>
+    <string name="date_from">시작</string>
+    <string name="date_to">종료</string>
 
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">카테고리 관리</string>
@@ -61,6 +74,15 @@
     <string name="theme_settings">테마</string>
     <string name="theme_light">라이트</string>
     <string name="theme_dark">다크</string>
+    <string name="color_theme_settings">색상 테마</string>
+    <string name="color_theme_green">녹색</string>
+    <string name="color_theme_blue">파란색</string>
+    <string name="color_theme_purple">보라색</string>
+    <string name="color_theme_orange">주황색</string>
+    <string name="color_theme_red">빨간색</string>
+    <string name="color_theme_grey">회색</string>
+    <string name="app_version">버전 %s</string>
+    <string name="select_color_theme">색상 테마 선택</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">미국 달러</string>
@@ -94,6 +116,30 @@
 
     <!-- Validation Messages -->
     <string name="error_empty_description">설명을 입력해주세요</string>
+    <string name="error_empty_amount">금액을 입력해주세요</string>
     <string name="error_invalid_amount">올바른 금액을 입력해주세요</string>
     <string name="error_select_category">카테고리를 선택해주세요</string>
+    <string name="error_category_exists">카테고리가 이미 존재합니다</string>
+
+    <!-- Data Management -->
+    <string name="data_management">데이터 관리</string>
+    <string name="backup_data">데이터 백업</string>
+    <string name="restore_data">데이터 복원</string>
+    <string name="backup_success">백업이 완료되었습니다</string>
+    <string name="backup_error">백업에 실패했습니다. 다시 시도해주세요.</string>
+    <string name="restore_success">데이터가 성공적으로 복원되었습니다</string>
+    <string name="restore_error">복원에 실패했습니다. 파일을 확인하고 다시 시도해주세요.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">건너뛰기</string>
+    <string name="onboarding_next">다음</string>
+    <string name="onboarding_get_started">시작하기</string>
+    <string name="onboarding_title_1">돈 관리하기</string>
+    <string name="onboarding_desc_1">수입과 지출을 빠르게 추가하세요.\n잔액이 바로 업데이트됩니다.</string>
+    <string name="onboarding_title_2">다양한 통화</string>
+    <string name="onboarding_desc_2">150개 이상의 통화를 지원합니다.\n해외 여행이나 근무에 딱 맞습니다.</string>
+    <string name="onboarding_title_3">스마트 카테고리</string>
+    <string name="onboarding_desc_3">거래를 카테고리별로 정리하세요.\n강력한 검색으로 무엇이든 찾으세요.</string>
+    <string name="onboarding_title_4">시작할 준비가 되었나요?</string>
+    <string name="onboarding_desc_4">데이터는 이 기기에 저장됩니다.\n아래를 탭하여 첫 거래를 추가하세요.</string>
 </resources>

@@ -20,6 +20,14 @@
     <string name="clear_all">全部清除</string>
     <string name="apply_results">应用结果</string>
     <string name="no_currencies_found">未找到货币</string>
+    <string name="sort_by">排序方式</string>
+    <string name="sort_newest">最新</string>
+    <string name="sort_oldest">最旧</string>
+    <string name="sort_highest">金额最高</string>
+    <string name="sort_lowest">金额最低</string>
+    <string name="title_oldest_transactions">最旧交易</string>
+    <string name="title_highest_amount">金额最高交易</string>
+    <string name="title_lowest_amount">金额最低交易</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">添加交易</string>
@@ -33,6 +41,11 @@
     <string name="update_transaction">更新交易</string>
     <string name="manage_categories">管理类别</string>
     <string name="currency_label">货币</string>
+    <string name="date_hint">日期</string>
+    <string name="select_date">选择日期</string>
+    <string name="select_date_range">选择日期范围</string>
+    <string name="date_from">开始</string>
+    <string name="date_to">结束</string>
 
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">管理类别</string>
@@ -61,6 +74,15 @@
     <string name="theme_settings">主题</string>
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
+    <string name="color_theme_settings">颜色主题</string>
+    <string name="color_theme_green">绿色</string>
+    <string name="color_theme_blue">蓝色</string>
+    <string name="color_theme_purple">紫色</string>
+    <string name="color_theme_orange">橙色</string>
+    <string name="color_theme_red">红色</string>
+    <string name="color_theme_grey">灰色</string>
+    <string name="app_version">版本 %s</string>
+    <string name="select_color_theme">选择颜色主题</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">美元</string>
@@ -94,6 +116,30 @@
 
     <!-- Validation Messages -->
     <string name="error_empty_description">描述不能为空</string>
+    <string name="error_empty_amount">金额不能为空</string>
     <string name="error_invalid_amount">请输入有效金额</string>
     <string name="error_select_category">请选择一个类别</string>
+    <string name="error_category_exists">类别已存在</string>
+
+    <!-- Data Management -->
+    <string name="data_management">数据管理</string>
+    <string name="backup_data">备份数据</string>
+    <string name="restore_data">恢复数据</string>
+    <string name="backup_success">备份成功完成</string>
+    <string name="backup_error">备份失败，请重试。</string>
+    <string name="restore_success">数据恢复成功</string>
+    <string name="restore_error">恢复失败。请检查文件并重试。</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_next">下一步</string>
+    <string name="onboarding_get_started">开始</string>
+    <string name="onboarding_title_1">管理您的资金</string>
+    <string name="onboarding_desc_1">快速添加收入和支出。\n余额实时更新。</string>
+    <string name="onboarding_title_2">多种货币</string>
+    <string name="onboarding_desc_2">支持 150+ 种全球货币。\n出差或海外工作的理想选择。</string>
+    <string name="onboarding_title_3">智能分类</string>
+    <string name="onboarding_desc_3">按类别整理交易。\n强大搜索快速查找。</string>
+    <string name="onboarding_title_4">准备好开始了吗？</string>
+    <string name="onboarding_desc_4">您的数据保存在本设备。\n点击下方添加第一笔交易。</string>
 </resources>

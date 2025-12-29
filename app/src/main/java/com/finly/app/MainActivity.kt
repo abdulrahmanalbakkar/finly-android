@@ -1,15 +1,17 @@
 package com.finly.app
 
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.core.os.LocaleListCompat
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -18,19 +20,16 @@ import com.finly.app.common.CurrencyConstants
 import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.presentation.add_transaction.AddTransactionScreen
 import com.finly.app.presentation.home.HomeScreen
-import com.finly.app.presentation.manage_categories.ManageCategoriesScreen
 import com.finly.app.presentation.navigation.Screen
+import com.finly.app.presentation.onboarding.OnboardingScreen
 import com.finly.app.presentation.settings.SettingsScreen
 import com.finly.app.ui.theme.FinlyTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.util.Locale
 import javax.inject.Inject
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.runBlocking
-
-import androidx.core.os.LocaleListCompat
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -69,14 +68,24 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContent {
-            FinlyTheme {
+            val prefs = runBlocking { userPreferencesRepository.getUserPreferences().first() }
+            val colorScheme = com.finly.app.ui.theme.AppColorScheme.fromString(prefs.colorScheme)
+            
+            FinlyTheme(colorScheme = colorScheme) {
                 val configuration = androidx.compose.ui.platform.LocalConfiguration.current
                 val isLandscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
                 
+                val isDark = isSystemInDarkTheme()
+                
                 // Handle System UI (Status Bar & Cutout)
-                LaunchedEffect(isLandscape) {
+                LaunchedEffect(isLandscape, isDark) {
                     val window = this@MainActivity.window
                     val insetsController = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+
+                    // Control status bar icons color:
+                    // If in Dark Mode -> Light Icons (isAppearanceLightStatusBars = false)
+                    // If in Light Mode -> Dark Icons (isAppearanceLightStatusBars = true)
+                    insetsController.isAppearanceLightStatusBars = !isDark
 
                     if (isLandscape) {
                         // Hide Status Bar
@@ -123,11 +132,32 @@ class MainActivity : AppCompatActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     val navController = rememberNavController()
+                    
+                    // Determine start destination based on onboarding completion
+                    val startDestination = if (prefs.hasCompletedOnboarding) {
+                        Screen.Home.route
+                    } else {
+                        Screen.Onboarding.route
+                    }
 
                     NavHost(
                         navController = navController,
-                        startDestination = Screen.Home.route
+                        startDestination = startDestination
                     ) {
+                        // Route 0: Onboarding Screen
+                        composable(route = Screen.Onboarding.route) {
+                            OnboardingScreen(
+                                onFinished = {
+                                    kotlinx.coroutines.MainScope().launch {
+                                        userPreferencesRepository.setOnboardingComplete()
+                                    }
+                                    navController.navigate(Screen.Home.route) {
+                                        popUpTo(Screen.Onboarding.route) { inclusive = true }
+                                    }
+                                }
+                            )
+                        }
+                        
                         // Route 1: Home Screen
                         composable(route = Screen.Home.route) {
                             HomeScreen(
@@ -157,17 +187,7 @@ class MainActivity : AppCompatActivity() {
                             )
                         }
 
-                        // Route 3: Manage Categories Screen
-                        composable(
-                            route = Screen.ManageCategories.route + "?tab={tab}",
-                            arguments = listOf(navArgument("tab") { defaultValue = "EXPENSE" })
-                        ) {
-                            ManageCategoriesScreen(
-                                onNavigateUp = { navController.navigateUp() }
-                            )
-                        }
-
-                        // Route 4: Settings Screen
+                        // Route 3: Settings Screen
                         composable(route = Screen.Settings.route) {
                             SettingsScreen(
                                 onNavigateUp = { navController.navigateUp() }

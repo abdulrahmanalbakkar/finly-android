@@ -1,16 +1,83 @@
 package com.finly.app.domain.repository
 
 import com.finly.app.domain.model.Transaction
+import com.finly.app.domain.model.TransactionType
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Repository interface for transaction data operations.
+ *
+ * Provides abstraction over the data source for transactions,
+ * following the Repository pattern for clean architecture.
+ * The implementation handles Room database operations.
+ *
+ * @see com.finly.app.data.repository.TransactionRepositoryImpl
+ */
 interface TransactionRepository {
+    
+    /**
+     * Observes all transactions as a reactive stream.
+     *
+     * Returns a Flow that emits the complete list whenever
+     * any transaction is added, updated, or deleted.
+     *
+     * @return Flow emitting list of all transactions, ordered by date descending.
+     */
     fun getTransactions(): Flow<List<Transaction>>
 
+    /**
+     * Inserts a new transaction or updates an existing one.
+     *
+     * Uses REPLACE conflict strategy: if a transaction with the same ID
+     * exists, it will be replaced with the new data.
+     *
+     * @param transaction The transaction to insert or update.
+     */
     suspend fun insertTransaction(transaction: Transaction)
 
+    /**
+     * Permanently deletes a transaction from the database.
+     *
+     * @param transaction The transaction to delete.
+     */
     suspend fun deleteTransaction(transaction: Transaction)
 
+    /**
+     * Retrieves a single transaction by its unique ID.
+     *
+     * @param id The transaction ID to look up.
+     * @return The transaction if found, null otherwise.
+     */
     suspend fun getTransactionById(id: Int): Transaction?
 
-    suspend fun getCategoryUsageCount(category: String, type: com.finly.app.domain.model.TransactionType): Int
+    /**
+     * Counts how many transactions use a specific category.
+     *
+     * Used to warn users before deleting a category that's in use.
+     *
+     * @param category The category name to search for.
+     * @param type The transaction type (INCOME or EXPENSE).
+     * @return Number of transactions using this category.
+     */
+    suspend fun getCategoryUsageCount(category: String, type: TransactionType): Int
+
+    /**
+     * Retrieves all transactions as a one-time snapshot.
+     *
+     * Unlike [getTransactions], this doesn't observe changes.
+     * Used for backup operations where we need all data at once.
+     *
+     * @return List of all transactions.
+     */
+    suspend fun getAllTransactionsOneShot(): List<Transaction>
+
+    /**
+     * Bulk inserts multiple transactions.
+     *
+     * Uses REPLACE conflict strategy for each transaction.
+     * Used primarily for restore operations from backup.
+     *
+     * @param transactions List of transactions to insert.
+     */
+    suspend fun insertAll(transactions: List<Transaction>)
 }

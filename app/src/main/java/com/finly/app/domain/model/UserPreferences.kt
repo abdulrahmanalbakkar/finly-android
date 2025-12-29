@@ -1,14 +1,29 @@
 package com.finly.app.domain.model
 
 /**
- * User preferences for app settings including currency configuration.
+ * User preferences and settings persisted via DataStore.
+ *
+ * Contains all user-configurable options including currency preferences,
+ * language settings, theme selection, and default category choices.
+ * These preferences survive app restarts and are loaded at app launch.
+ *
+ * @property defaultCurrencyCode The user's primary currency for new transactions.
+ * @property favoriteCurrencyCodes Set of currency codes shown in the quick-select dropdown.
+ * @property languageCode App language override. "system" means follow device locale.
+ * @property theme App theme setting: "system", "light", or "dark".
+ * @property isFirstLaunch True on first app launch, used to trigger initial setup.
+ * @property defaultIncomeCategoryId ID of the auto-selected category for new income transactions.
+ * @property defaultExpenseCategoryId ID of the auto-selected category for new expense transactions.
+ * @property hasCompletedOnboarding True after user completes the onboarding flow.
  */
 data class UserPreferences(
     val defaultCurrencyCode: String = "USD",
     val favoriteCurrencyCodes: Set<String> = setOf("USD"),
     val languageCode: String = "system",
     val theme: String = "system",
+    val colorScheme: String = "green",
     val isFirstLaunch: Boolean = true,
+    val hasCompletedOnboarding: Boolean = false,
     val defaultIncomeCategoryId: Int? = null,
     val defaultExpenseCategoryId: Int? = null
 )

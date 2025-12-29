@@ -1,38 +1,109 @@
 package com.finly.app.presentation.home
 
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.LargeFloatingActionButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDateRangePickerState
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
-import com.finly.app.common.clearFocusOnTap
 import com.finly.app.common.CurrencyConstants
 import com.finly.app.common.CurrencyFormatter
+import com.finly.app.common.clearFocusOnTap
+import com.finly.app.domain.model.SortOption
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.presentation.home.components.TransactionItem
-import com.finly.app.presentation.home.components.getLocalizedTransactionType
 
+/**
+ * Returns a localized string for the given transaction type.
+ */
+@Composable
+private fun getLocalizedTransactionType(type: TransactionType): String {
+    return when (type) {
+        TransactionType.INCOME -> stringResource(R.string.income_label)
+        TransactionType.EXPENSE -> stringResource(R.string.expense_label)
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -46,14 +117,32 @@ fun HomeScreen(
 
     // Sheet State
     var showFilterSheet by remember { mutableStateOf(false) }
-    val sheetState = rememberModalBottomSheetState()
+    var showSortSheet by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val focusManager = LocalFocusManager.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var doubleBackToExitPressedOnce by remember { mutableStateOf(false) }
+
+    androidx.activity.compose.BackHandler {
+        if (doubleBackToExitPressedOnce) {
+            (context as? android.app.Activity)?.finish()
+        } else {
+            doubleBackToExitPressedOnce = true
+            android.widget.Toast.makeText(context, R.string.press_back_again_to_exit, android.widget.Toast.LENGTH_SHORT).show()
+            scope.launch {
+                kotlinx.coroutines.delay(2000)
+                doubleBackToExitPressedOnce = false
+            }
+        }
+    }
 
     if (showFilterSheet) {
         ModalBottomSheet(
             onDismissRequest = { showFilterSheet = false },
             sheetState = sheetState
         ) {
+            com.finly.app.common.ForceHideSystemBarsInLandscape()
             FilterBottomSheet(
                 currentFilter = state.filterState,
                 allCategories = state.availableCategories,
@@ -61,6 +150,22 @@ fun HomeScreen(
                     viewModel.updateFilters(newFilters)
                 },
                 onDismiss = { showFilterSheet = false }
+            )
+        }
+    }
+
+    if (showSortSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showSortSheet = false },
+            sheetState = sheetState
+        ) {
+            com.finly.app.common.ForceHideSystemBarsInLandscape()
+            SortBottomSheet(
+                currentSort = state.sortOption,
+                onSortSelected = { 
+                    viewModel.onSortOptionSelected(it)
+                    showSortSheet = false
+                }
             )
         }
     }
@@ -73,7 +178,7 @@ fun HomeScreen(
                         stringResource(R.string.dashboard_title),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
-                        color = com.finly.app.ui.theme.IncomeGreen
+                        color = MaterialTheme.colorScheme.primary
                     ) 
                 },
                 actions = {
@@ -101,7 +206,7 @@ fun HomeScreen(
                     onClick = { onNavigateToAddTransaction(null) },
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.scale(scale)
+                    modifier = Modifier.scale(scale).navigationBarsPadding()
                 ) {
                     Icon(
                         Icons.Default.Add,
@@ -114,7 +219,8 @@ fun HomeScreen(
                 FloatingActionButton(
                     onClick = { onNavigateToAddTransaction(null) },
                     containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.navigationBarsPadding()
                 ) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_transaction))
                 }
@@ -132,10 +238,19 @@ fun HomeScreen(
 
             val recentTransactionsTitle = if (isEmptyState) {
                 null
-            } else if (state.selectedCurrencyFilter != null) {
-                "${stringResource(R.string.recent_transactions)} (${state.selectedCurrencyFilter})"
             } else {
-                stringResource(R.string.recent_transactions)
+                val baseTitle = when (state.sortOption) {
+                    SortOption.NEWEST -> stringResource(R.string.recent_transactions)
+                    SortOption.OLDEST -> stringResource(R.string.title_oldest_transactions)
+                    SortOption.HIGHEST_AMOUNT -> stringResource(R.string.title_highest_amount)
+                    SortOption.LOWEST_AMOUNT -> stringResource(R.string.title_lowest_amount)
+                }
+                
+                if (state.selectedCurrencyFilter != null) {
+                    "$baseTitle (${state.selectedCurrencyFilter})"
+                } else {
+                    baseTitle
+                }
             }
 
             if (isLandscape) {
@@ -188,48 +303,57 @@ fun HomeScreen(
                             Text(
                                 recentTransactionsTitle,
                                 style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(top = 8.dp, end = 16.dp) // Manual padding
+                                modifier = Modifier.padding(top = 8.dp, end = 16.dp)
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
                         }
 
-                        if (!isEmptyState) {
-                            // Search Bar
-                            Column(modifier = Modifier.padding(end = 16.dp)) {
-                                SearchAndFilterBar(
-                                    query = state.filterState.query,
-                                    onQueryChange = viewModel::onSearchQueryChanged,
-                                    onFilterClick = { showFilterSheet = true }
-                                )
-                            }
+                        LazyColumn(
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(end = 16.dp, bottom = 96.dp)
+                        ) {
+                            if (!isEmptyState) {
+                                item {
+                                    SearchAndFilterBar(
+                                        query = state.filterState.query,
+                                        onQueryChange = viewModel::onSearchQueryChanged,
+                                        onFilterClick = { showFilterSheet = true },
+                                        onSortClick = { showSortSheet = true }
+                                    )
+                                }
 
-                            // Active Chips
-                            if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.dateRange.first != null) {
-                                Spacer(modifier = Modifier.height(8.dp))
-                                ActiveFilterChips(
-                                    filterState = state.filterState,
-                                    onRemoveType = viewModel::removeTypeFilter,
-                                    onRemoveCategory = viewModel::removeCategoryFilter,
-                                    onClearDate = viewModel::clearDateFilter,
-                                    modifier = Modifier.padding(end = 16.dp)
-                                )
-                            }
-                        }
+                                if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.dateRange.first != null) {
+                                    item {
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        ActiveFilterChips(
+                                            filterState = state.filterState,
+                                            onRemoveType = viewModel::removeTypeFilter,
+                                            onRemoveCategory = viewModel::removeCategoryFilter,
+                                            onClearDate = viewModel::clearDateFilter
+                                        )
+                                    }
+                                }
 
-                        if (!isEmptyState) {
-                            Spacer(modifier = Modifier.height(8.dp)) // Added space
-                            TransactionList(
-                                transactions = state.transactions,
-                                onTransactionClick = onNavigateToAddTransaction,
-                                contentPadding = PaddingValues(end = 16.dp, bottom = 96.dp) // end margin + bottom inset
-                            )
-                        } else {
-                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text(
-                                    stringResource(R.string.no_transactions_title),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                item { Spacer(modifier = Modifier.height(8.dp)) }
+
+                                transactionListItems(
+                                    transactions = state.transactions,
+                                    onTransactionClick = onNavigateToAddTransaction
                                 )
+                            } else {
+                                item {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 32.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            stringResource(R.string.no_transactions_title),
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -283,7 +407,6 @@ fun HomeScreen(
                                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(recentTransactionsTitle, style = MaterialTheme.typography.titleMedium)
-                                    Spacer(modifier = Modifier.height(8.dp))
                                 }
                             }
                         }
@@ -297,17 +420,14 @@ fun HomeScreen(
                                     SearchAndFilterBar(
                                         query = state.filterState.query,
                                         onQueryChange = viewModel::onSearchQueryChanged,
-                                        onFilterClick = { showFilterSheet = true }
+                                        onFilterClick = { showFilterSheet = true },
+                                        onSortClick = { showSortSheet = true }
                                     )
                                 }
                             }
                         }
 
                         item {
-                             // Active Chips are still useful to have under the search bar or inside sticky header?
-                             // User didn't specify, but standard is under search.
-                             // But since Search is sticky, chips will scroll away if here.
-                             // I will keep chips here as they were.
                             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                                 if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.dateRange.first != null) {
                                     ActiveFilterChips(
@@ -356,18 +476,24 @@ fun SearchAndFilterBar(
     query: String,
     onQueryChange: (String) -> Unit,
     onFilterClick: () -> Unit,
+    onSortClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth(),
-        placeholder = { Text(stringResource(R.string.search_transactions_hint)) },
+        label = { Text(stringResource(R.string.search_transactions_hint)) },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = {
-            IconButton(onClick = onFilterClick) {
-                // Swapped 'Tune' for 'List' to ensure compatibility without extra dependencies
-                Icon(Icons.Default.FilterList, contentDescription = stringResource(R.string.filter_transactions_title))
+            Row {
+                IconButton(onClick = onSortClick) {
+                    Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.sort_by))
+                }
+                IconButton(onClick = onFilterClick) {
+                    // Swapped 'Tune' for 'List' to ensure compatibility without extra dependencies
+                    Icon(Icons.Default.FilterList, contentDescription = stringResource(R.string.filter_transactions_title))
+                }
             }
         },
         singleLine = true,
@@ -433,14 +559,22 @@ fun FilterBottomSheet(
     onDismiss: () -> Unit
 ) {
     var tempFilter by remember { mutableStateOf(currentFilter) }
+    var showDateRangePicker by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
             .padding(12.dp)
             .padding(bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        Text(
+            text = stringResource(R.string.filter_transactions_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+
         Text(stringResource(R.string.filter_type), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TransactionType.values().forEach { type ->
@@ -475,6 +609,115 @@ fun FilterBottomSheet(
                     },
                     label = { Text(com.finly.app.common.getLocalizedCategoryName(category)) }
                 )
+            }
+        }
+
+        Text(stringResource(R.string.filter_date_range), style = MaterialTheme.typography.titleMedium)
+        
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedButton(
+                onClick = { showDateRangePicker = true },
+                modifier = Modifier.weight(1f)
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = if (tempFilter.dateRange.first != null || tempFilter.dateRange.second != null) {
+                            val from = tempFilter.dateRange.first?.let { com.finly.app.common.DateUtils.formatDatePickerDate(it) } ?: "..."
+                            val to = tempFilter.dateRange.second?.let { com.finly.app.common.DateUtils.formatDatePickerDate(it) } ?: "..."
+                            "$from - $to"
+                        } else {
+                            stringResource(R.string.select_date_range)
+                        },
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+            
+            if (tempFilter.dateRange.first != null || tempFilter.dateRange.second != null) {
+                IconButton(onClick = { tempFilter = tempFilter.copy(dateRange = null to null) }) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear_all))
+                }
+            }
+        }
+
+        if (showDateRangePicker) {
+            val dateRangePickerState = rememberDateRangePickerState(
+                initialSelectedStartDateMillis = tempFilter.dateRange.first,
+                initialSelectedEndDateMillis = tempFilter.dateRange.second
+            )
+            DatePickerDialog(
+                onDismissRequest = { showDateRangePicker = false },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            tempFilter = tempFilter.copy(
+                                dateRange = dateRangePickerState.selectedStartDateMillis to dateRangePickerState.selectedEndDateMillis
+                            )
+                            showDateRangePicker = false
+                        }
+                    ) {
+                        Text(stringResource(android.R.string.ok))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDateRangePicker = false }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 500.dp)
+                ) {
+                    DateRangePicker(
+                        state = dateRangePickerState,
+                        title = {
+                            Text(
+                                text = stringResource(R.string.select_date_range),
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)
+                            )
+                        },
+                        headline = {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column {
+                                    Text(
+                                        stringResource(R.string.date_from),
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                    Text(
+                                        dateRangePickerState.selectedStartDateMillis?.let {
+                                            com.finly.app.common.DateUtils.formatDatePickerDate(it)
+                                        } ?: "...",
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                }
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text(
+                                        stringResource(R.string.date_to),
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                    Text(
+                                        dateRangePickerState.selectedEndDateMillis?.let {
+                                            com.finly.app.common.DateUtils.formatDatePickerDate(it)
+                                        } ?: "...",
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
 
@@ -555,7 +798,7 @@ fun TransactionList(
 @Composable
 private fun CurrencyBalanceCard(
     currencyBalance: CurrencyBalance,
-    modifier: Modifier = Modifier.widthIn(min = 150.dp).height(140.dp),
+    modifier: Modifier = Modifier.wrapContentWidth().wrapContentHeight(),
     isSelected: Boolean = false,
     isClickable: Boolean = false,
     onClick: () -> Unit = {}
@@ -581,7 +824,7 @@ private fun CurrencyBalanceCard(
             contentColor = contentColor
         ),
         shape = MaterialTheme.shapes.medium,
-        elevation = if (isSelected) CardDefaults.cardElevation(defaultElevation = 8.dp) else CardDefaults.cardElevation(defaultElevation = 0.dp)
+        elevation = if (isSelected) CardDefaults.cardElevation(defaultElevation = 8.dp) else CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
@@ -594,7 +837,7 @@ private fun CurrencyBalanceCard(
                 color = contentColor.copy(alpha = 0.8f)
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Row(
                 verticalAlignment = Alignment.Bottom,
@@ -623,7 +866,7 @@ private fun CurrencyBalanceCard(
                 )
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth()
@@ -650,7 +893,7 @@ private fun CurrencyBalanceCard(
                 }
 
                 Spacer(modifier = Modifier.weight(1f))
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.widthIn(min = 32.dp))
 
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
@@ -673,6 +916,47 @@ private fun CurrencyBalanceCard(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun SortBottomSheet(
+    currentSort: SortOption,
+    onSortSelected: (SortOption) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 32.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.sort_by),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)
+        )
+        
+        SortOption.values().forEach { option ->
+            ListItem(
+                headlineContent = {
+                    Text(
+                        text = when (option) {
+                            SortOption.NEWEST -> stringResource(R.string.sort_newest)
+                            SortOption.OLDEST -> stringResource(R.string.sort_oldest)
+                            SortOption.HIGHEST_AMOUNT -> stringResource(R.string.sort_highest)
+                            SortOption.LOWEST_AMOUNT -> stringResource(R.string.sort_lowest)
+                        }
+                    )
+                },
+                leadingContent = {
+                    RadioButton(
+                        selected = option == currentSort,
+                        onClick = null // Handled by ListItem
+                    )
+                },
+                modifier = Modifier.clickable { onSortSelected(option) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+            )
         }
     }
 }

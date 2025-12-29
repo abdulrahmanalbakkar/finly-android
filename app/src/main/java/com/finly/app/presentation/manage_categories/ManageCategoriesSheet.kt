@@ -1,80 +1,48 @@
 package com.finly.app.presentation.manage_categories
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.Icons
-
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Divider
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
 import com.finly.app.common.clearFocusOnTap
+import com.finly.app.common.getLocalizedCategoryName
 import com.finly.app.domain.model.Category
 import com.finly.app.domain.model.TransactionType
-import com.finly.app.common.getLocalizedCategoryName
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
-@Composable
-fun ManageCategoriesScreen(
-    onNavigateUp: () -> Unit,
-    viewModel: ManageCategoriesViewModel = hiltViewModel()
-) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.manage_categories_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateUp) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            modifier = Modifier.scale(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1f else 1f, 1f)
-                        )
-                    }
-                }
-            )
-        }
-    ) { padding ->
-        Box(modifier = Modifier.padding(padding)) {
-            ManageCategoriesSheet(viewModel = viewModel)
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -158,15 +126,22 @@ fun ManageCategoriesSheet(
                     onValueChange = { viewModel.onEvent(ManageCategoriesEvent.EnteredCategoryName(it)) },
                     label = { Text(stringResource(R.string.new_category_hint)) },
                     modifier = Modifier.weight(1f),
-                    singleLine = true
+                    singleLine = true,
+                    isError = state.categoryNameError != null,
+                    supportingText = {
+                        state.categoryNameError?.let { errorId ->
+                            Text(stringResource(errorId), color = MaterialTheme.colorScheme.error)
+                        }
+                    },
+                    trailingIcon = {
+                        IconButton(
+                            onClick = { viewModel.onEvent(ManageCategoriesEvent.AddCategory) },
+                            enabled = state.newCategoryName.isNotBlank()
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add))
+                        }
+                    }
                 )
-                Spacer(modifier = Modifier.width(8.dp))
-                IconButton(
-                    onClick = { viewModel.onEvent(ManageCategoriesEvent.AddCategory) },
-                    enabled = state.newCategoryName.isNotBlank()
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add))
-                }
             }
 
             val listState = rememberLazyListState()
@@ -180,14 +155,7 @@ fun ManageCategoriesSheet(
 
             // 3. The List
             val categories = state.categories
-            val storedDefaultId =
-                if (state.selectedTab == TransactionType.INCOME) state.defaultIncomeCategoryId else state.defaultExpenseCategoryId
-                
-            // Verify that the stored default actually exists in the current list
-            val verifiedDefaultId = storedDefaultId?.takeIf { id -> categories.any { it.id == id } }
-            
-            // If no valid default is saved (or it points to a deleted item), we visually select the first one (implicit default)
-            val currentDefaultId = verifiedDefaultId ?: categories.firstOrNull()?.id
+
 
             LazyColumn(
                 state = listState,
@@ -200,7 +168,6 @@ fun ManageCategoriesSheet(
                     CategoryItem(
                         category = category,
                         isDefault = category.isDefault, // This is 'system default' (protected)
-                        isUserDefault = category.id == currentDefaultId, // This is 'user preferred'
                         onDelete = {
                             viewModel.onEvent(
                                 ManageCategoriesEvent.DeleteCategoryRequest(
@@ -208,13 +175,7 @@ fun ManageCategoriesSheet(
                                 )
                             )
                         },
-                        onSetDefault = {
-                            viewModel.onEvent(
-                                ManageCategoriesEvent.SetDefaultCategory(
-                                    category
-                                )
-                            )
-                        }
+
                     )
                     Divider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                 }
@@ -228,22 +189,16 @@ fun CategoryItem(
     category: Category,
     modifier: Modifier = Modifier,
     isDefault: Boolean, // System Protected
-    isUserDefault: Boolean, // User Selected
-    onDelete: () -> Unit,
-    onSetDefault: () -> Unit
+    onDelete: () -> Unit
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onSetDefault)
+            .fillMaxWidth()
             .padding(vertical = 12.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Radio Button for Default Selection
-        RadioButton(
-            selected = isUserDefault,
-            onClick = onSetDefault
-        )
+
 
         Text(
             text = getLocalizedCategoryName(category.name),
@@ -261,7 +216,7 @@ fun CategoryItem(
                 )
             }
         } else {
-            Spacer(modifier = Modifier.width(48.dp)) // Maintain alignment if needed
+            Spacer(modifier = Modifier.size(48.dp)) // Maintain exact size of IconButton to ensure equal row height
         }
     }
 }

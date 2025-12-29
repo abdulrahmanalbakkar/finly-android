@@ -9,7 +9,6 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.finly.app.domain.model.UserPreferences
 import com.finly.app.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
@@ -25,7 +24,9 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val FAVORITE_CURRENCIES_KEY = stringSetPreferencesKey("favorite_currencies")
         val LANGUAGE_CODE_KEY = stringPreferencesKey("language_code")
         val THEME_KEY = stringPreferencesKey("theme")
+        val COLOR_SCHEME_KEY = stringPreferencesKey("color_scheme")
         val IS_FIRST_LAUNCH_KEY = booleanPreferencesKey("is_first_launch")
+        val HAS_COMPLETED_ONBOARDING_KEY = booleanPreferencesKey("has_completed_onboarding")
         val DEFAULT_INCOME_CATEGORY_ID_KEY = androidx.datastore.preferences.core.intPreferencesKey("default_income_category_id")
         val DEFAULT_EXPENSE_CATEGORY_ID_KEY = androidx.datastore.preferences.core.intPreferencesKey("default_expense_category_id")
     }
@@ -37,7 +38,9 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 favoriteCurrencyCodes = preferences[FAVORITE_CURRENCIES_KEY] ?: setOf("USD"),
                 languageCode = preferences[LANGUAGE_CODE_KEY] ?: "system",
                 theme = preferences[THEME_KEY] ?: "system",
+                colorScheme = preferences[COLOR_SCHEME_KEY] ?: "green",
                 isFirstLaunch = preferences[IS_FIRST_LAUNCH_KEY] ?: true,
+                hasCompletedOnboarding = preferences[HAS_COMPLETED_ONBOARDING_KEY] ?: false,
                 defaultIncomeCategoryId = preferences[DEFAULT_INCOME_CATEGORY_ID_KEY],
                 defaultExpenseCategoryId = preferences[DEFAULT_EXPENSE_CATEGORY_ID_KEY]
             )
@@ -97,6 +100,12 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun setOnboardingComplete() {
+        dataStore.edit { preferences ->
+            preferences[HAS_COMPLETED_ONBOARDING_KEY] = true
+        }
+    }
+
     override suspend fun setLanguage(code: String) {
         dataStore.edit { preferences ->
             preferences[LANGUAGE_CODE_KEY] = code
@@ -106,6 +115,12 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun setTheme(theme: String) {
         dataStore.edit { preferences ->
             preferences[THEME_KEY] = theme
+        }
+    }
+
+    override suspend fun setColorScheme(colorScheme: String) {
+        dataStore.edit { preferences ->
+            preferences[COLOR_SCHEME_KEY] = colorScheme
         }
     }
 

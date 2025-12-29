@@ -1,169 +1,119 @@
-# Finly - Personal Money Manager
+# 💰 Finly - Personal Money Manager
 
-**Package:** `com.finly.app`
+<p align="center">
+  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="Finly Logo"/>
+</p>
 
-**Architecture:** MVVM + Clean Architecture
+<p align="center">
+  <strong>A beautiful, modern personal finance tracker built with Jetpack Compose</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Platform-Android-green.svg" alt="Platform"/>
+  <img src="https://img.shields.io/badge/Language-Kotlin-blue.svg" alt="Language"/>
+  <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-purple.svg" alt="UI"/>
+  <img src="https://img.shields.io/badge/Architecture-MVVM%20%2B%20Clean-orange.svg" alt="Architecture"/>
+</p>
+
+---
+
+## ✨ Features
+
+- 📊 **Dashboard** — Track total balance, income, and expenses at a glance
+- 💳 **Multi-Currency** — Support for 150+ currencies with localized names
+- 🏷️ **Categories** — Organize transactions with default and custom categories
+- 🔍 **Search & Filter** — Find transactions by text, date, or category
+- 🌍 **Localization** — 10+ languages including Arabic, Turkish, Spanish, and more
+- 🎨 **Dark Mode** — Beautiful dark and light themes
+- 💾 **Backup/Restore** — Export and import your data as JSON
+- 📱 **Responsive** — Optimized for both portrait and landscape modes
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Component             | Technology                        |
-|-----------------------|-----------------------------------|
-| **Language**          | Kotlin                            |
-| **UI**                | Jetpack Compose (Material3)       |
-| **Dependency Injection** | Hilt                           |
-| **Database**          | Room (SQLite)                     |
-| **Async**             | Coroutines & Flow                 |
-| **Navigation**        | Jetpack Navigation Compose        |
+| Layer | Technology |
+|-------|------------|
+| **UI** | Jetpack Compose + Material 3 |
+| **Architecture** | MVVM + Clean Architecture |
+| **DI** | Hilt |
+| **Database** | Room |
+| **Async** | Kotlin Coroutines & Flow |
+| **State** | StateFlow + Compose State |
+| **Preferences** | DataStore |
+| **Serialization** | Kotlinx Serialization |
 
 ---
 
-## ✅ What Has Been Built So Far
-
-We have completed **Phase 1 (Foundation)**, **Phase 2 (Core Loop)**, and most of **Phase 3 (Categories)**.
-
-### 1. Data Layer (`data`)
-
-- **Room Database:** `AppDatabase` (Version 2) with auto-migration fallback.
-- **Entities:**
-  - `TransactionEntity`: Stores ID, title, amount, date, type (Income/Expense), and category name.
-  - `CategoryEntity`: Stores ID, name, and type.
-- **DAOs:** `TransactionDao` and `CategoryDao` (Reactive queries using Flow).
-- **Repositories:** `TransactionRepositoryImpl` and `CategoryRepositoryImpl` handle data operations.
-- **Pre-population:** Database automatically inserts default categories (Food, Rent, Salary, etc.) on first install.
-
-### 2. Domain Layer (`domain`)
-
-- **Models:** Pure Kotlin data classes (`Transaction`, `Category`, `TransactionType` Enum).
-- **Repository Interfaces:** Defines the contract for data operations.
-- **Use Cases (The Logic):**
-  - *Transactions:* `GetTransactionsUseCase`, `AddTransactionUseCase` (with validation), `DeleteTransactionUseCase`.
-  - *Categories:* `GetCategoriesUseCase`, `AddCategoryUseCase`, `DeleteCategoryUseCase`.
-
-### 3. Presentation Layer (`presentation`)
-
-- **Navigation:** NavHost setup with routes: `Home`, `AddTransaction`, `ManageCategories`.
-- **Screens:**
-  - **Home (Dashboard):** Displays Total Balance, Income/Expense summary, and a list of recent transactions.
-  - **Add Transaction:** Input Title, Amount, Type (Radio), and Dynamic Category Dropdown (fetched from DB).
-  - **Manage Categories:** Tabbed UI (Income/Expense) to view, add, and delete custom categories.
-
----
-
-## 🚀 The Roadmap: What's Next?
-
-If you continue this session or start a new one, here is the prioritized list of tasks to complete the app:
-
-### 1. Implement Search (Phase 3 completion)
-
-**Goal:** Allow users to find specific transactions.
-
-**Tasks:**
-- Add `SearchTransactionsUseCase`.
-- Add a Search Bar to the `HomeScreen` TopBar.
-- Update `HomeViewModel` to filter the list based on the query.
-
----
-
-### 2. Date & Time Pickers
-
-**Goal:** Currently, transactions save with "Now" (`System.currentTimeMillis()`). Users need to add past transactions.
-
-**Tasks:**
-- Add a `DatePicker` dialog to `AddTransactionScreen`.
-- Pass the selected timestamp to the ViewModel.
-
----
-
-### 3. Analytics & Charts (Phase 4)
-
-**Goal:** Visual breakdown of where money is going.
-
-**Tasks:**
-- Create a "Statistics" screen.
-- Use a library (like **Vico** or **MPAndroidChart**) or draw simple Canvas bars/pies.
-- Aggregate data by Category (e.g., "Food: $500", "Rent: $1000").
-
----
-
-### 4. Edit Transaction
-
-**Goal:** Fix mistakes.
-
-**Tasks:**
-- Update `AddTransactionScreen` to accept an optional `transactionId`.
-- Load existing data if an ID is passed.
-- Update Use Case to handle "Update" (Room `@Update`).
-
----
-
-### 5. Currency & Settings
-
-**Goal:** Support non-USD currencies.
-
-**Tasks:**
-- Create a simple DataStore (Preferences) to save the user's currency symbol (e.g., €, £, ¥).
-
----
-
-## 📁 Project Structure
+## 📁 Architecture
 
 ```
 com.finly.app/
+├── common/              # Utilities, formatters, extensions
 ├── data/
-│   ├── local/
-│   │   ├── AppDatabase.kt
-│   │   ├── dao/
-│   │   │   ├── TransactionDao.kt
-│   │   │   └── CategoryDao.kt
-│   │   └── entity/
-│   │       ├── TransactionEntity.kt
-│   │       └── CategoryEntity.kt
-│   └── repository/
-│       ├── TransactionRepositoryImpl.kt
-│       └── CategoryRepositoryImpl.kt
+│   ├── local/           # Room database, DAOs, entities
+│   └── repository/      # Repository implementations
+├── di/                  # Hilt dependency injection modules
 ├── domain/
-│   ├── model/
-│   │   ├── Transaction.kt
-│   │   ├── Category.kt
-│   │   └── TransactionType.kt
-│   ├── repository/
-│   │   ├── TransactionRepository.kt
-│   │   └── CategoryRepository.kt
-│   └── usecase/
-│       ├── GetTransactionsUseCase.kt
-│       ├── AddTransactionUseCase.kt
-│       ├── DeleteTransactionUseCase.kt
-│       ├── GetCategoriesUseCase.kt
-│       ├── AddCategoryUseCase.kt
-│       └── DeleteCategoryUseCase.kt
-└── presentation/
-    ├── navigation/
-    │   └── NavGraph.kt
-    └── screens/
-        ├── home/
-        │   ├── HomeScreen.kt
-        │   └── HomeViewModel.kt
-        ├── addtransaction/
-        │   ├── AddTransactionScreen.kt
-        │   └── AddTransactionViewModel.kt
-        └── categories/
-            ├── ManageCategoriesScreen.kt
-            └── ManageCategoriesViewModel.kt
+│   ├── model/           # Domain models (Transaction, Category, etc.)
+│   ├── repository/      # Repository interfaces
+│   └── usecase/         # Business logic use cases
+├── presentation/
+│   ├── add_transaction/ # Add/Edit transaction screen
+│   ├── home/            # Dashboard with transactions list
+│   ├── manage_categories/ # Category management
+│   ├── navigation/      # Navigation routes
+│   └── settings/        # App settings & preferences
+└── ui/theme/            # Material 3 theming
 ```
 
 ---
 
-## 🚧 Getting Started
+## 🚀 Getting Started
 
-1. Clone the repository
-2. Open in Android Studio
-3. Sync Gradle dependencies
-4. Run on an emulator or physical device
+### Prerequisites
+- Android Studio Hedgehog (2023.1.1) or later
+- JDK 17
+- Android SDK 36
+
+### Build & Run
+
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/finly.git
+
+# Open in Android Studio
+# Sync Gradle dependencies
+# Run on emulator or device
+```
 
 ---
 
-## 📄 License
+## 🌐 Supported Languages
 
-*Add your license here*
+| Language | Code |
+|----------|------|
+| 🇺🇸 English | `en` |
+| 🇸🇦 Arabic | `ar` |
+| 🇹🇷 Turkish | `tr` |
+| 🇪🇸 Spanish | `es` |
+| 🇫🇷 French | `fr` |
+| 🇩🇪 German | `de` |
+| 🇮🇳 Hindi | `hi` |
+| 🇯🇵 Japanese | `ja` |
+| 🇧🇷 Portuguese | `pt` |
+| 🇷🇺 Russian | `ru` |
+
+---
+
+## 📸 Screenshots
+
+*Coming soon*
+
+---
+
+<div align="center">
+
+**Made with ❤️ using Kotlin & Jetpack Compose**
+
+</div>

@@ -20,6 +20,14 @@
     <string name="clear_all">सभी साफ़ करें</string>
     <string name="apply_results">परिणाम लागू करें</string>
     <string name="no_currencies_found">कोई मुद्रा नहीं मिली</string>
+    <string name="sort_by">क्रमबद्ध करें</string>
+    <string name="sort_newest">नवीनतम</string>
+    <string name="sort_oldest">सबसे पुराना</string>
+    <string name="sort_highest">सबसे अधिक राशि</string>
+    <string name="sort_lowest">सबसे कम राशि</string>
+    <string name="title_oldest_transactions">सबसे पुरानी लेनदेन</string>
+    <string name="title_highest_amount">सबसे अधिक राशि</string>
+    <string name="title_lowest_amount">सबसे कम राशि</string>
 
     <!-- Add Transaction Screen -->
     <string name="add_transaction_title">लेन-देन जोड़ें</string>
@@ -33,6 +41,11 @@
     <string name="update_transaction">लेन-देन अपडेट करें</string>
     <string name="manage_categories">श्रेणियां प्रबंधित करें</string>
     <string name="currency_label">मुद्रा</string>
+    <string name="date_hint">तिथि</string>
+    <string name="select_date">तिथि चुनें</string>
+    <string name="select_date_range">तिथि सीमा चुनें</string>
+    <string name="date_from">से</string>
+    <string name="date_to">तक</string>
 
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">श्रेणियां प्रबंधित करें</string>
@@ -61,6 +74,15 @@
     <string name="theme_settings">थीम</string>
     <string name="theme_light">लाइट</string>
     <string name="theme_dark">डार्क</string>
+    <string name="color_theme_settings">रंग थीम</string>
+    <string name="color_theme_green">हरा</string>
+    <string name="color_theme_blue">नीला</string>
+    <string name="color_theme_purple">बैंगनी</string>
+    <string name="color_theme_orange">नारंगी</string>
+    <string name="color_theme_red">लाल</string>
+    <string name="color_theme_grey">स्लेटी</string>
+    <string name="app_version">संस्करण %s</string>
+    <string name="select_color_theme">रंग थीम चुनें</string>
 
     <!-- Currency Names -->
     <string name="currency_usd">अमेरिकी डॉलर</string>
@@ -94,6 +116,31 @@
 
     <!-- Validation Messages -->
     <string name="error_empty_description">विवरण खाली नहीं हो सकता</string>
+    <string name="error_empty_amount">राशि खाली नहीं हो सकती</string>
     <string name="error_invalid_amount">कृपया एक मान्य राशि दर्ज करें</string>
     <string name="error_select_category">कृपया एक श्रेणी चुनें</string>
+    <string name="error_category_exists">श्रेणी पहले से मौजूद है</string>
+
+    <!-- Data Management -->
+    <string name="data_management">डेटा प्रबंधन</string>
+    <string name="backup_data">डेटा बैकअप करें</string>
+    <string name="restore_data">डेटा पुनर्स्थापित करें</string>
+    <string name="backup_success">बैकअप सफलतापूर्वक पूर्ण हुआ</string>
+    <string name="backup_error">बैकअप विफल। कृपया पुनः प्रयास करें।</string>
+    <string name="restore_success">डेटा सफलतापूर्वक पुनर्स्थापित हुआ</string>
+    <string name="restore_error">पुनर्स्थापना विफल। कृपया फ़ाइल जाँचें और पुनः प्रयास करें।</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">छोड़ें</string>
+    <string name="onboarding_next">अगला</string>
+    <string name="onboarding_get_started">शुरू करें</string>
+    <string name="onboarding_title_1">अपना पैसा ट्रैक करें</string>
+    <string name="onboarding_desc_1">आय और खर्च जल्दी जोड़ें।\nअपना बैलेंस तुरंत अपडेट होते देखें।</string>
+    <string name="onboarding_title_2">कई मुद्राएं</string>
+    <string name="onboarding_desc_2">150+ विश्व मुद्राओं का समर्थन।\nयात्रा या विदेश में काम करने वालों के लिए उपयुक्त।</string>
+    <string name="onboarding_title_3">स्मार्ट श्रेणियां</string>
+    <string name="onboarding_desc_3">लेन-देन को श्रेणी के अनुसार व्यवस्थित करें।\nशक्तिशाली खोज से कुछ भी खोजें।</string>
+    <string name="onboarding_title_4">शुरू करने के लिए तैयार?</string>
+    <string name="onboarding_desc_4">आपका डेटा इस डिवाइस पर रहता है।\nअपना पहला लेन-देन जोड़ने के लिए नीचे टैप करें।</string>
+    <string name="press_back_again_to_exit">बाहर निकलने के लिए फिर से बैक दबाएं</string>
 </resources>

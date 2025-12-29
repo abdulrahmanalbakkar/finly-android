@@ -1,9 +1,21 @@
 package com.finly.app.presentation.home
 
 import com.finly.app.domain.model.Currency
+import com.finly.app.domain.model.SortOption
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
 
+/**
+ * Aggregated financial summary for a single currency.
+ *
+ * Used to display balance cards on the home screen, showing
+ * total income, expenses, and net balance for each currency.
+ *
+ * @property currency The currency this balance represents.
+ * @property income Total income amount in this currency.
+ * @property expense Total expense amount in this currency.
+ * @property balance Net balance (income - expense).
+ */
 data class CurrencyBalance(
     val currency: Currency,
     val income: Double,
@@ -11,21 +23,45 @@ data class CurrencyBalance(
     val balance: Double
 )
 
+/**
+ * Current state of transaction filters.
+ *
+ * Applied to the transaction list to show only matching items.
+ * All filters are combined with AND logic.
+ *
+ * @property query Text search query for title/category matching.
+ * @property types Filter by transaction types. Empty means show all.
+ * @property categories Filter by category names. Empty means show all.
+ * @property dateRange Optional date range filter (start, end timestamps).
+ * @property amountRange Optional amount range filter (min, max values).
+ */
 data class TransactionFilterState(
     val query: String = "",
-    val types: Set<TransactionType> = emptySet(), // Empty means ALL
+    val types: Set<TransactionType> = emptySet(),
     val categories: Set<String> = emptySet(),
-    val dateRange: Pair<Long?, Long?> = null to null, // Start, End
+    val dateRange: Pair<Long?, Long?> = null to null,
     val amountRange: Pair<Double?, Double?> = null to null
 )
 
+/**
+ * UI state for the Home screen.
+ *
+ * Contains all data needed to render the home screen including
+ * the transaction list, balance summaries, and filter state.
+ *
+ * @property transactions Filtered list of transactions to display.
+ * @property currencyBalances Balance summaries for each currency.
+ * @property defaultCurrency User's primary currency (shown first).
+ * @property selectedCurrencyFilter Currently selected currency tab, or null for all.
+ * @property filterState Current filter criteria applied to transactions.
+ * @property availableCategories All unique categories for the filter sheet.
+ */
 data class HomeState(
     val transactions: List<Transaction> = emptyList(),
     val currencyBalances: List<CurrencyBalance> = emptyList(),
     val defaultCurrency: Currency? = null,
     val selectedCurrencyFilter: String? = null,
-
-    // New Fields for Filtering
     val filterState: TransactionFilterState = TransactionFilterState(),
-    val availableCategories: List<String> = emptyList()
+    val availableCategories: List<String> = emptyList(),
+    val sortOption: SortOption = SortOption.NEWEST
 )

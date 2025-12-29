@@ -6,6 +6,20 @@ import androidx.room.PrimaryKey
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
 
+/**
+ * Room entity representing a transaction in the database.
+ *
+ * This is the data layer representation. The [TransactionType] enum
+ * is stored as a String for SQLite compatibility.
+ *
+ * @property id Auto-generated primary key.
+ * @property title Transaction description/title.
+ * @property amount Monetary value (always positive).
+ * @property date Unix timestamp in milliseconds.
+ * @property type Transaction type stored as "INCOME" or "EXPENSE".
+ * @property category Category name this transaction belongs to.
+ * @property currencyCode ISO 4217 currency code.
+ */
 @Entity(tableName = "transactions")
 data class TransactionEntity(
     @PrimaryKey(autoGenerate = true)
@@ -13,14 +27,16 @@ data class TransactionEntity(
     val title: String,
     val amount: Double,
     val date: Long,
-    val type: String, // Stored as String (e.g., "INCOME")
+    val type: String,
     val category: String,
     @ColumnInfo(name = "currency_code", defaultValue = "USD")
     val currencyCode: String = "USD"
 )
 
-// Extension functions to map data between layers easily
-
+/**
+ * Converts a database entity to a domain model.
+ * Parses the type string back to [TransactionType] enum.
+ */
 fun TransactionEntity.toDomain(): Transaction {
     return Transaction(
         id = id,
@@ -33,6 +49,10 @@ fun TransactionEntity.toDomain(): Transaction {
     )
 }
 
+/**
+ * Converts a domain model to a database entity.
+ * Serializes the type enum to its string name.
+ */
 fun Transaction.toEntity(): TransactionEntity {
     return TransactionEntity(
         id = id,

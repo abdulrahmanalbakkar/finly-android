@@ -1,56 +1,112 @@
 package com.finly.app.domain.repository
 
+import com.finly.app.domain.model.TransactionType
 import com.finly.app.domain.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Repository interface for user preferences operations.
+ * Repository interface for user preferences and settings.
+ *
+ * Manages app-wide settings stored in DataStore including
+ * currency preferences, theme, language, and default categories.
+ * All preferences persist across app restarts.
+ *
+ * @see com.finly.app.data.repository.UserPreferencesRepositoryImpl
  */
 interface UserPreferencesRepository {
+    
     /**
-     * Get the current user preferences as a Flow.
+     * Observes user preferences as a reactive stream.
+     *
+     * Emits a new [UserPreferences] object whenever any
+     * preference value changes. Use this for reactive UI updates.
+     *
+     * @return Flow emitting current preferences.
      */
     fun getUserPreferences(): Flow<UserPreferences>
 
     /**
-     * Set the default currency code.
+     * Sets the default currency for new transactions.
+     *
+     * This currency is automatically selected when adding
+     * a new transaction.
+     *
+     * @param code ISO 4217 currency code (e.g., "USD", "EUR").
      */
     suspend fun setDefaultCurrency(code: String)
 
     /**
-     * Add a currency to favorites.
+     * Adds a currency to the user's favorites list.
+     *
+     * Favorite currencies appear in the quick-select dropdown
+     * when adding transactions.
+     *
+     * @param code ISO 4217 currency code to add.
      */
     suspend fun addFavoriteCurrency(code: String)
 
     /**
-     * Remove a currency from favorites.
+     * Removes a currency from the user's favorites list.
+     *
+     * @param code ISO 4217 currency code to remove.
      */
     suspend fun removeFavoriteCurrency(code: String)
 
     /**
-     * Toggle a currency in favorites (add if not present, remove if present).
+     * Toggles a currency's favorite status.
+     *
+     * If the currency is a favorite, it's removed.
+     * If it's not a favorite, it's added.
+     *
+     * @param code ISO 4217 currency code to toggle.
      */
     suspend fun toggleFavoriteCurrency(code: String)
 
     /**
-     * Mark first launch as complete.
+     * Marks the initial app setup as complete.
+     *
+     * After calling this, [UserPreferences.isFirstLaunch] returns false.
+     * Used to prevent re-running first-launch logic.
      */
     suspend fun setFirstLaunchComplete()
 
     /**
-     * Set the application language.
-     * @param code Language code (e.g., "en", "tr", "ar") or "system" for system default.
+     * Marks the onboarding flow as complete.
+     *
+     * After calling this, [UserPreferences.hasCompletedOnboarding] returns true.
+     * Used to prevent showing onboarding on subsequent app launches.
+     */
+    suspend fun setOnboardingComplete()
+
+    /**
+     * Sets the app's display language.
+     *
+     * @param code Language code (e.g., "en", "tr", "ar") or "system" for device default.
      */
     suspend fun setLanguage(code: String)
 
     /**
-     * Set the application theme.
-     * @param theme Theme mode ("system", "light", "dark").
+     * Sets the app's color theme.
+     *
+     * @param theme Theme mode: "system" (follow device), "light", or "dark".
      */
     suspend fun setTheme(theme: String)
 
     /**
-     * Set the default category ID for a specific transaction type.
+     * Sets the app's color scheme.
+     *
+     * @param colorScheme Color scheme name: "green", "blue", "purple", "orange", or "red".
      */
-    suspend fun setDefaultCategory(type: com.finly.app.domain.model.TransactionType, categoryId: Int)
+    suspend fun setColorScheme(colorScheme: String)
+
+    /**
+     * Sets the default category for a transaction type.
+     *
+     * When creating a new transaction, this category is
+     * automatically selected based on the transaction type.
+     *
+     * @param type The transaction type (INCOME or EXPENSE).
+     * @param categoryId The category ID to set as default.
+     */
+    suspend fun setDefaultCategory(type: TransactionType, categoryId: Int)
 }

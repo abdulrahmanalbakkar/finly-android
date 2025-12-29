@@ -1,31 +1,63 @@
 package com.finly.app.presentation.settings
 
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.finly.app.common.CurrencyConstants
+import com.finly.app.domain.model.BackupData
+import com.finly.app.domain.repository.CategoryRepository
+import com.finly.app.domain.repository.TransactionRepository
 import com.finly.app.domain.repository.UserPreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.io.InputStream
+import java.io.OutputStream
 import javax.inject.Inject
-import androidx.core.os.LocaleListCompat
 
+/**
+ * ViewModel for the Settings screen.
+ *
+ * Manages app-wide settings including language, theme, currency preferences,
+ * and data backup/restore operations.
+ *
+ * Key responsibilities:
+ * - Load and display current user preferences
+ * - Update language and theme settings
+ * - Manage favorite currencies
+ * - Export all user data to JSON backup file
+ * - Import data from JSON backup file
+ *
+ * @property userPreferencesRepository Handles reading/writing user settings.
+ * @property transactionRepository Provides transaction data for backup.
+ * @property categoryRepository Provides category data for backup.
+ */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val transactionRepository: TransactionRepository,
+    private val categoryRepository: CategoryRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsState())
     val state: StateFlow<SettingsState> = _state.asStateFlow()
 
+    /** JSON serializer configured for human-readable backup files. */
+    private val json = Json { prettyPrint = true }
+
     init {
         loadSettings()
     }
 
+    /** Loads user preferences and populates the UI state. */
     private fun loadSettings() {
         viewModelScope.launch {
             userPreferencesRepository.getUserPreferences().collect { prefs ->
@@ -44,24 +76,32 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** Updates the user's default currency for new transactions. */
     fun setDefaultCurrency(currencyCode: String) {
         viewModelScope.launch {
             userPreferencesRepository.setDefaultCurrency(currencyCode)
         }
     }
 
+    /** Toggles a currency's favorite status for quick selection. */
     fun toggleFavoriteCurrency(currencyCode: String) {
         viewModelScope.launch {
             userPreferencesRepository.toggleFavoriteCurrency(currencyCode)
         }
     }
 
+    /**
+     * Changes the app's display language.
+     *
+     * Updates both the stored preference and applies the change
+     * immediately via AppCompat's locale configuration.
+     *
+     * @param language Language code (e.g., "en", "tr") or "system" for device default.
+     */
     fun setLanguage(language: String) {
         viewModelScope.launch {
-            // 1. Save to preferences
             userPreferencesRepository.setLanguage(language)
             
-            // 2. Apply to app
             if (language == "system") {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
             } else {
@@ -70,6 +110,14 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Changes the app's color theme.
+     *
+     * Updates both the stored preference and applies the change
+     * immediately via AppCompat's night mode configuration.
+     *
+     * @param theme Theme mode: "system", "light", or "dark".
+     */
     fun setTheme(theme: String) {
         viewModelScope.launch {
             userPreferencesRepository.setTheme(theme)
@@ -80,5 +128,93 @@ class SettingsViewModel @Inject constructor(
             }
             AppCompatDelegate.setDefaultNightMode(mode)
         }
+    }
+
+    /**
+     * Changes the app's color scheme.
+     *
+     * Updates the stored color scheme preference. The app will need to
+     * recreate the activity to apply the new color scheme.
+     *
+     * @param colorScheme Color scheme name: "green", "blue", "purple", "orange", or "red".
+     */
+    fun setColorScheme(colorScheme: String, onComplete: () -> Unit) {
+        viewModelScope.launch {
+            userPreferencesRepository.setColorScheme(colorScheme)
+            // Note: Activity recreation is needed to apply the new color scheme
+            // This is handled in the UI layer callback
+            onComplete()
+        }
+    }
+
+    /**
+     * Exports all user data to a JSON file.
+     *
+     * Creates a [BackupData] object containing all transactions and
+     * categories, then writes it to the provided output stream.
+     *
+     * @param outputStream File stream to write the backup JSON.
+     */
+    fun backupData(outputStream: OutputStream) {
+        viewModelScope.launch {
+            try {
+                val transactions = transactionRepository.getAllTransactionsOneShot()
+                val categories = categoryRepository.getAllCategoriesOneShot()
+                
+                val backupData = BackupData(
+                    transactions = transactions,
+                    categories = categories
+                )
+                
+                val jsonString = json.encodeToString(backupData)
+                
+                withContext(Dispatchers.IO) {
+                    outputStream.bufferedWriter().use { writer ->
+                        writer.write(jsonString)
+                    }
+                }
+                
+                _state.update { it.copy(backupRestoreMessage = "backup_success") }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _state.update { it.copy(backupRestoreMessage = "backup_error") }
+            }
+        }
+    }
+
+    /**
+     * Imports user data from a JSON backup file.
+     *
+     * Reads and parses [BackupData] from the input stream, then
+     * inserts all transactions and categories into the database.
+     * Uses REPLACE conflict strategy (updates existing, inserts new).
+     *
+     * @param inputStream File stream to read the backup JSON from.
+     */
+    fun restoreData(inputStream: InputStream) {
+        viewModelScope.launch {
+            try {
+                val jsonString = withContext(Dispatchers.IO) {
+                    inputStream.bufferedReader().use { reader ->
+                        reader.readText()
+                    }
+                }
+                
+                val backupData = json.decodeFromString<BackupData>(jsonString)
+                
+                transactionRepository.insertAll(backupData.transactions)
+                categoryRepository.insertAll(backupData.categories)
+                
+                _state.update { it.copy(backupRestoreMessage = "restore_success") }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _state.update { it.copy(backupRestoreMessage = "restore_error") }
+            }
+        }
+    }
+
+    /** Clears the backup/restore status message after it's been shown. */
+    fun clearBackupRestoreMessage() {
+        _state.update { it.copy(backupRestoreMessage = null) }
     }
 }

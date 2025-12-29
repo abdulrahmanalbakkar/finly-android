@@ -34,4 +34,12 @@ class TransactionRepositoryImpl(
     override suspend fun getCategoryUsageCount(category: String, type: com.finly.app.domain.model.TransactionType): Int {
         return dao.countTransactionsByCategory(category, type.name)
     }
+
+    override suspend fun getAllTransactionsOneShot(): List<Transaction> {
+        return dao.getAllTransactionsOneShot().map { it.toDomain() }
+    }
+
+    override suspend fun insertAll(transactions: List<Transaction>) {
+        dao.insertAll(transactions.map { it.toEntity() })
+    }
 }

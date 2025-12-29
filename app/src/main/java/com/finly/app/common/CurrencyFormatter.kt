@@ -5,17 +5,25 @@ import java.text.NumberFormat
 import java.util.Locale
 
 /**
- * Utility object for formatting currency amounts.
+ * Utility for formatting monetary amounts with currency symbols.
+ *
+ * Handles proper number formatting with appropriate decimal places
+ * and currency symbol placement (before or after the amount).
  */
 object CurrencyFormatter {
 
     /**
-     * Formats an amount with the appropriate currency symbol.
-     * @param amount The numeric amount to format
-     * @param currency The Currency object containing symbol info
-     * @param showSign Whether to show +/- sign for income/expense
-     * @param isIncome True for income (positive), false for expense (negative)
-     * @return Formatted string like "+$100.00" or "-₺50.00"
+     * Formats a monetary amount with currency symbol and optional sign.
+     *
+     * Handles both LTR and RTL currency symbols:
+     * - LTR (e.g., USD): "$100.00"
+     * - RTL (e.g., SAR): "100.00 ر.س"
+     *
+     * @param amount The numeric amount to format.
+     * @param currency The currency containing symbol information.
+     * @param showSign Whether to prepend +/- based on income/expense.
+     * @param isIncome True for income (+), false for expense (-).
+     * @return Formatted string like "+$100.00" or "-₺50.00".
      */
     fun format(
         amount: Double,
@@ -34,7 +42,7 @@ object CurrencyFormatter {
             else -> "-"
         }
 
-        // For RTL currencies (Arabic), symbol typically comes after
+        // RTL currencies: symbol comes after the amount
         return when (currency.code) {
             "SAR", "AED", "SYP" -> "$signPrefix$formattedAmount ${currency.symbol}"
             else -> "$signPrefix${currency.symbol}$formattedAmount"
@@ -42,22 +50,13 @@ object CurrencyFormatter {
     }
 
     /**
-     * Simple format without sign, just symbol and amount.
-     */
-    fun formatSimple(amount: Double, currency: Currency): String {
-        val formattedAmount = NumberFormat.getNumberInstance(Locale.US).apply {
-            minimumFractionDigits = 0
-            maximumFractionDigits = 2
-        }.format(amount)
-
-        return when (currency.code) {
-            "SAR", "AED", "SYP" -> "$formattedAmount ${currency.symbol}"
-            else -> "${currency.symbol}$formattedAmount"
-        }
-    }
-
-    /**
-     * Formats just the amount number without currency symbol.
+     * Formats a number amount without any currency symbol.
+     *
+     * Useful for input fields or comparisons where only
+     * the numeric value is needed.
+     *
+     * @param amount The numeric amount to format.
+     * @return Formatted number string (e.g., "1,234.56").
      */
     fun formatAmount(amount: Double): String {
         return NumberFormat.getNumberInstance(Locale.US).apply {

@@ -8,3 +8,7 @@ local.properties
 /captures
 .externalNativeBuild
 .cxx
+/app/release/baselineProfiles/0/app-release.dm
+/app/release/baselineProfiles/1/app-release.dm
+/app/release/output-metadata.json
+/app/Untitled.jks

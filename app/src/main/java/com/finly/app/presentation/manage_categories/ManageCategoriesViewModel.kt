@@ -1,13 +1,19 @@
 package com.finly.app.presentation.manage_categories
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.finly.app.R
 import com.finly.app.domain.model.Category
 import com.finly.app.domain.model.TransactionType
+import com.finly.app.domain.repository.CategoryRepository
+import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.domain.usecase.AddCategoryUseCase
 import com.finly.app.domain.usecase.DeleteCategoryUseCase
 import com.finly.app.domain.usecase.GetCategoriesUseCase
+import com.finly.app.domain.usecase.GetCategoryUsageCountUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
@@ -15,152 +21,56 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import java.util.Collections
-import com.finly.app.domain.repository.UserPreferencesRepository
 
+/**
+ * ViewModel for the Manage Categories sheet.
+ *
+ * Handles category CRUD operations including adding custom categories,
+ * deleting user categories, and switching between Income/Expense tabs.
+ *
+ * Key responsibilities:
+ * - Display categories filtered by transaction type
+ * - Add new custom categories with validation
+ * - Delete categories with usage check and confirmation
+ * - Prevent deletion of system default categories
+ *
+ * @property getCategoriesUseCase Observes categories by type.
+ * @property addCategoryUseCase Creates new categories.
+ * @property deleteCategoryUseCase Removes categories.
+ * @property getCategoryUsageCountUseCase Checks if category is in use.
+ * @property categoryRepository Direct access for batch operations.
+ * @property userPreferencesRepository Manages default category settings.
+ * @property savedStateHandle Preserves state across process death.
+ */
 @HiltViewModel
 class ManageCategoriesViewModel @Inject constructor(
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val addCategoryUseCase: AddCategoryUseCase,
     private val deleteCategoryUseCase: DeleteCategoryUseCase,
-    private val getCategoryUsageCountUseCase: com.finly.app.domain.usecase.GetCategoryUsageCountUseCase,
-    private val categoryRepository: com.finly.app.domain.repository.CategoryRepository,
+    private val getCategoryUsageCountUseCase: GetCategoryUsageCountUseCase,
+    private val categoryRepository: CategoryRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
-    private val savedStateHandle: androidx.lifecycle.SavedStateHandle
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
         ManageCategoriesState(
             selectedTab = savedStateHandle.get<String>("tab")?.let {
-                try {
-                    TransactionType.valueOf(it)
-                } catch (e: Exception) {
-                    TransactionType.EXPENSE
-                }
+                try { TransactionType.valueOf(it) } catch (e: Exception) { TransactionType.EXPENSE }
             } ?: TransactionType.EXPENSE
         )
     )
     val state = _state.asStateFlow()
 
-    private var loadCategoriesJob: kotlinx.coroutines.Job? = null
-
-    fun onEvent(event: ManageCategoriesEvent) {
-        when (event) {
-            is ManageCategoriesEvent.ChangeTab -> {
-                _state.update { it.copy(selectedTab = event.type) }
-                loadCategories()
-            }
-
-            is ManageCategoriesEvent.EnteredCategoryName -> {
-                _state.update { it.copy(newCategoryName = event.name) }
-            }
-
-            is ManageCategoriesEvent.AddCategory -> {
-                viewModelScope.launch {
-                    val newCategory = Category(
-                        name = _state.value.newCategoryName,
-                        type = _state.value.selectedTab
-                    )
-                    addCategoryUseCase(newCategory)
-                    _state.update { it.copy(newCategoryName = "") } // Clear input
-                }
-            }
-
-            is ManageCategoriesEvent.DeleteCategoryRequest -> {
-                viewModelScope.launch {
-                    val count = getCategoryUsageCountUseCase(event.category.name, event.category.type)
-                    if (count > 0) {
-                        // Show dialog
-                        _state.update { 
-                            it.copy(
-                                categoryToDelete = event.category,
-                                categoryDeletionTransactionCount = count
-                            ) 
-                        }
-                    } else {
-                        // Delete immediately
-                        deleteCategoryUseCase(event.category)
-                    }
-                }
-            }
-
-            is ManageCategoriesEvent.ConfirmDeleteCategory -> {
-                viewModelScope.launch {
-                    _state.value.categoryToDelete?.let { category ->
-                        deleteCategoryUseCase(category)
-                        _state.update { 
-                            it.copy(
-                                categoryToDelete = null,
-                                categoryDeletionTransactionCount = 0
-                            ) 
-                        }
-                    }
-                }
-            }
-
-            is ManageCategoriesEvent.CancelDeleteCategory -> {
-                _state.update { 
-                    it.copy(
-                        categoryToDelete = null,
-                        categoryDeletionTransactionCount = 0
-                    ) 
-                }
-            }
-
-            is ManageCategoriesEvent.SetDefaultCategory -> {
-                viewModelScope.launch {
-                    userPreferencesRepository.setDefaultCategory(
-                        event.category.type,
-                        event.category.id
-                    )
-                }
-            }
-        }
-    }
-
-    private fun loadCategories() {
-        loadCategoriesJob?.cancel()
-        loadCategoriesJob = getCategoriesUseCase(_state.value.selectedTab)
-            .onEach { list ->
-                _state.update { it.copy(categories = list) }
-            }
-            .launchIn(viewModelScope)
-    }
-
-    private fun performDelete(category: Category) {
-        viewModelScope.launch {
-            // Check if we are deleting the default category
-            val isDefault = when (category.type) {
-                TransactionType.INCOME -> _state.value.defaultIncomeCategoryId == category.id
-                TransactionType.EXPENSE -> _state.value.defaultExpenseCategoryId == category.id
-            }
-
-            if (isDefault) {
-                // Find a replacement default: Revert to System Default (Food/Salary)
-                val currentList = _state.value.categories
-                
-                // Find the system default category for this type
-                val systemDefault = currentList.find { it.isDefault }
-                
-                // Fallback to adjacent if for some reason system default is missing (shouldn't happen)
-                val fallback = systemDefault ?: run {
-                    val index = currentList.indexOfFirst { it.id == category.id }
-                    if (index != -1) currentList.getOrNull(index + 1) ?: currentList.getOrNull(index - 1) else null
-                }
-                    
-                if (fallback != null) {
-                    userPreferencesRepository.setDefaultCategory(category.type, fallback.id)
-                    // Small delay to ensure pref update propagates before delete triggers list refresh
-                    kotlinx.coroutines.delay(100) 
-                }
-            }
-
-            deleteCategoryUseCase(category)
-        }
-    }
+    private var loadCategoriesJob: Job? = null
 
     init {
         loadCategories()
+        observeDefaultCategories()
+    }
+
+    /** Observes user preferences to track default category IDs. */
+    private fun observeDefaultCategories() {
         viewModelScope.launch {
             userPreferencesRepository.getUserPreferences().collect { prefs ->
                 _state.update {
@@ -172,8 +82,113 @@ class ManageCategoriesViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * Handles UI events from the Manage Categories sheet.
+     */
+    fun onEvent(event: ManageCategoriesEvent) {
+        when (event) {
+            is ManageCategoriesEvent.ChangeTab -> {
+                _state.update { 
+                    it.copy(
+                        selectedTab = event.type,
+                        newCategoryName = "",
+                        categoryNameError = null
+                    ) 
+                }
+                loadCategories()
+            }
+
+            is ManageCategoriesEvent.EnteredCategoryName -> {
+                _state.update { it.copy(newCategoryName = event.name, categoryNameError = null) }
+            }
+
+            is ManageCategoriesEvent.AddCategory -> addNewCategory()
+
+            is ManageCategoriesEvent.DeleteCategoryRequest -> requestCategoryDeletion(event.category)
+
+            is ManageCategoriesEvent.ConfirmDeleteCategory -> confirmCategoryDeletion()
+
+            is ManageCategoriesEvent.CancelDeleteCategory -> {
+                _state.update { 
+                    it.copy(categoryToDelete = null, categoryDeletionTransactionCount = 0) 
+                }
+            }
+        }
+    }
+
+    /** Validates and adds a new category. */
+    private fun addNewCategory() {
+        val name = _state.value.newCategoryName.trim()
+        if (name.isBlank()) return 
+        
+        val exists = _state.value.categories.any { it.name.equals(name, ignoreCase = true) }
+        if (exists) {
+            _state.update { it.copy(categoryNameError = R.string.error_category_exists) }
+            return 
+        }
+
+        viewModelScope.launch {
+            val newCategory = Category(
+                name = name,
+                type = _state.value.selectedTab
+            )
+            addCategoryUseCase(newCategory)
+            _state.update { it.copy(newCategoryName = "") }
+        }
+    }
+
+    /**
+     * Initiates category deletion with usage check.
+     * Shows confirmation dialog if category has transactions.
+     */
+    private fun requestCategoryDeletion(category: Category) {
+        viewModelScope.launch {
+            val count = getCategoryUsageCountUseCase(category.name, category.type)
+            if (count > 0) {
+                _state.update { 
+                    it.copy(categoryToDelete = category, categoryDeletionTransactionCount = count) 
+                }
+            } else {
+                deleteCategoryUseCase(category)
+            }
+        }
+    }
+
+    /** Confirms and executes pending category deletion. */
+    private fun confirmCategoryDeletion() {
+        viewModelScope.launch {
+            _state.value.categoryToDelete?.let { category ->
+                deleteCategoryUseCase(category)
+                _state.update { 
+                    it.copy(categoryToDelete = null, categoryDeletionTransactionCount = 0) 
+                }
+            }
+        }
+    }
+
+    /** Loads categories for the currently selected tab. */
+    private fun loadCategories() {
+        loadCategoriesJob?.cancel()
+        loadCategoriesJob = getCategoriesUseCase(_state.value.selectedTab)
+            .onEach { list -> _state.update { it.copy(categories = list) } }
+            .launchIn(viewModelScope)
+    }
 }
 
+
+/**
+ * UI state for the Manage Categories sheet.
+ *
+ * @property selectedTab Current Income/Expense tab.
+ * @property categories List of categories for the selected tab.
+ * @property newCategoryName Text input for new category name.
+ * @property defaultIncomeCategoryId ID of the default income category.
+ * @property defaultExpenseCategoryId ID of the default expense category.
+ * @property categoryToDelete Category pending deletion confirmation.
+ * @property categoryDeletionTransactionCount Transactions using category to delete.
+ * @property categoryNameError Validation error resource ID, or null.
+ */
 data class ManageCategoriesState(
     val selectedTab: TransactionType = TransactionType.EXPENSE,
     val categories: List<Category> = emptyList(),
@@ -181,15 +196,29 @@ data class ManageCategoriesState(
     val defaultIncomeCategoryId: Int? = null,
     val defaultExpenseCategoryId: Int? = null,
     val categoryToDelete: Category? = null,
-    val categoryDeletionTransactionCount: Int = 0
+    val categoryDeletionTransactionCount: Int = 0,
+    val categoryNameError: Int? = null
 )
 
+/**
+ * Events that can occur in the Manage Categories sheet.
+ */
 sealed class ManageCategoriesEvent {
+    /** User switched between Income/Expense tabs. */
     data class ChangeTab(val type: TransactionType) : ManageCategoriesEvent()
+    
+    /** User typed in the new category input field. */
     data class EnteredCategoryName(val name: String) : ManageCategoriesEvent()
+    
+    /** User requested to add the new category. */
     data object AddCategory : ManageCategoriesEvent()
+    
+    /** User requested to delete a category. */
     data class DeleteCategoryRequest(val category: Category) : ManageCategoriesEvent()
+    
+    /** User confirmed category deletion in dialog. */
     data object ConfirmDeleteCategory : ManageCategoriesEvent()
+    
+    /** User cancelled category deletion dialog. */
     data object CancelDeleteCategory : ManageCategoriesEvent()
-    data class SetDefaultCategory(val category: Category) : ManageCategoriesEvent()
 }

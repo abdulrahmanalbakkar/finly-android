@@ -142,4 +142,24 @@
     <string name="onboarding_title_4">Başlamaya Hazır mısın?</string>
     <string name="onboarding_desc_4">Verilerin bu cihazda kalır.\nİlk işlemini eklemek için aşağıya dokun.</string>
     <string name="press_back_again_to_exit">Çıkmak için tekrar geri basın</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_description">Harcamalarınızı takip etmek için günlük hatırlatmalar</string>
+    <string name="notification_reminder_title">Harcamalarınızı takip edin</string>
+    <string name="notification_reminder_message">Bugünün işlemlerini kaydetmeyi unutmayın!</string>
+    
+    <!-- Reminders Settings -->
+    <string name="reminders_settings">Hatırlatmalar</string>
+    <string name="reminder_enabled">Günlük hatırlatma</string>
+    <string name="reminder_time">Hatırlatma saati</string>
+    <string name="reminder_days">Aktif günler</string>
+    <string name="day_monday">Pzt</string>
+    <string name="day_tuesday">Sal</string>
+    <string name="day_wednesday">Çar</string>
+    <string name="day_thursday">Per</string>
+    <string name="day_friday">Cum</string>
+    <string name="day_saturday">Cmt</string>
+    <string name="day_sunday">Paz</string>
+    <string name="notification_permission_required">Hatırlatıcıları etkinleştirmek için bildirim izni gereklidir</string>
 </resources>
+

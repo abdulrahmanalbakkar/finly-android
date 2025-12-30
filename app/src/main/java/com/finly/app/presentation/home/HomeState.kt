@@ -55,6 +55,7 @@ data class TransactionFilterState(
  * @property selectedCurrencyFilter Currently selected currency tab, or null for all.
  * @property filterState Current filter criteria applied to transactions.
  * @property availableCategories All unique categories for the filter sheet.
+ * @property isLoading True while initial data is being loaded from database.
  */
 data class HomeState(
     val transactions: List<Transaction> = emptyList(),
@@ -63,5 +64,6 @@ data class HomeState(
     val selectedCurrencyFilter: String? = null,
     val filterState: TransactionFilterState = TransactionFilterState(),
     val availableCategories: List<String> = emptyList(),
-    val sortOption: SortOption = SortOption.NEWEST
+    val sortOption: SortOption = SortOption.NEWEST,
+    val isLoading: Boolean = true
 )

@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Finly</string>
+
+    <!-- Home Screen -->
+    <string name="dashboard_title">FiNLY</string>
+    <string name="add_transaction">Tambah Transaksi</string>
+    <string name="total_balance">Total Saldo</string>
+    <string name="income_label">Pemasukan</string>
+    <string name="expense_label">Pengeluaran</string>
+    <string name="recent_transactions">Transaksi Terbaru</string>
+    <string name="delete">Hapus</string>
+    <string name="no_transactions_title">Belum ada transaksi</string>
+    <string name="search_transactions_hint">Cari transaksi</string>
+    <string name="filter_transactions_title">Filter Transaksi</string>
+    <string name="filter_type">Tipe</string>
+    <string name="filter_categories">Kategori</string>
+    <string name="filter_date_range">Rentang Tanggal</string>
+    <string name="clear_all">Hapus Semua</string>
+    <string name="apply_results">Terapkan Hasil</string>
+    <string name="no_currencies_found">Tidak ada mata uang ditemukan</string>
+    <string name="sort_by">Urutkan berdasarkan</string>
+    <string name="sort_newest">Terbaru</string>
+    <string name="sort_oldest">Terlama</string>
+    <string name="sort_highest">Jumlah Tertinggi</string>
+    <string name="sort_lowest">Jumlah Terendah</string>
+    <string name="title_oldest_transactions">Transaksi Terlama</string>
+    <string name="title_highest_amount">Jumlah Tertinggi</string>
+    <string name="title_lowest_amount">Jumlah Terendah</string>
+
+    <!-- Add Transaction Screen -->
+    <string name="add_transaction_title">Tambah Transaksi</string>
+    <string name="edit_transaction_title">Edit Transaksi</string>
+    <string name="back">Kembali</string>
+    <string name="description_hint">Deskripsi</string>
+    <string name="amount_hint">Jumlah</string>
+    <string name="category_hint">Kategori</string>
+    <string name="no_categories_found">Tidak ada kategori ditemukan</string>
+    <string name="save_transaction">Simpan Transaksi</string>
+    <string name="update_transaction">Perbarui Transaksi</string>
+    <string name="manage_categories">Kelola Kategori</string>
+    <string name="currency_label">Mata Uang</string>
+    <string name="date_hint">Tanggal</string>
+    <string name="select_date">Pilih Tanggal</string>
+    <string name="select_date_range">Pilih Rentang Tanggal</string>
+    <string name="date_from">Dari</string>
+    <string name="date_to">Sampai</string>
+
+    <!-- Manage Categories Screen -->
+    <string name="manage_categories_title">Kelola Kategori</string>
+    <string name="new_category_hint">Nama Kategori Baru</string>
+    <string name="add">Tambah</string>
+    <string name="manage">Kelola</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="currency_settings">Pengaturan Mata Uang</string>
+    <string name="default_currency">Mata Uang Default</string>
+    <string name="favorite_currencies">Mata Uang Favorit</string>
+    <string name="my_currencies">Mata Uang Saya</string>
+    <string name="add_currency">Tambah Mata Uang</string>
+    <string name="edit_currencies">Edit</string>
+    <string name="select_currency">Pilih Mata Uang</string>
+    <string name="language_settings">Pengaturan Bahasa</string>
+    <string name="language_hint">Ubah bahasa di pengaturan perangkat</string>
+    <string name="search_currency_hint">Cari Mata Uang</string>
+
+    <string name="delete_category_title">Hapus Kategori?</string>
+    <string name="delete_category_message">Apakah Anda yakin ingin menghapus \'%1$s\'? Transaksi yang ada TIDAK akan dihapus.</string>
+    <string name="delete_category_message_with_count">Kategori ini digunakan dalam %1$d transaksi. Menghapusnya akan menyimpan data historis tetapi menghapusnya dari daftar Anda.</string>
+    <string name="cancel">Batal</string>
+    <string name="system_default">Default Sistem</string>
+    <string name="theme_settings">Tema</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="color_theme_settings">Tema Warna</string>
+    <string name="color_theme_green">Hijau</string>
+    <string name="color_theme_blue">Biru</string>
+    <string name="color_theme_purple">Ungu</string>
+    <string name="color_theme_orange">Oranye</string>
+    <string name="color_theme_red">Merah</string>
+    <string name="color_theme_grey">Abu-abu</string>
+    <string name="app_version">Versi %s</string>
+    <string name="select_color_theme">Pilih Tema Warna</string>
+
+    <!-- Currency Names -->
+    <string name="currency_usd">Dolar AS</string>
+    <string name="currency_eur">Euro</string>
+    <string name="currency_try">Lira Turki</string>
+    <string name="currency_sar">Riyal Saudi</string>
+    <string name="currency_aed">Dirham UEA</string>
+    <string name="currency_syp">Pound Suriah</string>
+    <string name="currency_gbp">Pound Inggris</string>
+    <string name="currency_jpy">Yen Jepang</string>
+    <string name="currency_usd_code">USD</string>
+
+    <!-- Default Categories - Expense -->
+    <string name="category_food">Makanan</string>
+    <string name="category_transport">Transportasi</string>
+    <string name="category_rent">Sewa</string>
+    <string name="category_bills">Tagihan</string>
+    <string name="category_entertainment">Hiburan</string>
+    <string name="category_shopping">Belanja</string>
+    <string name="category_health">Kesehatan</string>
+    <string name="category_education">Pendidikan</string>
+    <string name="category_general">Umum</string>
+
+    <!-- Default Categories - Income -->
+    <string name="category_salary">Gaji</string>
+    <string name="category_freelance">Freelance</string>
+    <string name="category_business">Bisnis</string>
+    <string name="category_investment">Investasi</string>
+    <string name="category_gift">Hadiah</string>
+    <string name="category_other">Lainnya</string>
+
+    <!-- Validation Messages -->
+    <string name="error_empty_description">Deskripsi tidak boleh kosong</string>
+    <string name="error_empty_amount">Jumlah tidak boleh kosong</string>
+    <string name="error_invalid_amount">Silakan masukkan jumlah yang valid</string>
+    <string name="error_select_category">Silakan pilih kategori</string>
+    <string name="error_category_exists">Kategori sudah ada</string>
+
+    <!-- Data Management -->
+    <string name="data_management">Manajemen Data</string>
+    <string name="backup_data">Cadangkan Data</string>
+    <string name="restore_data">Pulihkan Data</string>
+    <string name="backup_success">Pencadangan berhasil diselesaikan</string>
+    <string name="backup_error">Pencadangan gagal. Silakan coba lagi.</string>
+    <string name="restore_success">Data berhasil dipulihkan</string>
+    <string name="restore_error">Pemulihan gagal. Silakan periksa file dan coba lagi.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Lewati</string>
+    <string name="onboarding_next">Berikutnya</string>
+    <string name="onboarding_get_started">Mulai</string>
+    <string name="onboarding_title_1">Lacak Uang Anda</string>
+    <string name="onboarding_desc_1">Tambahkan pemasukan dan pengeluaran dengan cepat.\nLihat saldo Anda diperbarui secara instan.</string>
+    <string name="onboarding_title_2">Banyak Mata Uang</string>
+    <string name="onboarding_desc_2">Dukungan untuk 150+ mata uang dunia.\nSempurna jika Anda bepergian atau bekerja di luar negeri.</string>
+    <string name="onboarding_title_3">Kategori Cerdas</string>
+    <string name="onboarding_desc_3">Atur transaksi berdasarkan kategori.\nTemukan apa pun dengan pencarian yang kuat.</string>
+    <string name="onboarding_title_4">Siap untuk Memulai?</string>
+    <string name="onboarding_desc_4">Data Anda tetap di perangkat ini.\nKetuk di bawah untuk menambahkan transaksi pertama Anda.</string>
+    <string name="press_back_again_to_exit">Tekan kembali lagi untuk keluar</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_description">Pengingat harian untuk melacak pengeluaran Anda</string>
+    <string name="notification_reminder_title">Lacak pengeluaran Anda</string>
+    <string name="notification_reminder_message">Jangan lupa catat transaksi hari ini!</string>
+    
+    <!-- Reminders Settings -->
+    <string name="reminders_settings">Pengingat</string>
+    <string name="reminder_enabled">Pengingat harian</string>
+    <string name="reminder_time">Waktu pengingat</string>
+    <string name="reminder_days">Hari aktif</string>
+    <string name="day_monday">Sen</string>
+    <string name="day_tuesday">Sel</string>
+    <string name="day_wednesday">Rab</string>
+    <string name="day_thursday">Kam</string>
+    <string name="day_friday">Jum</string>
+    <string name="day_saturday">Sab</string>
+    <string name="day_sunday">Min</string>
+    <string name="notification_permission_required">Izin notifikasi diperlukan untuk mengaktifkan pengingat</string>
+</resources>

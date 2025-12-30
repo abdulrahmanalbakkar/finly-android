@@ -142,4 +142,24 @@
     <string name="onboarding_desc_3">거래를 카테고리별로 정리하세요.\n강력한 검색으로 무엇이든 찾으세요.</string>
     <string name="onboarding_title_4">시작할 준비가 되었나요?</string>
     <string name="onboarding_desc_4">데이터는 이 기기에 저장됩니다.\n아래를 탭하여 첫 거래를 추가하세요.</string>
+    <string name="press_back_again_to_exit">종료하려면 뒤로 버튼을 한 번 더 누르세요</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_description">Daily reminders to track your expenses</string>
+    <string name="notification_reminder_title">Track your expenses</string>
+    <string name="notification_reminder_message">Don\'t forget to log today\'s transactions!</string>
+    
+    <!-- Reminders Settings -->
+    <string name="reminders_settings">Reminders</string>
+    <string name="reminder_enabled">Daily reminder</string>
+    <string name="reminder_time">Reminder time</string>
+    <string name="reminder_days">Active days</string>
+    <string name="day_monday">Mon</string>
+    <string name="day_tuesday">Tue</string>
+    <string name="day_wednesday">Wed</string>
+    <string name="day_thursday">Thu</string>
+    <string name="day_friday">Fri</string>
+    <string name="day_saturday">Sat</string>
+    <string name="day_sunday">일</string>
+    <string name="notification_permission_required">알림을 활성화하려면 알림 권한이 필요합니다</string>
 </resources>

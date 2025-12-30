@@ -142,4 +142,24 @@
     <string name="onboarding_desc_3">按类别整理交易。\n强大搜索快速查找。</string>
     <string name="onboarding_title_4">准备好开始了吗？</string>
     <string name="onboarding_desc_4">您的数据保存在本设备。\n点击下方添加第一笔交易。</string>
+    <string name="press_back_again_to_exit">再按一次返回键退出</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_description">Daily reminders to track your expenses</string>
+    <string name="notification_reminder_title">Track your expenses</string>
+    <string name="notification_reminder_message">Don\'t forget to log today\'s transactions!</string>
+    
+    <!-- Reminders Settings -->
+    <string name="reminders_settings">Reminders</string>
+    <string name="reminder_enabled">Daily reminder</string>
+    <string name="reminder_time">Reminder time</string>
+    <string name="reminder_days">Active days</string>
+    <string name="day_monday">Mon</string>
+    <string name="day_tuesday">Tue</string>
+    <string name="day_wednesday">Wed</string>
+    <string name="day_thursday">Thu</string>
+    <string name="day_friday">Fri</string>
+    <string name="day_saturday">Sat</string>
+    <string name="day_sunday">周日</string>
+    <string name="notification_permission_required">启用提醒需要通知权限</string>
 </resources>

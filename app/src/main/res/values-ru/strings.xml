@@ -142,4 +142,24 @@
     <string name="onboarding_desc_3">Организуйте транзакции по категориям.\nНайдите что угодно с мощным поиском.</string>
     <string name="onboarding_title_4">Готовы начать?</string>
     <string name="onboarding_desc_4">Ваши данные остаются на этом устройстве.\nНажмите ниже чтобы добавить первую транзакцию.</string>
+    <string name="press_back_again_to_exit">Нажмите назад еще раз, чтобы выйти</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_description">Ежедневные напоминания для отслеживания расходов</string>
+    <string name="notification_reminder_title">Отслеживайте расходы</string>
+    <string name="notification_reminder_message">Не забудьте записать сегодняшние транзакции!</string>
+    
+    <!-- Reminders Settings -->
+    <string name="reminders_settings">Напоминания</string>
+    <string name="reminder_enabled">Ежедневное напоминание</string>
+    <string name="reminder_time">Время напоминания</string>
+    <string name="reminder_days">Активные дни</string>
+    <string name="day_monday">Пн</string>
+    <string name="day_tuesday">Вт</string>
+    <string name="day_wednesday">Ср</string>
+    <string name="day_thursday">Чт</string>
+    <string name="day_friday">Пт</string>
+    <string name="day_saturday">Сб</string>
+    <string name="day_sunday">Вс</string>
+    <string name="notification_permission_required">Для включения напоминаний требуется разрешение на уведомления</string>
 </resources>

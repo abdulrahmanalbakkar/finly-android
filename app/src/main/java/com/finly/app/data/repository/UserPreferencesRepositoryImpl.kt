@@ -29,6 +29,11 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val HAS_COMPLETED_ONBOARDING_KEY = booleanPreferencesKey("has_completed_onboarding")
         val DEFAULT_INCOME_CATEGORY_ID_KEY = androidx.datastore.preferences.core.intPreferencesKey("default_income_category_id")
         val DEFAULT_EXPENSE_CATEGORY_ID_KEY = androidx.datastore.preferences.core.intPreferencesKey("default_expense_category_id")
+        
+        // Reminder settings
+        val REMINDER_ENABLED_KEY = booleanPreferencesKey("reminder_enabled")
+        val REMINDER_TIME_KEY = stringPreferencesKey("reminder_time")
+        val REMINDER_DAYS_KEY = stringSetPreferencesKey("reminder_days")
     }
 
     override fun getUserPreferences(): Flow<UserPreferences> {
@@ -42,7 +47,10 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 isFirstLaunch = preferences[IS_FIRST_LAUNCH_KEY] ?: true,
                 hasCompletedOnboarding = preferences[HAS_COMPLETED_ONBOARDING_KEY] ?: false,
                 defaultIncomeCategoryId = preferences[DEFAULT_INCOME_CATEGORY_ID_KEY],
-                defaultExpenseCategoryId = preferences[DEFAULT_EXPENSE_CATEGORY_ID_KEY]
+                defaultExpenseCategoryId = preferences[DEFAULT_EXPENSE_CATEGORY_ID_KEY],
+                reminderEnabled = preferences[REMINDER_ENABLED_KEY] ?: true,
+                reminderTime = preferences[REMINDER_TIME_KEY] ?: "20:00",
+                reminderDays = preferences[REMINDER_DAYS_KEY]?.map { it.toInt() }?.toSet() ?: setOf(1, 2, 3, 4, 5, 6, 7)
             )
         }
     }
@@ -130,6 +138,24 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 com.finly.app.domain.model.TransactionType.INCOME -> preferences[DEFAULT_INCOME_CATEGORY_ID_KEY] = categoryId
                 com.finly.app.domain.model.TransactionType.EXPENSE -> preferences[DEFAULT_EXPENSE_CATEGORY_ID_KEY] = categoryId
             }
+        }
+    }
+
+    override suspend fun setReminderEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[REMINDER_ENABLED_KEY] = enabled
+        }
+    }
+
+    override suspend fun setReminderTime(time: String) {
+        dataStore.edit { preferences ->
+            preferences[REMINDER_TIME_KEY] = time
+        }
+    }
+
+    override suspend fun setReminderDays(days: Set<Int>) {
+        dataStore.edit { preferences ->
+            preferences[REMINDER_DAYS_KEY] = days.map { it.toString() }.toSet()
         }
     }
 }

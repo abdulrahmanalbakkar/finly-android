@@ -142,4 +142,24 @@
     <string name="onboarding_desc_3">取引をカテゴリーで整理。\n強力な検索で何でも見つかります。</string>
     <string name="onboarding_title_4">始める準備はできましたか？</string>
     <string name="onboarding_desc_4">データはこのデバイスに保存されます。\n下をタップして最初の取引を追加しましょう。</string>
+    <string name="press_back_again_to_exit">終了するにはもう一度戻るを押してください</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_description">Daily reminders to track your expenses</string>
+    <string name="notification_reminder_title">Track your expenses</string>
+    <string name="notification_reminder_message">Don\'t forget to log today\'s transactions!</string>
+    
+    <!-- Reminders Settings -->
+    <string name="reminders_settings">Reminders</string>
+    <string name="reminder_enabled">Daily reminder</string>
+    <string name="reminder_time">Reminder time</string>
+    <string name="reminder_days">Active days</string>
+    <string name="day_monday">Mon</string>
+    <string name="day_tuesday">Tue</string>
+    <string name="day_wednesday">Wed</string>
+    <string name="day_thursday">Thu</string>
+    <string name="day_friday">Fri</string>
+    <string name="day_saturday">Sat</string>
+    <string name="day_sunday">Sun</string>
+    <string name="notification_permission_required">リマインダーを有効にするには通知の許可が必要です</string>
 </resources>

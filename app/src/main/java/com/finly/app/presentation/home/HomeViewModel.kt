@@ -125,7 +125,8 @@ class HomeViewModel @Inject constructor(
             selectedCurrencyFilter = currencyFilter,
             filterState = filters,
             availableCategories = allCategories,
-            sortOption = sortOption
+            sortOption = sortOption,
+            isLoading = false
         )
     }.stateIn(
         scope = viewModelScope,

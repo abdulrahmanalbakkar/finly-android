@@ -109,4 +109,25 @@ interface UserPreferencesRepository {
      * @param categoryId The category ID to set as default.
      */
     suspend fun setDefaultCategory(type: TransactionType, categoryId: Int)
+
+    /**
+     * Enables or disables daily reminder notifications.
+     *
+     * @param enabled True to enable reminders, false to disable.
+     */
+    suspend fun setReminderEnabled(enabled: Boolean)
+
+    /**
+     * Sets the time for daily reminder notifications.
+     *
+     * @param time Time in 24-hour format (HH:mm), e.g., "20:00" for 8 PM.
+     */
+    suspend fun setReminderTime(time: String)
+
+    /**
+     * Sets which days of the week to show reminders.
+     *
+     * @param days Set of day numbers where 1=Monday, 7=Sunday.
+     */
+    suspend fun setReminderDays(days: Set<Int>)
 }

@@ -1,6 +1,9 @@
 package com.finly.app
 
+import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -11,20 +14,29 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.core.os.LocaleListCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.finly.app.common.CurrencyConstants
+import com.finly.app.common.NotificationHelper
 import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.presentation.add_transaction.AddTransactionScreen
 import com.finly.app.presentation.home.HomeScreen
 import com.finly.app.presentation.navigation.Screen
 import com.finly.app.presentation.onboarding.OnboardingScreen
 import com.finly.app.presentation.settings.SettingsScreen
+import com.finly.app.ui.theme.AppColorScheme
 import com.finly.app.ui.theme.FinlyTheme
+import com.finly.app.worker.ReminderScheduler
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -65,22 +77,34 @@ class MainActivity : AppCompatActivity() {
             if (currentAppLocales.toLanguageTags() != desiredLocales.toLanguageTags()) {
                 AppCompatDelegate.setApplicationLocales(desiredLocales)
             }
+            
+            // Initialize notification channel
+            NotificationHelper.createNotificationChannel(this@MainActivity)
+            
+            // Schedule reminder if enabled
+            if (prefs.reminderEnabled) {
+                ReminderScheduler.scheduleReminder(
+                    this@MainActivity,
+                    prefs.reminderTime,
+                    prefs.reminderDays
+                )
+            }
         }
 
         setContent {
             val prefs = runBlocking { userPreferencesRepository.getUserPreferences().first() }
-            val colorScheme = com.finly.app.ui.theme.AppColorScheme.fromString(prefs.colorScheme)
+            val colorScheme = AppColorScheme.fromString(prefs.colorScheme)
             
             FinlyTheme(colorScheme = colorScheme) {
-                val configuration = androidx.compose.ui.platform.LocalConfiguration.current
-                val isLandscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                val configuration = LocalConfiguration.current
+                val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
                 
                 val isDark = isSystemInDarkTheme()
                 
                 // Handle System UI (Status Bar & Cutout)
                 LaunchedEffect(isLandscape, isDark) {
                     val window = this@MainActivity.window
-                    val insetsController = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                    val insetsController = WindowCompat.getInsetsController(window, window.decorView)
 
                     // Control status bar icons color:
                     // If in Dark Mode -> Light Icons (isAppearanceLightStatusBars = false)
@@ -89,23 +113,23 @@ class MainActivity : AppCompatActivity() {
 
                     if (isLandscape) {
                         // Hide Status Bar
-                        insetsController.hide(androidx.core.view.WindowInsetsCompat.Type.statusBars())
-                        insetsController.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        insetsController.hide(WindowInsetsCompat.Type.statusBars())
+                        insetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                         
                         // Avoid Cutout (Don't let content flow into camera area in landscape)
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                             val params = window.attributes
-                            params.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
+                            params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
                             window.attributes = params
                         }
                     } else {
                         // Show Status Bar
-                        insetsController.show(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+                        insetsController.show(WindowInsetsCompat.Type.statusBars())
                         
                         // Allow Edge-to-Edge (Default)
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                             val params = window.attributes
-                            params.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                            params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
                             window.attributes = params
                         }
                     }
@@ -148,7 +172,7 @@ class MainActivity : AppCompatActivity() {
                         composable(route = Screen.Onboarding.route) {
                             OnboardingScreen(
                                 onFinished = {
-                                    kotlinx.coroutines.MainScope().launch {
+                                    MainScope().launch {
                                         userPreferencesRepository.setOnboardingComplete()
                                     }
                                     navController.navigate(Screen.Home.route) {
@@ -178,7 +202,7 @@ class MainActivity : AppCompatActivity() {
                             arguments = listOf(
                                 navArgument("transactionId") { 
                                     defaultValue = -1 
-                                    type = androidx.navigation.NavType.IntType
+                                    type = NavType.IntType
                                 }
                             )
                         ) {

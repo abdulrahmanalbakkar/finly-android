@@ -25,5 +25,10 @@ data class UserPreferences(
     val isFirstLaunch: Boolean = true,
     val hasCompletedOnboarding: Boolean = false,
     val defaultIncomeCategoryId: Int? = null,
-    val defaultExpenseCategoryId: Int? = null
+    val defaultExpenseCategoryId: Int? = null,
+    
+    // Reminder settings
+    val reminderEnabled: Boolean = true,
+    val reminderTime: String = "20:00", // 24-hour format HH:mm
+    val reminderDays: Set<Int> = setOf(1, 2, 3, 4, 5, 6, 7) // 1=Mon, 7=Sun
 )

@@ -143,4 +143,23 @@
     <string name="onboarding_title_4">Ready to Start?</string>
     <string name="onboarding_desc_4">Your data stays on this device.\nTap below to add your first transaction.</string>
     <string name="press_back_again_to_exit">Press back again to exit</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_description">Daily reminders to track your expenses</string>
+    <string name="notification_reminder_title">Track your expenses</string>
+    <string name="notification_reminder_message">Don\'t forget to log today\'s transactions!</string>
+    
+    <!-- Reminders Settings -->
+    <string name="reminders_settings">Reminders</string>
+    <string name="reminder_enabled">Daily reminder</string>
+    <string name="reminder_time">Reminder time</string>
+    <string name="reminder_days">Active days</string>
+    <string name="day_monday">Mon</string>
+    <string name="day_tuesday">Tue</string>
+    <string name="day_wednesday">Wed</string>
+    <string name="day_thursday">Thu</string>
+    <string name="day_friday">Fri</string>
+    <string name="day_saturday">Sat</string>
+    <string name="day_sunday">Sun</string>
+    <string name="notification_permission_required">Notifications permission is required to enable reminders</string>
 </resources>

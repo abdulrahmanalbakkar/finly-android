@@ -20,6 +20,7 @@ import com.finly.app.domain.model.TransactionType
  * @property selectedDate Unix timestamp (milliseconds) for the transaction date.
  * @property isLoading True while loading transaction data.
  * @property isEditing True when editing an existing transaction.
+ * @property isSaving True while save operation is in progress (prevents duplicate saves).
  */
 data class AddTransactionState(
     val title: String = "",
@@ -31,5 +32,6 @@ data class AddTransactionState(
     val availableCurrencies: List<Currency> = emptyList(),
     val selectedDate: Long = System.currentTimeMillis(),
     val isLoading: Boolean = false,
-    val isEditing: Boolean = false
+    val isEditing: Boolean = false,
+    val isSaving: Boolean = false
 )

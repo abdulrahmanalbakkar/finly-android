@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Finly</string>
+
+    <!-- Home Screen -->
+    <string name="dashboard_title">FiNLY</string>
+    <string name="add_transaction">Transactie toevoegen</string>
+    <string name="total_balance">Totaal saldo</string>
+    <string name="income_label">Inkomsten</string>
+    <string name="expense_label">Uitgaven</string>
+    <string name="recent_transactions">Recente transacties</string>
+    <string name="delete">Verwijderen</string>
+    <string name="no_transactions_title">Nog geen transacties</string>
+    <string name="search_transactions_hint">Transacties zoeken</string>
+    <string name="filter_transactions_title">Transacties filteren</string>
+    <string name="filter_type">Type</string>
+    <string name="filter_categories">Categorieën</string>
+    <string name="filter_date_range">Datumbereik</string>
+    <string name="clear_all">Alles wissen</string>
+    <string name="apply_results">Resultaten toepassen</string>
+    <string name="no_currencies_found">Geen valuta\'s gevonden</string>
+    <string name="sort_by">Sorteren op</string>
+    <string name="sort_newest">Nieuwste</string>
+    <string name="sort_oldest">Oudste</string>
+    <string name="sort_highest">Hoogste bedrag</string>
+    <string name="sort_lowest">Laagste bedrag</string>
+    <string name="title_oldest_transactions">Oudste transacties</string>
+    <string name="title_highest_amount">Hoogste bedrag</string>
+    <string name="title_lowest_amount">Laagste bedrag</string>
+
+    <!-- Add Transaction Screen -->
+    <string name="add_transaction_title">Transactie toevoegen</string>
+    <string name="edit_transaction_title">Transactie bewerken</string>
+    <string name="back">Terug</string>
+    <string name="description_hint">Beschrijving</string>
+    <string name="amount_hint">Bedrag</string>
+    <string name="category_hint">Categorie</string>
+    <string name="no_categories_found">Geen categorieën gevonden</string>
+    <string name="save_transaction">Transactie opslaan</string>
+    <string name="update_transaction">Transactie bijwerken</string>
+    <string name="manage_categories">Categorieën beheren</string>
+    <string name="currency_label">Valuta</string>
+    <string name="date_hint">Datum</string>
+    <string name="select_date">Datum selecteren</string>
+    <string name="select_date_range">Datumbereik selecteren</string>
+    <string name="date_from">Van</string>
+    <string name="date_to">Tot</string>
+
+    <!-- Manage Categories Screen -->
+    <string name="manage_categories_title">Categorieën beheren</string>
+    <string name="new_category_hint">Nieuwe categorienaam</string>
+    <string name="add">Toevoegen</string>
+    <string name="manage">Beheren</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Instellingen</string>
+    <string name="currency_settings">Valuta-instellingen</string>
+    <string name="default_currency">Standaardvaluta</string>
+    <string name="favorite_currencies">Favoriete valuta\'s</string>
+    <string name="my_currencies">Mijn valuta\'s</string>
+    <string name="add_currency">Valuta toevoegen</string>
+    <string name="edit_currencies">Bewerken</string>
+    <string name="select_currency">Valuta selecteren</string>
+    <string name="language_settings">Taalinstellingen</string>
+    <string name="language_hint">Taal wijzigen in apparaatinstellingen</string>
+    <string name="search_currency_hint">Valuta zoeken</string>
+
+    <string name="delete_category_title">Categorie verwijderen?</string>
+    <string name="delete_category_message">Weet je zeker dat je \'%1$s\' wilt verwijderen? Bestaande transacties worden NIET verwijderd.</string>
+    <string name="delete_category_message_with_count">Deze categorie wordt gebruikt in %1$d transacties. Het verwijderen behoudt historische gegevens maar verwijdert het uit je lijst.</string>
+    <string name="cancel">Annuleren</string>
+    <string name="system_default">Systeemstandaard</string>
+    <string name="theme_settings">Thema</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_dark">Donker</string>
+    <string name="color_theme_settings">Kleurenthema</string>
+    <string name="color_theme_green">Groen</string>
+    <string name="color_theme_blue">Blauw</string>
+    <string name="color_theme_purple">Paars</string>
+    <string name="color_theme_orange">Oranje</string>
+    <string name="color_theme_red">Rood</string>
+    <string name="color_theme_grey">Grijs</string>
+    <string name="app_version">Versie %s</string>
+    <string name="select_color_theme">Kleurenthema selecteren</string>
+
+    <!-- Currency Names -->
+    <string name="currency_usd">Amerikaanse dollar</string>
+    <string name="currency_eur">Euro</string>
+    <string name="currency_try">Turkse lira</string>
+    <string name="currency_sar">Saoedische riyal</string>
+    <string name="currency_aed">VAE-dirham</string>
+    <string name="currency_syp">Syrisch pond</string>
+    <string name="currency_gbp">Brits pond</string>
+    <string name="currency_jpy">Japanse yen</string>
+    <string name="currency_usd_code">USD</string>
+
+    <!-- Default Categories - Expense -->
+    <string name="category_food">Eten</string>
+    <string name="category_transport">Vervoer</string>
+    <string name="category_rent">Huur</string>
+    <string name="category_bills">Rekeningen</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="category_shopping">Winkelen</string>
+    <string name="category_health">Gezondheid</string>
+    <string name="category_education">Onderwijs</string>
+    <string name="category_general">Algemeen</string>
+
+    <!-- Default Categories - Income -->
+    <string name="category_salary">Salaris</string>
+    <string name="category_freelance">Freelance</string>
+    <string name="category_business">Bedrijf</string>
+    <string name="category_investment">Investering</string>
+    <string name="category_gift">Cadeau</string>
+    <string name="category_other">Overig</string>
+
+    <!-- Validation Messages -->
+    <string name="error_empty_description">Beschrijving mag niet leeg zijn</string>
+    <string name="error_empty_amount">Bedrag mag niet leeg zijn</string>
+    <string name="error_invalid_amount">Voer een geldig bedrag in</string>
+    <string name="error_select_category">Selecteer een categorie</string>
+    <string name="error_category_exists">Categorie bestaat al</string>
+
+    <!-- Data Management -->
+    <string name="data_management">Gegevensbeheer</string>
+    <string name="backup_data">Back-up maken</string>
+    <string name="restore_data">Gegevens herstellen</string>
+    <string name="backup_success">Back-up succesvol voltooid</string>
+    <string name="backup_error">Back-up mislukt. Probeer het opnieuw.</string>
+    <string name="restore_success">Gegevens succesvol hersteld</string>
+    <string name="restore_error">Herstel mislukt. Controleer het bestand en probeer het opnieuw.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Overslaan</string>
+    <string name="onboarding_next">Volgende</string>
+    <string name="onboarding_get_started">Aan de slag</string>
+    <string name="onboarding_title_1">Volg je geld</string>
+    <string name="onboarding_desc_1">Voeg snel inkomsten en uitgaven toe.\nZie je saldo direct bijwerken.</string>
+    <string name="onboarding_title_2">Meerdere valuta\'s</string>
+    <string name="onboarding_desc_2">Ondersteuning voor 150+ wereldvaluta\'s.\nPerfect als je reist of in het buitenland werkt.</string>
+    <string name="onboarding_title_3">Slimme categorieën</string>
+    <string name="onboarding_desc_3">Organiseer transacties per categorie.\nVind alles met krachtig zoeken.</string>
+    <string name="onboarding_title_4">Klaar om te beginnen?</string>
+    <string name="onboarding_desc_4">Je gegevens blijven op dit apparaat.\nTik hieronder om je eerste transactie toe te voegen.</string>
+    <string name="press_back_again_to_exit">Druk nogmaals op terug om af te sluiten</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_description">Dagelijkse herinneringen om je uitgaven bij te houden</string>
+    <string name="notification_reminder_title">Volg je uitgaven</string>
+    <string name="notification_reminder_message">Vergeet niet de transacties van vandaag te registreren!</string>
+    
+    <!-- Reminders Settings -->
+    <string name="reminders_settings">Herinneringen</string>
+    <string name="reminder_enabled">Dagelijkse herinnering</string>
+    <string name="reminder_time">Herinneringstijd</string>
+    <string name="reminder_days">Actieve dagen</string>
+    <string name="day_monday">Ma</string>
+    <string name="day_tuesday">Di</string>
+    <string name="day_wednesday">Wo</string>
+    <string name="day_thursday">Do</string>
+    <string name="day_friday">Vr</string>
+    <string name="day_saturday">Za</string>
+    <string name="day_sunday">Zo</string>
+    <string name="notification_permission_required">Meldingstoestemming is vereist om herinneringen in te schakelen</string>
+</resources>

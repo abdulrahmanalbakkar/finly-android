@@ -9,9 +9,8 @@ plugins {
 
 android {
     namespace = "com.finly.app"
-    compileSdk {
-        version = release(36)
-    }
+    compileSdk = 36
+
 
     defaultConfig {
         applicationId = "com.finly.app"
@@ -83,4 +82,7 @@ dependencies {
 
     // --- Add Kotlinx Serialization ---
     implementation(libs.kotlinx.serialization.json)
+
+    // --- Add WorkManager ---
+    implementation(libs.androidx.work.runtime.ktx)
 }

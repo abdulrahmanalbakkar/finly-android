@@ -143,4 +143,24 @@
     <string name="onboarding_title_4">جاهز للبدء؟</string>
     <string name="onboarding_desc_4">بياناتك تبقى على هذا الجهاز.\nاضغط أدناه لإضافة أول معاملة.</string>
     <string name="press_back_again_to_exit">اضغط مرة أخرى للخروج</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_description">تذكيرات يومية لتتبع نفقاتك</string>
+    <string name="notification_reminder_title">تتبع نفقاتك</string>
+    <string name="notification_reminder_message">لا تنسَ تسجيل معاملات اليوم!</string>
+    
+    <!-- Reminders Settings -->
+    <string name="reminders_settings">التذكيرات</string>
+    <string name="reminder_enabled">تذكير يومي</string>
+    <string name="reminder_time">وقت التذكير</string>
+    <string name="reminder_days">الأيام النشطة</string>
+    <string name="day_monday">الإثنين</string>
+    <string name="day_tuesday">الثلاثاء</string>
+    <string name="day_wednesday">الأربعاء</string>
+    <string name="day_thursday">الخميس</string>
+    <string name="day_friday">الجمعة</string>
+    <string name="day_saturday">السبت</string>
+    <string name="day_sunday">الأحد</string>
+    <string name="notification_permission_required">مطلوب إذن الإشعارات لتمكين التذكيرات</string>
 </resources>
+

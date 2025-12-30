@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import javax.inject.Inject
 
 /**
@@ -63,6 +64,7 @@ class AddTransactionViewModel @Inject constructor(
 
     private var getCategoriesJob: Job? = null
     private var currentTransactionId: Int? = null
+    private val saveMutex = Mutex()
 
     init {
         val transactionId = savedStateHandle.get<Int>("transactionId")
@@ -231,6 +233,12 @@ class AddTransactionViewModel @Inject constructor(
     }
 
     private fun saveTransaction(focusedField: FocusedField = FocusedField.NONE) {
+        // Immediate guard on main thread
+        if (_state.value.isSaving || !saveMutex.tryLock()) return
+
+        // Synchronous state update to disable UI immediately
+        _state.update { it.copy(isSaving = true) }
+        
         viewModelScope.launch {
             try {
                 // Focus-based validation
@@ -279,27 +287,58 @@ class AddTransactionViewModel @Inject constructor(
                 }
                 
                 _eventFlow.emit(UiEvent.SaveTransaction)
+                // Note: We don't reset isSaving or unlock Mutex here because we are navigating away.
+                // Keeping it locked prevents late duplicate clicks.
             } catch (e: InvalidTransactionException) {
+                // Return to interactive state on error
+                _state.update { it.copy(isSaving = false) }
+                if (saveMutex.isLocked) saveMutex.unlock()
+
                 val messageId = when(e) {
                     is InvalidTransactionException.EmptyDescriptionException -> R.string.error_empty_description
-                    // We might need to map generic InvalidAmount to Empty if it was empty, 
-                    // but the focus check above handles the specific "I am looking at empty amount field" case.
                     is InvalidTransactionException.InvalidAmountException -> R.string.error_invalid_amount 
                 }
                 _eventFlow.emit(UiEvent.ShowSnackbarRes(messageId))
+            } catch (e: Exception) {
+                // General error handler to ensure we don't get stuck forever if something else fails
+                _state.update { it.copy(isSaving = false) }
+                if (saveMutex.isLocked) saveMutex.unlock()
+                _eventFlow.emit(UiEvent.ShowSnackbar(e.message ?: "Unknown error"))
             }
         }
     }
     
     private fun deleteTransaction() {
+        // Guard against multiple deletes or saves
+        if (_state.value.isSaving || !saveMutex.tryLock()) return
+        
+        // Disable UI immediately
+        _state.update { it.copy(isSaving = true) }
+
         viewModelScope.launch {
-            currentTransactionId?.let { id ->
-                val transaction = getTransactionUseCase(id)
-                if (transaction != null) {
-                    deleteTransactionUseCase(transaction)
-                    _eventFlow.emit(UiEvent.SaveTransaction) // Close screen
+            try {
+                currentTransactionId?.let { id ->
+                    val transaction = getTransactionUseCase(id)
+                    if (transaction != null) {
+                        deleteTransactionUseCase(transaction)
+                        _eventFlow.emit(UiEvent.SaveTransaction) // Close screen
+                    } else {
+                        // If for some reason transaction is gone, allow user to go back
+                        _state.update { it.copy(isSaving = false) }
+                        if (saveMutex.isLocked) saveMutex.unlock()
+                        onNavigateUp()
+                    }
                 }
+            } catch (e: Exception) {
+                _state.update { it.copy(isSaving = false) }
+                if (saveMutex.isLocked) saveMutex.unlock()
             }
+        }
+    }
+
+    private fun onNavigateUp() {
+        viewModelScope.launch {
+            _eventFlow.emit(UiEvent.SaveTransaction)
         }
     }
 

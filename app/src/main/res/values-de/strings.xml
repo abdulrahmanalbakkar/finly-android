@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Finly</string>
+
+    <!-- Home Screen -->
+    <string name="dashboard_title">FiNLY</string>
+    <string name="add_transaction">Transaktion hinzufügen</string>
+    <string name="total_balance">Gesamtsaldo</string>
+    <string name="income_label">Einnahmen</string>
+    <string name="expense_label">Ausgaben</string>
+    <string name="recent_transactions">Letzte Transaktionen</string>
+    <string name="delete">Löschen</string>
+    <string name="no_transactions_title">Noch keine Transaktionen</string>
+    <string name="search_transactions_hint">Transaktionen suchen</string>
+    <string name="filter_transactions_title">Transaktionen filtern</string>
+    <string name="filter_type">Typ</string>
+    <string name="filter_categories">Kategorien</string>
+    <string name="filter_date_range">Zeitraum</string>
+    <string name="clear_all">Alle löschen</string>
+    <string name="apply_results">Ergebnisse anwenden</string>
+    <string name="no_currencies_found">Keine Währungen gefunden</string>
+    <string name="sort_by">Sortieren nach</string>
+    <string name="sort_newest">Neueste</string>
+    <string name="sort_oldest">Älteste</string>
+    <string name="sort_highest">Höchster Betrag</string>
+    <string name="sort_lowest">Niedrigster Betrag</string>
+    <string name="title_oldest_transactions">Älteste Transaktionen</string>
+    <string name="title_highest_amount">Höchster Betrag</string>
+    <string name="title_lowest_amount">Niedrigster Betrag</string>
+
+    <!-- Add Transaction Screen -->
+    <string name="add_transaction_title">Transaktion hinzufügen</string>
+    <string name="edit_transaction_title">Transaktion bearbeiten</string>
+    <string name="back">Zurück</string>
+    <string name="description_hint">Beschreibung</string>
+    <string name="amount_hint">Betrag</string>
+    <string name="category_hint">Kategorie</string>
+    <string name="no_categories_found">Keine Kategorien gefunden</string>
+    <string name="save_transaction">Transaktion speichern</string>
+    <string name="update_transaction">Transaktion aktualisieren</string>
+    <string name="manage_categories">Kategorien verwalten</string>
+    <string name="currency_label">Währung</string>
+    <string name="date_hint">Datum</string>
+    <string name="select_date">Datum auswählen</string>
+    <string name="select_date_range">Zeitraum auswählen</string>
+    <string name="date_from">Von</string>
+    <string name="date_to">Bis</string>
+
+    <!-- Manage Categories Screen -->
+    <string name="manage_categories_title">Kategorien verwalten</string>
+    <string name="new_category_hint">Neuer Kategoriename</string>
+    <string name="add">Hinzufügen</string>
+    <string name="manage">Verwalten</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="currency_settings">Währungseinstellungen</string>
+    <string name="default_currency">Standardwährung</string>
+    <string name="favorite_currencies">Favoritenwährungen</string>
+    <string name="my_currencies">Meine Währungen</string>
+    <string name="add_currency">Währung hinzufügen</string>
+    <string name="edit_currencies">Bearbeiten</string>
+    <string name="select_currency">Währung auswählen</string>
+    <string name="language_settings">Spracheinstellungen</string>
+    <string name="language_hint">Sprache in den Geräteeinstellungen ändern</string>
+    <string name="search_currency_hint">Währung suchen</string>
+
+    <string name="delete_category_title">Kategorie löschen?</string>
+    <string name="delete_category_message">Möchten Sie \'%1$s\' wirklich löschen? Vorhandene Transaktionen werden NICHT gelöscht.</string>
+    <string name="delete_category_message_with_count">Diese Kategorie wird in %1$d Transaktionen verwendet. Das Löschen behält historische Daten bei, entfernt sie jedoch aus Ihrer Liste.</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="system_default">Systemstandard</string>
+    <string name="theme_settings">Design</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="color_theme_settings">Farbdesign</string>
+    <string name="color_theme_green">Grün</string>
+    <string name="color_theme_blue">Blau</string>
+    <string name="color_theme_purple">Lila</string>
+    <string name="color_theme_orange">Orange</string>
+    <string name="color_theme_red">Rot</string>
+    <string name="color_theme_grey">Grau</string>
+    <string name="app_version">Version %s</string>
+    <string name="select_color_theme">Farbdesign auswählen</string>
+
+    <!-- Currency Names -->
+    <string name="currency_usd">US-Dollar</string>
+    <string name="currency_eur">Euro</string>
+    <string name="currency_try">Türkische Lira</string>
+    <string name="currency_sar">Saudi-Riyal</string>
+    <string name="currency_aed">VAE-Dirham</string>
+    <string name="currency_syp">Syrisches Pfund</string>
+    <string name="currency_gbp">Britisches Pfund</string>
+    <string name="currency_jpy">Japanischer Yen</string>
+    <string name="currency_usd_code">USD</string>
+
+    <!-- Default Categories - Expense -->
+    <string name="category_food">Essen</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_rent">Miete</string>
+    <string name="category_bills">Rechnungen</string>
+    <string name="category_entertainment">Unterhaltung</string>
+    <string name="category_shopping">Einkaufen</string>
+    <string name="category_health">Gesundheit</string>
+    <string name="category_education">Bildung</string>
+    <string name="category_general">Allgemein</string>
+
+    <!-- Default Categories - Income -->
+    <string name="category_salary">Gehalt</string>
+    <string name="category_freelance">Freiberuflich</string>
+    <string name="category_business">Geschäft</string>
+    <string name="category_investment">Investition</string>
+    <string name="category_gift">Geschenk</string>
+    <string name="category_other">Sonstiges</string>
+
+    <!-- Validation Messages -->
+    <string name="error_empty_description">Beschreibung darf nicht leer sein</string>
+    <string name="error_empty_amount">Betrag darf nicht leer sein</string>
+    <string name="error_invalid_amount">Bitte geben Sie einen gültigen Betrag ein</string>
+    <string name="error_select_category">Bitte wählen Sie eine Kategorie aus</string>
+    <string name="error_category_exists">Kategorie existiert bereits</string>
+
+    <!-- Data Management -->
+    <string name="data_management">Datenverwaltung</string>
+    <string name="backup_data">Daten sichern</string>
+    <string name="restore_data">Daten wiederherstellen</string>
+    <string name="backup_success">Sicherung erfolgreich abgeschlossen</string>
+    <string name="backup_error">Sicherung fehlgeschlagen. Bitte versuchen Sie es erneut.</string>
+    <string name="restore_success">Daten erfolgreich wiederhergestellt</string>
+    <string name="restore_error">Wiederherstellung fehlgeschlagen. Bitte überprüfen Sie die Datei und versuchen Sie es erneut.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Überspringen</string>
+    <string name="onboarding_next">Weiter</string>
+    <string name="onboarding_get_started">Loslegen</string>
+    <string name="onboarding_title_1">Verfolgen Sie Ihr Geld</string>
+    <string name="onboarding_desc_1">Fügen Sie schnell Einnahmen und Ausgaben hinzu.\nSehen Sie Ihr Guthaben sofort aktualisiert.</string>
+    <string name="onboarding_title_2">Mehrere Währungen</string>
+    <string name="onboarding_desc_2">Unterstützung für über 150 Weltwährungen.\nPerfekt, wenn Sie reisen oder im Ausland arbeiten.</string>
+    <string name="onboarding_title_3">Intelligente Kategorien</string>
+    <string name="onboarding_desc_3">Organisieren Sie Transaktionen nach Kategorie.\nFinden Sie alles mit leistungsstarker Suche.</string>
+    <string name="onboarding_title_4">Bereit zu starten?</string>
+    <string name="onboarding_desc_4">Ihre Daten bleiben auf diesem Gerät.\nTippen Sie unten, um Ihre erste Transaktion hinzuzufügen.</string>
+    <string name="press_back_again_to_exit">Drücken Sie erneut Zurück, um zu beenden</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_description">Tägliche Erinnerungen zum Verfolgen Ihrer Ausgaben</string>
+    <string name="notification_reminder_title">Verfolgen Sie Ihre Ausgaben</string>
+    <string name="notification_reminder_message">Vergessen Sie nicht, die heutigen Transaktionen zu protokollieren!</string>
+    
+    <!-- Reminders Settings -->
+    <string name="reminders_settings">Erinnerungen</string>
+    <string name="reminder_enabled">Tägliche Erinnerung</string>
+    <string name="reminder_time">Erinnerungszeit</string>
+    <string name="reminder_days">Aktive Tage</string>
+    <string name="day_monday">Mo</string>
+    <string name="day_tuesday">Di</string>
+    <string name="day_wednesday">Mi</string>
+    <string name="day_thursday">Do</string>
+    <string name="day_friday">Fr</string>
+    <string name="day_saturday">Sa</string>
+    <string name="day_sunday">So</string>
+    <string name="notification_permission_required">Benachrichtigungsberechtigung ist erforderlich, um Erinnerungen zu aktivieren</string>
+</resources>

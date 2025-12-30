@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Finly</string>
+
+    <!-- Home Screen -->
+    <string name="dashboard_title">FiNLY</string>
+    <string name="add_transaction">Aggiungi transazione</string>
+    <string name="total_balance">Saldo totale</string>
+    <string name="income_label">Entrate</string>
+    <string name="expense_label">Spese</string>
+    <string name="recent_transactions">Transazioni recenti</string>
+    <string name="delete">Elimina</string>
+    <string name="no_transactions_title">Nessuna transazione ancora</string>
+    <string name="search_transactions_hint">Cerca transazioni</string>
+    <string name="filter_transactions_title">Filtra transazioni</string>
+    <string name="filter_type">Tipo</string>
+    <string name="filter_categories">Categorie</string>
+    <string name="filter_date_range">Intervallo di date</string>
+    <string name="clear_all">Cancella tutto</string>
+    <string name="apply_results">Applica risultati</string>
+    <string name="no_currencies_found">Nessuna valuta trovata</string>
+    <string name="sort_by">Ordina per</string>
+    <string name="sort_newest">Più recenti</string>
+    <string name="sort_oldest">Più vecchie</string>
+    <string name="sort_highest">Importo più alto</string>
+    <string name="sort_lowest">Importo più basso</string>
+    <string name="title_oldest_transactions">Transazioni più vecchie</string>
+    <string name="title_highest_amount">Importo più alto</string>
+    <string name="title_lowest_amount">Importo più basso</string>
+
+    <!-- Add Transaction Screen -->
+    <string name="add_transaction_title">Aggiungi transazione</string>
+    <string name="edit_transaction_title">Modifica transazione</string>
+    <string name="back">Indietro</string>
+    <string name="description_hint">Descrizione</string>
+    <string name="amount_hint">Importo</string>
+    <string name="category_hint">Categoria</string>
+    <string name="no_categories_found">Nessuna categoria trovata</string>
+    <string name="save_transaction">Salva transazione</string>
+    <string name="update_transaction">Aggiorna transazione</string>
+    <string name="manage_categories">Gestisci categorie</string>
+    <string name="currency_label">Valuta</string>
+    <string name="date_hint">Data</string>
+    <string name="select_date">Seleziona data</string>
+    <string name="select_date_range">Seleziona intervallo di date</string>
+    <string name="date_from">Da</string>
+    <string name="date_to">A</string>
+
+    <!-- Manage Categories Screen -->
+    <string name="manage_categories_title">Gestisci categorie</string>
+    <string name="new_category_hint">Nome nuova categoria</string>
+    <string name="add">Aggiungi</string>
+    <string name="manage">Gestisci</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Impostazioni</string>
+    <string name="currency_settings">Impostazioni valuta</string>
+    <string name="default_currency">Valuta predefinita</string>
+    <string name="favorite_currencies">Valute preferite</string>
+    <string name="my_currencies">Le mie valute</string>
+    <string name="add_currency">Aggiungi valuta</string>
+    <string name="edit_currencies">Modifica</string>
+    <string name="select_currency">Seleziona valuta</string>
+    <string name="language_settings">Impostazioni lingua</string>
+    <string name="language_hint">Cambia lingua nelle impostazioni del dispositivo</string>
+    <string name="search_currency_hint">Cerca valuta</string>
+
+    <string name="delete_category_title">Eliminare categoria?</string>
+    <string name="delete_category_message">Sei sicuro di voler eliminare \'%1$s\'? Le transazioni esistenti NON verranno eliminate.</string>
+    <string name="delete_category_message_with_count">Questa categoria è utilizzata in %1$d transazioni. Eliminarla manterrà i dati storici ma la rimuoverà dalla tua lista.</string>
+    <string name="cancel">Annulla</string>
+    <string name="system_default">Predefinito di sistema</string>
+    <string name="theme_settings">Tema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="color_theme_settings">Tema colore</string>
+    <string name="color_theme_green">Verde</string>
+    <string name="color_theme_blue">Blu</string>
+    <string name="color_theme_purple">Viola</string>
+    <string name="color_theme_orange">Arancione</string>
+    <string name="color_theme_red">Rosso</string>
+    <string name="color_theme_grey">Grigio</string>
+    <string name="app_version">Versione %s</string>
+    <string name="select_color_theme">Seleziona tema colore</string>
+
+    <!-- Currency Names -->
+    <string name="currency_usd">Dollaro statunitense</string>
+    <string name="currency_eur">Euro</string>
+    <string name="currency_try">Lira turca</string>
+    <string name="currency_sar">Riyal saudita</string>
+    <string name="currency_aed">Dirham degli Emirati</string>
+    <string name="currency_syp">Lira siriana</string>
+    <string name="currency_gbp">Sterlina britannica</string>
+    <string name="currency_jpy">Yen giapponese</string>
+    <string name="currency_usd_code">USD</string>
+
+    <!-- Default Categories - Expense -->
+    <string name="category_food">Cibo</string>
+    <string name="category_transport">Trasporti</string>
+    <string name="category_rent">Affitto</string>
+    <string name="category_bills">Bollette</string>
+    <string name="category_entertainment">Intrattenimento</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_health">Salute</string>
+    <string name="category_education">Istruzione</string>
+    <string name="category_general">Generale</string>
+
+    <!-- Default Categories - Income -->
+    <string name="category_salary">Stipendio</string>
+    <string name="category_freelance">Freelance</string>
+    <string name="category_business">Affari</string>
+    <string name="category_investment">Investimento</string>
+    <string name="category_gift">Regalo</string>
+    <string name="category_other">Altro</string>
+
+    <!-- Validation Messages -->
+    <string name="error_empty_description">La descrizione non può essere vuota</string>
+    <string name="error_empty_amount">L\'importo non può essere vuoto</string>
+    <string name="error_invalid_amount">Inserisci un importo valido</string>
+    <string name="error_select_category">Seleziona una categoria</string>
+    <string name="error_category_exists">La categoria esiste già</string>
+
+    <!-- Data Management -->
+    <string name="data_management">Gestione dati</string>
+    <string name="backup_data">Backup dati</string>
+    <string name="restore_data">Ripristina dati</string>
+    <string name="backup_success">Backup completato con successo</string>
+    <string name="backup_error">Backup fallito. Riprova.</string>
+    <string name="restore_success">Dati ripristinati con successo</string>
+    <string name="restore_error">Ripristino fallito. Controlla il file e riprova.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Salta</string>
+    <string name="onboarding_next">Avanti</string>
+    <string name="onboarding_get_started">Inizia</string>
+    <string name="onboarding_title_1">Traccia il tuo denaro</string>
+    <string name="onboarding_desc_1">Aggiungi entrate e spese rapidamente.\nVedi il tuo saldo aggiornarsi istantaneamente.</string>
+    <string name="onboarding_title_2">Valute multiple</string>
+    <string name="onboarding_desc_2">Supporto per oltre 150 valute mondiali.\nPerfetto se viaggi o lavori all\'estero.</string>
+    <string name="onboarding_title_3">Categorie intelligenti</string>
+    <string name="onboarding_desc_3">Organizza le transazioni per categoria.\nTrova qualsiasi cosa con una ricerca potente.</string>
+    <string name="onboarding_title_4">Pronto per iniziare?</string>
+    <string name="onboarding_desc_4">I tuoi dati rimangono su questo dispositivo.\nTocca qui sotto per aggiungere la tua prima transazione.</string>
+    <string name="press_back_again_to_exit">Premi di nuovo indietro per uscire</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_description">Promemoria giornalieri per tracciare le tue spese</string>
+    <string name="notification_reminder_title">Traccia le tue spese</string>
+    <string name="notification_reminder_message">Non dimenticare di registrare le transazioni di oggi!</string>
+    
+    <!-- Reminders Settings -->
+    <string name="reminders_settings">Promemoria</string>
+    <string name="reminder_enabled">Promemoria giornaliero</string>
+    <string name="reminder_time">Ora promemoria</string>
+    <string name="reminder_days">Giorni attivi</string>
+    <string name="day_monday">Lun</string>
+    <string name="day_tuesday">Mar</string>
+    <string name="day_wednesday">Mer</string>
+    <string name="day_thursday">Gio</string>
+    <string name="day_friday">Ven</string>
+    <string name="day_saturday">Sab</string>
+    <string name="day_sunday">Dom</string>
+    <string name="notification_permission_required">È richiesta l\'autorizzazione per le notifiche per abilitare i promemoria</string>
+</resources>

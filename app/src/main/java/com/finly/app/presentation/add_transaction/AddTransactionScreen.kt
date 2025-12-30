@@ -1,5 +1,6 @@
 package com.finly.app.presentation.add_transaction
 
+import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -62,15 +64,21 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
 import com.finly.app.common.CurrencyConstants
+import com.finly.app.common.DateUtils
+import com.finly.app.common.ForceHideSystemBarsInLandscape
 import com.finly.app.common.clearFocusOnTap
 import com.finly.app.common.getLocalizedCategoryName
 import com.finly.app.domain.model.Category
@@ -78,6 +86,7 @@ import com.finly.app.domain.model.Currency
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.presentation.manage_categories.ManageCategoriesSheet
 import com.finly.app.presentation.settings.CurrencySelectionSheet
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -98,15 +107,15 @@ fun AddTransactionScreen(
     val amountFocusRequester = remember { FocusRequester() }
     val descriptionFocusRequester = remember { FocusRequester() }
 
-    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
-    val isLandscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     
     var currentFocusedField by remember { mutableStateOf(FocusedField.NONE) }
 
     LaunchedEffect(Unit) {
         if (!state.isEditing && !isLandscape) {
             // Small delay to ensure composition is ready
-            kotlinx.coroutines.delay(100)
+            delay(100)
             amountFocusRequester.requestFocus()
         }
     }
@@ -116,7 +125,7 @@ fun AddTransactionScreen(
             onDismissRequest = { showManageCategoriesSheet = false },
             sheetState = sheetState
         ) {
-            com.finly.app.common.ForceHideSystemBarsInLandscape()
+            ForceHideSystemBarsInLandscape()
             // We can reuse the existing View Model or a new one. 
             // Since it's a separate feature, hiltViewModel() will give a fresh scoped one
             // unless we scope it to a navigation graph, but since we are in a sheet,
@@ -132,7 +141,7 @@ fun AddTransactionScreen(
             onDismissRequest = { showCurrencySheet = false },
             sheetState = sheetState
         ) {
-            com.finly.app.common.ForceHideSystemBarsInLandscape()
+            ForceHideSystemBarsInLandscape()
             CurrencySelectionSheet(
                 allCurrencies = CurrencyConstants.supportedCurrencies,
                 // We want to show which ones are currently "available" (favorites) as selected
@@ -201,7 +210,7 @@ fun AddTransactionScreen(
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
                             contentDescription = stringResource(R.string.back),
-                            modifier = Modifier.scale(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1f else 1f, 1f)
+                            modifier = Modifier.scale(if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f, 1f)
                         )
                     }
                 },
@@ -332,7 +341,7 @@ fun AddTransactionScreen(
 
                     // Row 3: Date Picker
                     OutlinedTextField(
-                        value = com.finly.app.common.DateUtils.formatDatePickerDate(state.selectedDate),
+                        value = DateUtils.formatDatePickerDate(state.selectedDate),
                         onValueChange = {},
                         label = { Text(stringResource(R.string.date_hint)) },
                         modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true },
@@ -355,7 +364,8 @@ fun AddTransactionScreen(
                     // Save Button
                     Button(
                         onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction(currentFocusedField)) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !state.isSaving
                     ) {
                         Text(if (state.isEditing) stringResource(R.string.update_transaction) else stringResource(R.string.save_transaction))
                     }
@@ -454,7 +464,7 @@ fun AddTransactionScreen(
 
                     // Date Picker
                     OutlinedTextField(
-                        value = com.finly.app.common.DateUtils.formatDatePickerDate(state.selectedDate),
+                        value = DateUtils.formatDatePickerDate(state.selectedDate),
                         onValueChange = {},
                         label = { Text(stringResource(R.string.date_hint)) },
                         modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true },
@@ -478,7 +488,8 @@ fun AddTransactionScreen(
 
                     Button(
                         onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction(currentFocusedField)) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !state.isSaving
                     ) {
                         Text(if (state.isEditing) stringResource(R.string.update_transaction) else stringResource(R.string.save_transaction))
                     }
@@ -503,7 +514,7 @@ fun TransactionTypeSegmentedControl(
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp),
-        shape = androidx.compose.foundation.shape.CircleShape,
+        shape = CircleShape,
         border = BorderStroke(1.dp, borderColor),
         color = unselectedColor
     ) {
@@ -524,7 +535,7 @@ fun TransactionTypeSegmentedControl(
                     text = stringResource(R.string.income_label).uppercase(),
                     style = MaterialTheme.typography.labelLarge,
                     color = if (isIncome) onSelectedColor else onUnselectedColor,
-                    fontWeight = if (isIncome) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal
+                    fontWeight = if (isIncome) FontWeight.Bold else FontWeight.Normal
                 )
             }
 
@@ -550,7 +561,7 @@ fun TransactionTypeSegmentedControl(
                     text = stringResource(R.string.expense_label).uppercase(),
                     style = MaterialTheme.typography.labelLarge,
                     color = if (isExpense) onSelectedColor else onUnselectedColor,
-                    fontWeight = if (isExpense) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal
+                    fontWeight = if (isExpense) FontWeight.Bold else FontWeight.Normal
                 )
             }
         }

@@ -1,5 +1,8 @@
 package com.finly.app.presentation.home
 
+import android.app.Activity
+import android.content.res.Configuration
+import android.widget.Toast
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -14,7 +17,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -22,14 +24,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.delay
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -76,23 +78,33 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
+import com.finly.app.common.AppConfig
 import com.finly.app.common.CurrencyConstants
 import com.finly.app.common.CurrencyFormatter
+import com.finly.app.common.DateUtils
+import com.finly.app.common.ForceHideSystemBarsInLandscape
 import com.finly.app.common.clearFocusOnTap
+import com.finly.app.common.getLocalizedCategoryName
 import com.finly.app.domain.model.SortOption
+import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.presentation.home.components.TransactionItem
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Returns a localized string for the given transaction type.
@@ -120,18 +132,18 @@ fun HomeScreen(
     var showSortSheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val focusManager = LocalFocusManager.current
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var doubleBackToExitPressedOnce by remember { mutableStateOf(false) }
 
-    androidx.activity.compose.BackHandler {
+    androidx.activity.compose.BackHandler(enabled = AppConfig.enableDoubleBackToExit) {
         if (doubleBackToExitPressedOnce) {
-            (context as? android.app.Activity)?.finish()
+            (context as? Activity)?.finish()
         } else {
             doubleBackToExitPressedOnce = true
-            android.widget.Toast.makeText(context, R.string.press_back_again_to_exit, android.widget.Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.press_back_again_to_exit, Toast.LENGTH_SHORT).show()
             scope.launch {
-                kotlinx.coroutines.delay(2000)
+                delay(2000)
                 doubleBackToExitPressedOnce = false
             }
         }
@@ -142,7 +154,7 @@ fun HomeScreen(
             onDismissRequest = { showFilterSheet = false },
             sheetState = sheetState
         ) {
-            com.finly.app.common.ForceHideSystemBarsInLandscape()
+            ForceHideSystemBarsInLandscape()
             FilterBottomSheet(
                 currentFilter = state.filterState,
                 allCategories = state.availableCategories,
@@ -159,7 +171,7 @@ fun HomeScreen(
             onDismissRequest = { showSortSheet = false },
             sheetState = sheetState
         ) {
-            com.finly.app.common.ForceHideSystemBarsInLandscape()
+            ForceHideSystemBarsInLandscape()
             SortBottomSheet(
                 currentSort = state.sortOption,
                 onSortSelected = { 
@@ -169,6 +181,10 @@ fun HomeScreen(
             )
         }
     }
+
+    // Determine orientation for conditional FAB padding
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     Scaffold(
         topBar = {
@@ -189,40 +205,44 @@ fun HomeScreen(
             )
         },
         floatingActionButton = {
-            if (isEmptyState) {
-                // Big Pulsing FAB for Empty State
-                val infiniteTransition = rememberInfiniteTransition(label = "fabPulse")
-                val scale by infiniteTransition.animateFloat(
-                    initialValue = 1f,
-                    targetValue = 1.15f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(1000, easing = LinearEasing),
-                        repeatMode = RepeatMode.Reverse
-                    ),
-                    label = "fabScale"
-                )
-
-                LargeFloatingActionButton(
-                    onClick = { onNavigateToAddTransaction(null) },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.scale(scale).navigationBarsPadding()
-                ) {
-                    Icon(
-                        Icons.Default.Add,
-                        contentDescription = stringResource(R.string.add_transaction),
-                        modifier = Modifier.size(36.dp)
+            // Hide FAB while loading
+            if (!state.isLoading) {
+                if (isEmptyState) {
+                    // Pulsing FAB for Empty State
+                    val infiniteTransition = rememberInfiniteTransition(label = "fabPulse")
+                    val scale by infiniteTransition.animateFloat(
+                        initialValue = 1f,
+                        targetValue = 1.15f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(1000, easing = LinearEasing),
+                            repeatMode = RepeatMode.Reverse
+                        ),
+                        label = "fabScale"
                     )
-                }
-            } else {
-                // Standard FAB
-                FloatingActionButton(
-                    onClick = { onNavigateToAddTransaction(null) },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.navigationBarsPadding()
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_transaction))
+
+                    FloatingActionButton(
+                        onClick = { onNavigateToAddTransaction(null) },
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier
+                            .scale(scale)
+                            .then(if (isLandscape) Modifier.navigationBarsPadding() else Modifier)
+                    ) {
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = stringResource(R.string.add_transaction)
+                        )
+                    }
+                } else {
+                    // Standard FAB
+                    FloatingActionButton(
+                        onClick = { onNavigateToAddTransaction(null) },
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        modifier = if (isLandscape) Modifier.navigationBarsPadding() else Modifier
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_transaction))
+                    }
                 }
             }
         }
@@ -233,8 +253,12 @@ fun HomeScreen(
                 .padding(paddingValues)
                 .clearFocusOnTap(focusManager)
         ) {
-            val configuration = androidx.compose.ui.platform.LocalConfiguration.current
-            val isLandscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            // Show loading indicator while data is being fetched
+            if (state.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            } else {
 
             val recentTransactionsTitle = if (isEmptyState) {
                 null
@@ -464,6 +488,7 @@ fun HomeScreen(
                     }
                 }
             }
+            } // End of loading state check
         }
     }
 }
@@ -543,7 +568,7 @@ fun ActiveFilterChips(
             InputChip(
                 selected = true,
                 onClick = { onRemoveCategory(cat) },
-                label = { Text(com.finly.app.common.getLocalizedCategoryName(cat)) },
+                label = { Text(getLocalizedCategoryName(cat)) },
                 trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
             )
         }
@@ -607,7 +632,7 @@ fun FilterBottomSheet(
                             tempFilter.categories + category
                         tempFilter = tempFilter.copy(categories = newCats)
                     },
-                    label = { Text(com.finly.app.common.getLocalizedCategoryName(category)) }
+                    label = { Text(getLocalizedCategoryName(category)) }
                 )
             }
         }
@@ -626,8 +651,8 @@ fun FilterBottomSheet(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = if (tempFilter.dateRange.first != null || tempFilter.dateRange.second != null) {
-                            val from = tempFilter.dateRange.first?.let { com.finly.app.common.DateUtils.formatDatePickerDate(it) } ?: "..."
-                            val to = tempFilter.dateRange.second?.let { com.finly.app.common.DateUtils.formatDatePickerDate(it) } ?: "..."
+                            val from = tempFilter.dateRange.first?.let { DateUtils.formatDatePickerDate(it) } ?: "..."
+                            val to = tempFilter.dateRange.second?.let { DateUtils.formatDatePickerDate(it) } ?: "..."
                             "$from - $to"
                         } else {
                             stringResource(R.string.select_date_range)
@@ -696,7 +721,7 @@ fun FilterBottomSheet(
                                     )
                                     Text(
                                         dateRangePickerState.selectedStartDateMillis?.let {
-                                            com.finly.app.common.DateUtils.formatDatePickerDate(it)
+                                            DateUtils.formatDatePickerDate(it)
                                         } ?: "...",
                                         style = MaterialTheme.typography.titleMedium
                                     )
@@ -708,7 +733,7 @@ fun FilterBottomSheet(
                                     )
                                     Text(
                                         dateRangePickerState.selectedEndDateMillis?.let {
-                                            com.finly.app.common.DateUtils.formatDatePickerDate(it)
+                                            DateUtils.formatDatePickerDate(it)
                                         } ?: "...",
                                         style = MaterialTheme.typography.titleMedium
                                     )
@@ -766,7 +791,7 @@ fun EmptyBalanceCard() {
 }
 
 fun LazyListScope.transactionListItems(
-    transactions: List<com.finly.app.domain.model.Transaction>,
+    transactions: List<Transaction>,
     onTransactionClick: (Int) -> Unit,
     itemModifier: Modifier = Modifier
 ) {

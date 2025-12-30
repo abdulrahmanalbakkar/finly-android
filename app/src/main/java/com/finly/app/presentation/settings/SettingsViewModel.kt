@@ -5,15 +5,21 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.finly.app.common.CurrencyConstants
+import com.finly.app.data.local.entity.CategoryEntity
+import com.finly.app.data.local.entity.TransactionEntity
 import com.finly.app.domain.model.BackupData
+import com.finly.app.domain.model.Currency
+import com.finly.app.domain.model.TransactionType
 import com.finly.app.domain.repository.CategoryRepository
 import com.finly.app.domain.repository.TransactionRepository
 import com.finly.app.domain.repository.UserPreferencesRepository
+import com.finly.app.worker.ReminderScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -216,5 +222,67 @@ class SettingsViewModel @Inject constructor(
     /** Clears the backup/restore status message after it's been shown. */
     fun clearBackupRestoreMessage() {
         _state.update { it.copy(backupRestoreMessage = null) }
+    }
+
+    /**
+     * Enables or disables daily reminder notifications.
+     *
+     * @param enabled True to enable reminders, false to disable.
+     * @param context Application context for scheduling/canceling work.
+     */
+    fun setReminderEnabled(enabled: Boolean, context: android.content.Context) {
+        viewModelScope.launch {
+            userPreferencesRepository.setReminderEnabled(enabled)
+            if (enabled) {
+                val prefs = userPreferencesRepository.getUserPreferences().first()
+                ReminderScheduler.scheduleReminder(
+                    context,
+                    prefs.reminderTime,
+                    prefs.reminderDays
+                )
+            } else {
+                ReminderScheduler.cancelReminder(context)
+            }
+        }
+    }
+
+    /**
+     * Sets the time for daily reminder notifications.
+     *
+     * @param time Time in 24-hour format (HH:mm).
+     * @param context Application context for rescheduling work.
+     */
+    fun setReminderTime(time: String, context: android.content.Context) {
+        viewModelScope.launch {
+            userPreferencesRepository.setReminderTime(time)
+            val prefs = userPreferencesRepository.getUserPreferences().first()
+            if (prefs.reminderEnabled) {
+                ReminderScheduler.scheduleReminder(
+                    context,
+                    time,
+                    prefs.reminderDays
+                )
+            }
+        }
+    }
+
+    /**
+     * Sets which days of the week to show reminders.
+     *
+     * @param days Set of day numbers where 1=Monday, 7=Sunday.
+     * @param context Application context for rescheduling work.
+     */
+    fun setReminderDays(days: Set<Int>, context: android.content.Context) {
+        viewModelScope.launch {
+            userPreferencesRepository.setReminderDays(days)
+            val prefs = userPreferencesRepository.getUserPreferences().first()
+            if (prefs.reminderEnabled) {
+                ReminderScheduler.scheduleReminder(
+                    context,
+                    prefs.reminderTime,
+                    days
+                )
+            }
+        }
     }
 }

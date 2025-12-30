@@ -143,4 +143,23 @@
     <string name="onboarding_title_4">Prêt à Commencer ?</string>
     <string name="onboarding_desc_4">Vos données restent sur cet appareil.\nAppuyez ci-dessous pour ajouter votre première transaction.</string>
     <string name="press_back_again_to_exit">Appuyez encore une fois pour quitter</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_description">Rappels quotidiens pour suivre vos dépenses</string>
+    <string name="notification_reminder_title">Suivez vos dépenses</string>
+    <string name="notification_reminder_message">N\'oubliez pas d\'enregistrer les transactions d\'aujourd\'hui!</string>
+    
+    <!-- Reminders Settings -->
+    <string name="reminders_settings">Rappels</string>
+    <string name="reminder_enabled">Rappel quotidien</string>
+    <string name="reminder_time">Heure du rappel</string>
+    <string name="reminder_days">Jours actifs</string>
+    <string name="day_monday">Lun</string>
+    <string name="day_tuesday">Mar</string>
+    <string name="day_wednesday">Mer</string>
+    <string name="day_thursday">Jeu</string>
+    <string name="day_friday">Ven</string>
+    <string name="day_saturday">Sam</string>
+    <string name="day_sunday">Dim</string>
+    <string name="notification_permission_required">L\'autorisation de notifications est requise pour activer les rappels</string>
 </resources>

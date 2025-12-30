@@ -31,8 +31,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Provider
 import javax.inject.Singleton
 
-// Extension property for DataStore
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
+import com.finly.app.data.dataStore
+
 
 @Module
 @InstallIn(SingletonComponent::class)

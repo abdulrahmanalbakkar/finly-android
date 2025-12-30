@@ -4,10 +4,13 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +23,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -31,14 +36,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -46,13 +59,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.BuildConfig
 import com.finly.app.R
 import com.finly.app.ui.theme.*
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
+import java.util.Calendar
+import android.text.format.DateFormat
+import androidx.compose.ui.window.DialogProperties
 
-@OptIn(ExperimentalMaterial3Api::class)
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     onNavigateUp: () -> Unit,
@@ -60,6 +82,29 @@ fun SettingsScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+    
+    // Time picker state
+    var showTimePicker by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+
+    val languages = listOf(
+        "system" to stringResource(R.string.system_default),
+        "en" to "English",
+        "tr" to "Türkçe",
+        "ar" to "العربية",
+        "de" to "Deutsch",
+        "hi" to "हिन्दी",
+        "fr" to "Français",
+        "es" to "Español",
+        "id" to "Bahasa Indonesia",
+        "it" to "Italiano",
+        "nl" to "Nederlands",
+        "pt" to "Português",
+        "ru" to "Русский",
+        "ja" to "日本語",
+        "zh" to "中文",
+        "ko" to "한국어"
+    )
 
     // Launcher for creating a backup file
     val backupLauncher = rememberLauncherForActivityResult(
@@ -80,6 +125,19 @@ fun SettingsScreen(
             context.contentResolver.openInputStream(it)?.let { inputStream ->
                 viewModel.restoreData(inputStream)
             }
+        }
+    }
+
+    // Permission launcher for notifications
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            viewModel.setReminderEnabled(true, context)
+        } else {
+            // Permission denied
+            viewModel.setReminderEnabled(false, context)
+            Toast.makeText(context, R.string.notification_permission_required, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -266,47 +324,171 @@ fun SettingsScreen(
 
                     item {
                         Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showLanguageDialog = true },
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .padding(16.dp)
+                                    .fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.language_settings),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+
+                                val currentLanguageName = languages.find { it.first == state.userPreferences.languageCode }?.second
+                                    ?: stringResource(R.string.system_default)
+
+                                Text(
+                                    text = currentLanguageName,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+
+                    // Reminders Section
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.reminders_settings),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+
+                    item {
+                        Card(
                             modifier = Modifier.fillMaxWidth(),
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
-                                val languages = listOf(
-                                    "system" to stringResource(R.string.system_default),
-                                    "en" to "English",
-                                    "tr" to "Türkçe",
-                                    "ar" to "العربية",
-                                    "hi" to "हिन्दी",
-                                    "fr" to "Français",
-                                    "es" to "Español",
-                                    "pt" to "Português",
-                                    "ru" to "Русский",
-                                    "ja" to "日本語",
-                                    "zh" to "中文",
-                                    "ko" to "한국어"
-                                )
+                                // Reminder Toggle
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.reminder_enabled),
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                    androidx.compose.material3.Switch(
+                                        checked = state.userPreferences.reminderEnabled,
+                                        onCheckedChange = { enabled ->
+                                            if (enabled) {
+                                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                                    if (ContextCompat.checkSelfPermission(
+                                                            context,
+                                                            Manifest.permission.POST_NOTIFICATIONS
+                                                        ) == PackageManager.PERMISSION_GRANTED
+                                                    ) {
+                                                        viewModel.setReminderEnabled(true, context)
+                                                    } else {
+                                                        // Request permission
+                                                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                                    }
+                                                } else {
+                                                    viewModel.setReminderEnabled(true, context)
+                                                }
+                                            } else {
+                                                viewModel.setReminderEnabled(false, context)
+                                            }
+                                        }
+                                    )
+                                }
 
-                                languages.forEach { (code, name) ->
-                                    Row(
+                                if (state.userPreferences.reminderEnabled) {
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    // Reminder Time
+                                    Text(
+                                        text = stringResource(R.string.reminder_time),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    OutlinedCard(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .selectable(
-                                                selected = state.userPreferences.languageCode == code,
-                                                onClick = { viewModel.setLanguage(code) },
-                                                role = Role.RadioButton
-                                            )
-                                            .padding(vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
+                                            .clickable { showTimePicker = true }
                                     ) {
-                                        RadioButton(
-                                            selected = state.userPreferences.languageCode == code,
-                                            onClick = null // Handled by Row selectable
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
+                                        // Format time for display
+                                        val timeParts = state.userPreferences.reminderTime.split(":")
+                                        val hour = timeParts[0].toIntOrNull() ?: 20
+                                        val minute = timeParts[1].toIntOrNull() ?: 0
+                                        
+                                        val calendar = Calendar.getInstance().apply {
+                                            set(Calendar.HOUR_OF_DAY, hour)
+                                            set(Calendar.MINUTE, minute)
+                                        }
+                                        val formattedTime = DateFormat.getTimeFormat(context).format(calendar.time)
+
                                         Text(
-                                            text = name,
-                                            style = MaterialTheme.typography.bodyLarge
+                                            text = formattedTime,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            modifier = Modifier.padding(16.dp)
                                         )
+                                    }
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    // Active Days
+                                    Text(
+                                        text = stringResource(R.string.reminder_days),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    
+                                    // Day chips
+                                    FlowRow(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        val days = listOf(
+                                            1 to R.string.day_monday,
+                                            2 to R.string.day_tuesday,
+                                            3 to R.string.day_wednesday,
+                                            4 to R.string.day_thursday,
+                                            5 to R.string.day_friday,
+                                            6 to R.string.day_saturday,
+                                            7 to R.string.day_sunday
+                                        )
+                                        
+                                        days.forEach { (dayNum, dayStringRes) ->
+                                            androidx.compose.material3.FilterChip(
+                                                selected = state.userPreferences.reminderDays.contains(dayNum),
+                                                onClick = {
+                                                    val newDays = if (state.userPreferences.reminderDays.contains(dayNum)) {
+                                                        state.userPreferences.reminderDays - dayNum
+                                                    } else {
+                                                        state.userPreferences.reminderDays + dayNum
+                                                    }
+                                                    if (newDays.isNotEmpty()) {
+                                                        viewModel.setReminderDays(newDays, context)
+                                                    }
+                                                },
+                                                colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                                ),
+                                                label = {
+                                                    Text(
+                                                        text = stringResource(dayStringRes),
+                                                        style = MaterialTheme.typography.labelSmall
+                                                    )
+                                                }
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -370,5 +552,99 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+    
+    // Language Selection Dialog
+    if (showLanguageDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showLanguageDialog = false },
+            confirmButton = {
+                TextButton(onClick = { showLanguageDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+            title = { Text(stringResource(R.string.language_settings)) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    languages.forEach { (code, name) ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = state.userPreferences.languageCode == code,
+                                    onClick = {
+                                        viewModel.setLanguage(code)
+                                        showLanguageDialog = false
+                                    },
+                                    role = Role.RadioButton
+                                )
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = state.userPreferences.languageCode == code,
+                                onClick = null
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
+                    }
+                }
+            }
+        )
+    }
+
+    // Time Picker Dialog
+    if (showTimePicker) {
+        val timeParts = state.userPreferences.reminderTime.split(":")
+        val initialHour = timeParts[0].toIntOrNull() ?: 20
+        val initialMinute = timeParts[1].toIntOrNull() ?: 0
+        
+        val timePickerState = rememberTimePickerState(
+            initialHour = initialHour,
+            initialMinute = initialMinute,
+            is24Hour = DateFormat.is24HourFormat(context)
+        )
+        
+        androidx.compose.material3.AlertDialog(
+            modifier = Modifier.fillMaxWidth(0.95f),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+            onDismissRequest = { showTimePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val hour = timePickerState.hour.toString().padStart(2, '0')
+                        val minute = timePickerState.minute.toString().padStart(2, '0')
+                        viewModel.setReminderTime("$hour:$minute", context)
+                        showTimePicker = false
+                    }
+                ) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTimePicker = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = stringResource(R.string.reminder_time),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    )
+                    TimePicker(state = timePickerState)
+                }
+            }
+        )
     }
 }

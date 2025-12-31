@@ -70,4 +70,11 @@ interface CategoryRepository {
      * @param categories List of categories to insert.
      */
     suspend fun insertAll(categories: List<Category>)
+
+    /**
+     *  Returns the highest sortOrder for a given category type.
+     *
+     * @param type TransactionType.INCOME or TransactionType.EXPENSE.
+     */
+    suspend fun getMaxSortOrder(type: TransactionType): Int?
 }

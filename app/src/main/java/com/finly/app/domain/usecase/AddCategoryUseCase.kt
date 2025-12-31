@@ -23,6 +23,17 @@ class AddCategoryUseCase @Inject constructor(
      */
     suspend operator fun invoke(category: Category) {
         if (category.name.isBlank()) return
-        repository.insertCategory(category)
+        
+        // New user categories appear at the top (highest sort order).
+        // Default categories have negative sort orders.
+        // If no user categories exist, start at 1 to keep them strictly separated from negative defaults.
+        val maxSortOrder = repository.getMaxSortOrder(category.type)
+        val newSortOrder = if (maxSortOrder == null || maxSortOrder < 0) {
+            1
+        } else {
+            maxSortOrder + 1
+        }
+
+        repository.insertCategory(category.copy(sortOrder = newSortOrder))
     }
 }

@@ -39,4 +39,8 @@ class CategoryRepositoryImpl @Inject constructor(
     override suspend fun insertAll(categories: List<Category>) {
         dao.insertAll(categories.map { it.toEntity() })
     }
+
+    override suspend fun getMaxSortOrder(type: TransactionType): Int? {
+        return dao.getMaxSortOrder(type.name)
+    }
 }

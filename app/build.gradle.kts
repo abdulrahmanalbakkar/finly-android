@@ -13,7 +13,7 @@ android {
 
 
     defaultConfig {
-        applicationId = "com.finly.app"
+        applicationId = "com.finly.finance"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

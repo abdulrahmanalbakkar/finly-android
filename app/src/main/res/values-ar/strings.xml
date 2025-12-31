@@ -50,6 +50,9 @@
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">إدارة الفئات</string>
     <string name="new_category_hint">اسم الفئة الجديدة</string>
+    <string name="edit_category_title">تعديل الفئة</string>
+    <string name="category_name">اسم الفئة</string>
+    <string name="save">حفظ</string>
     <string name="add">إضافة</string>
     <string name="manage">إدارة</string>
 

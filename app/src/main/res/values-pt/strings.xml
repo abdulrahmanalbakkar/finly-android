@@ -50,6 +50,9 @@
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">Gerenciar Categorias</string>
     <string name="new_category_hint">Nome da Nova Categoria</string>
+    <string name="edit_category_title">Editar Categoria</string>
+    <string name="category_name">Nome da Categoria</string>
+    <string name="save">Salvar</string>
     <string name="add">Adicionar</string>
     <string name="manage">Gerenciar</string>
 

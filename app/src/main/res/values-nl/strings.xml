@@ -50,6 +50,9 @@
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">Categorieën beheren</string>
     <string name="new_category_hint">Nieuwe categorienaam</string>
+    <string name="edit_category_title">Categorie bewerken</string>
+    <string name="category_name">Categorienaam</string>
+    <string name="save">Opslaan</string>
     <string name="add">Toevoegen</string>
     <string name="manage">Beheren</string>
 

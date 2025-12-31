@@ -50,6 +50,9 @@
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">Kategorileri Yönet</string>
     <string name="new_category_hint">Yeni Kategori Adı</string>
+    <string name="edit_category_title">Kategoriyi Düzenle</string>
+    <string name="category_name">Kategori Adı</string>
+    <string name="save">Kaydet</string>
     <string name="add">Ekle</string>
     <string name="manage">Yönet</string>
 

@@ -50,6 +50,9 @@
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">管理类别</string>
     <string name="new_category_hint">新类别名称</string>
+    <string name="edit_category_title">编辑类别</string>
+    <string name="category_name">类别名称</string>
+    <string name="save">保存</string>
     <string name="add">添加</string>
     <string name="manage">管理</string>
 
@@ -145,21 +148,21 @@
     <string name="press_back_again_to_exit">再按一次返回键退出</string>
 
     <!-- Notifications -->
-    <string name="notification_channel_description">Daily reminders to track your expenses</string>
-    <string name="notification_reminder_title">Track your expenses</string>
-    <string name="notification_reminder_message">Don\'t forget to log today\'s transactions!</string>
+    <string name="notification_channel_description">记录日常支出的每日提醒</string>
+    <string name="notification_reminder_title">记录您的支出</string>
+    <string name="notification_reminder_message">别忘了记录今天的交易！</string>
     
     <!-- Reminders Settings -->
-    <string name="reminders_settings">Reminders</string>
-    <string name="reminder_enabled">Daily reminder</string>
-    <string name="reminder_time">Reminder time</string>
-    <string name="reminder_days">Active days</string>
-    <string name="day_monday">Mon</string>
-    <string name="day_tuesday">Tue</string>
-    <string name="day_wednesday">Wed</string>
-    <string name="day_thursday">Thu</string>
-    <string name="day_friday">Fri</string>
-    <string name="day_saturday">Sat</string>
+    <string name="reminders_settings">提醒</string>
+    <string name="reminder_enabled">每日提醒</string>
+    <string name="reminder_time">提醒时间</string>
+    <string name="reminder_days">活跃日</string>
+    <string name="day_monday">周一</string>
+    <string name="day_tuesday">周二</string>
+    <string name="day_wednesday">周三</string>
+    <string name="day_thursday">周四</string>
+    <string name="day_friday">周五</string>
+    <string name="day_saturday">周六</string>
     <string name="day_sunday">周日</string>
     <string name="notification_permission_required">启用提醒需要通知权限</string>
 </resources>

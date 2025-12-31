@@ -50,6 +50,9 @@
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">カテゴリー管理</string>
     <string name="new_category_hint">新しいカテゴリー名</string>
+    <string name="edit_category_title">カテゴリーを編集</string>
+    <string name="category_name">カテゴリー名</string>
+    <string name="save">保存</string>
     <string name="add">追加</string>
     <string name="manage">管理</string>
 
@@ -145,21 +148,21 @@
     <string name="press_back_again_to_exit">終了するにはもう一度戻るを押してください</string>
 
     <!-- Notifications -->
-    <string name="notification_channel_description">Daily reminders to track your expenses</string>
-    <string name="notification_reminder_title">Track your expenses</string>
-    <string name="notification_reminder_message">Don\'t forget to log today\'s transactions!</string>
+    <string name="notification_channel_description">支出を記録するための毎日のリマインダー</string>
+    <string name="notification_reminder_title">支出を記録しましょう</string>
+    <string name="notification_reminder_message">今日の取引を記録しましょう！</string>
     
     <!-- Reminders Settings -->
-    <string name="reminders_settings">Reminders</string>
-    <string name="reminder_enabled">Daily reminder</string>
-    <string name="reminder_time">Reminder time</string>
-    <string name="reminder_days">Active days</string>
-    <string name="day_monday">Mon</string>
-    <string name="day_tuesday">Tue</string>
-    <string name="day_wednesday">Wed</string>
-    <string name="day_thursday">Thu</string>
-    <string name="day_friday">Fri</string>
-    <string name="day_saturday">Sat</string>
-    <string name="day_sunday">Sun</string>
+    <string name="reminders_settings">リマインダー</string>
+    <string name="reminder_enabled">毎日のリマインダー</string>
+    <string name="reminder_time">リマインダー時刻</string>
+    <string name="reminder_days">有効な曜日</string>
+    <string name="day_monday">月</string>
+    <string name="day_tuesday">火</string>
+    <string name="day_wednesday">水</string>
+    <string name="day_thursday">木</string>
+    <string name="day_friday">金</string>
+    <string name="day_saturday">土</string>
+    <string name="day_sunday">日</string>
     <string name="notification_permission_required">リマインダーを有効にするには通知の許可が必要です</string>
 </resources>

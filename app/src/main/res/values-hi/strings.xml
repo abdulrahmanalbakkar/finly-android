@@ -50,6 +50,9 @@
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">श्रेणियां प्रबंधित करें</string>
     <string name="new_category_hint">नई श्रेणी का नाम</string>
+    <string name="edit_category_title">श्रेणी संपादित करें</string>
+    <string name="category_name">श्रेणी का नाम</string>
+    <string name="save">सहेजें</string>
     <string name="add">जोड़ें</string>
     <string name="manage">प्रबंधित करें</string>
 
@@ -145,21 +148,21 @@
     <string name="press_back_again_to_exit">बाहर निकलने के लिए फिर से बैक दबाएं</string>
 
     <!-- Notifications -->
-    <string name="notification_channel_description">Daily reminders to track your expenses</string>
-    <string name="notification_reminder_title">Track your expenses</string>
-    <string name="notification_reminder_message">Don\'t forget to log today\'s transactions!</string>
+    <string name="notification_channel_description">आपके खर्चों को ट्रैक करने के लिए दैनिक रिमाइंडर</string>
+    <string name="notification_reminder_title">अपने खर्चों को ट्रैक करें</string>
+    <string name="notification_reminder_message">आज के लेन-देन को रिकॉर्ड करना न भूलें!</string>
     
     <!-- Reminders Settings -->
-    <string name="reminders_settings">Reminders</string>
-    <string name="reminder_enabled">Daily reminder</string>
-    <string name="reminder_time">Reminder time</string>
-    <string name="reminder_days">Active days</string>
-    <string name="day_monday">Mon</string>
-    <string name="day_tuesday">Tue</string>
-    <string name="day_wednesday">Wed</string>
-    <string name="day_thursday">Thu</string>
-    <string name="day_friday">Fri</string>
-    <string name="day_saturday">Sat</string>
+    <string name="reminders_settings">रिमाइंडर</string>
+    <string name="reminder_enabled">दैनिक रिमाइंडर</string>
+    <string name="reminder_time">रिमाइंडर समय</string>
+    <string name="reminder_days">सक्रिय दिन</string>
+    <string name="day_monday">सोम</string>
+    <string name="day_tuesday">मंगल</string>
+    <string name="day_wednesday">बुध</string>
+    <string name="day_thursday">गुरु</string>
+    <string name="day_friday">शुक्र</string>
+    <string name="day_saturday">शनि</string>
     <string name="day_sunday">रवि</string>
     <string name="notification_permission_required">रिमाइंडर सक्षम करने के लिए अधिसूचना अनुमति आवश्यक है</string>
 </resources>

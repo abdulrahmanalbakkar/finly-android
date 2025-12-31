@@ -50,6 +50,9 @@
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">Kelola Kategori</string>
     <string name="new_category_hint">Nama Kategori Baru</string>
+    <string name="edit_category_title">Edit Kategori</string>
+    <string name="category_name">Nama Kategori</string>
+    <string name="save">Simpan</string>
     <string name="add">Tambah</string>
     <string name="manage">Kelola</string>
 

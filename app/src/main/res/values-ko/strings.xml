@@ -50,6 +50,9 @@
     <!-- Manage Categories Screen -->
     <string name="manage_categories_title">카테고리 관리</string>
     <string name="new_category_hint">새 카테고리 이름</string>
+    <string name="edit_category_title">카테고리 수정</string>
+    <string name="category_name">카테고리 이름</string>
+    <string name="save">저장</string>
     <string name="add">추가</string>
     <string name="manage">관리</string>
 
@@ -145,21 +148,21 @@
     <string name="press_back_again_to_exit">종료하려면 뒤로 버튼을 한 번 더 누르세요</string>
 
     <!-- Notifications -->
-    <string name="notification_channel_description">Daily reminders to track your expenses</string>
-    <string name="notification_reminder_title">Track your expenses</string>
-    <string name="notification_reminder_message">Don\'t forget to log today\'s transactions!</string>
+    <string name="notification_channel_description">지출을 기록하는 매일 알림</string>
+    <string name="notification_reminder_title">지출을 기록하세요</string>
+    <string name="notification_reminder_message">오늘의 거래를 기록하는 것을 잊지 마세요!</string>
     
     <!-- Reminders Settings -->
-    <string name="reminders_settings">Reminders</string>
-    <string name="reminder_enabled">Daily reminder</string>
-    <string name="reminder_time">Reminder time</string>
-    <string name="reminder_days">Active days</string>
-    <string name="day_monday">Mon</string>
-    <string name="day_tuesday">Tue</string>
-    <string name="day_wednesday">Wed</string>
-    <string name="day_thursday">Thu</string>
-    <string name="day_friday">Fri</string>
-    <string name="day_saturday">Sat</string>
+    <string name="reminders_settings">알림</string>
+    <string name="reminder_enabled">매일 알림</string>
+    <string name="reminder_time">알림 시간</string>
+    <string name="reminder_days">활성 요일</string>
+    <string name="day_monday">월</string>
+    <string name="day_tuesday">화</string>
+    <string name="day_wednesday">수</string>
+    <string name="day_thursday">목</string>
+    <string name="day_friday">금</string>
+    <string name="day_saturday">토</string>
     <string name="day_sunday">일</string>
     <string name="notification_permission_required">알림을 활성화하려면 알림 권한이 필요합니다</string>
 </resources>

@@ -64,4 +64,37 @@ object CurrencyFormatter {
             maximumFractionDigits = 2
         }.format(amount)
     }
+
+    /**
+     * Formats a monetary amount with currency code and optional sign.
+     *
+     * Simpler version that uses just the currency code when the full
+     * Currency object is not available.
+     *
+     * @param amount The numeric amount to format.
+     * @param currencyCode The ISO 4217 currency code (e.g., "USD").
+     * @param showSign Whether to prepend +/- based on income/expense.
+     * @param isIncome True for income (+), false for expense (-).
+     * @return Formatted string like "+100.00 USD" or "-50.00 TRY".
+     */
+    fun formatSimple(
+        amount: Double,
+        currencyCode: String,
+        showSign: Boolean = false,
+        isIncome: Boolean = true
+    ): String {
+        val formattedAmount = NumberFormat.getNumberInstance(Locale.US).apply {
+            minimumFractionDigits = 0
+            maximumFractionDigits = 2
+        }.format(amount)
+
+        val signPrefix = when {
+            !showSign -> ""
+            isIncome -> "+"
+            else -> "-"
+        }
+
+        return "$signPrefix$formattedAmount $currencyCode"
+    }
 }
+

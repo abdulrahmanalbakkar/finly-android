@@ -18,6 +18,7 @@ import kotlinx.serialization.Serializable
  * @property type Whether this is an [TransactionType.INCOME] or [TransactionType.EXPENSE].
  * @property category The name of the category this transaction belongs to.
  * @property currencyCode ISO 4217 currency code (e.g., "USD", "EUR", "TRY").
+ * @property isDeleted Whether this transaction is soft-deleted (in trash).
  */
 @Serializable
 data class Transaction(
@@ -27,7 +28,8 @@ data class Transaction(
     val date: Long,
     val type: TransactionType,
     val category: String,
-    val currencyCode: String = "USD"
+    val currencyCode: String = "USD",
+    val isDeleted: Boolean = false
 )
 
 /**

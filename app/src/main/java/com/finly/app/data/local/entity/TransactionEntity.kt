@@ -19,6 +19,7 @@ import com.finly.app.domain.model.TransactionType
  * @property type Transaction type stored as "INCOME" or "EXPENSE".
  * @property category Category name this transaction belongs to.
  * @property currencyCode ISO 4217 currency code.
+ * @property isDeleted Whether this transaction is soft-deleted (in trash).
  */
 @Entity(tableName = "transactions")
 data class TransactionEntity(
@@ -30,7 +31,9 @@ data class TransactionEntity(
     val type: String,
     val category: String,
     @ColumnInfo(name = "currency_code", defaultValue = "USD")
-    val currencyCode: String = "USD"
+    val currencyCode: String = "USD",
+    @ColumnInfo(name = "is_deleted", defaultValue = "0")
+    val isDeleted: Boolean = false
 )
 
 /**
@@ -45,7 +48,8 @@ fun TransactionEntity.toDomain(): Transaction {
         date = date,
         type = TransactionType.valueOf(type),
         category = category,
-        currencyCode = currencyCode
+        currencyCode = currencyCode,
+        isDeleted = isDeleted
     )
 }
 
@@ -61,6 +65,7 @@ fun Transaction.toEntity(): TransactionEntity {
         date = date,
         type = type.name,
         category = category,
-        currencyCode = currencyCode
+        currencyCode = currencyCode,
+        isDeleted = isDeleted
     )
 }

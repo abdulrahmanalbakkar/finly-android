@@ -184,7 +184,7 @@ class AddTransactionViewModel @Inject constructor(
         }
     }
 
-    private fun loadCategories(type: TransactionType? = null) {
+    private fun loadCategories() {
         // We now load ALL categories and combine them
         // Cancel previous job if any
         getCategoriesJob?.cancel()
@@ -338,7 +338,7 @@ class AddTransactionViewModel @Inject constructor(
                         onNavigateUp()
                     }
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 resetSavingState()
             }
         }

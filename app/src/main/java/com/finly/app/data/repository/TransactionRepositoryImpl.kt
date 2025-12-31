@@ -47,4 +47,28 @@ class TransactionRepositoryImpl(
     override suspend fun insertAll(transactions: List<Transaction>) {
         dao.insertAll(transactions.map { it.toEntity() })
     }
+
+    // ========== Soft Delete Methods ==========
+
+    override suspend fun softDeleteTransaction(transaction: Transaction) {
+        dao.softDeleteTransaction(transaction.id)
+    }
+
+    override fun getDeletedTransactions(): Flow<List<Transaction>> {
+        return dao.getDeletedTransactions().map { entities ->
+            entities.map { it.toDomain() }
+        }
+    }
+
+    override suspend fun restoreTransaction(transaction: Transaction) {
+        dao.restoreTransaction(transaction.id)
+    }
+
+    override suspend fun permanentlyDeleteAllDeleted() {
+        dao.permanentlyDeleteAllDeleted()
+    }
+
+    override suspend fun restoreAllDeleted() {
+        dao.restoreAllDeleted()
+    }
 }

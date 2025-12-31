@@ -165,4 +165,21 @@
     <string name="day_saturday">Sat</string>
     <string name="day_sunday">Sun</string>
     <string name="notification_permission_required">Notifications permission is required to enable reminders</string>
+
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">Deleted Items</string>
+    <string name="deleted_items_empty">No deleted items</string>
+    <string name="restore">Restore</string>
+    <string name="delete_permanently">Delete Permanently</string>
+    <string name="empty_trash">Empty Trash</string>
+    <string name="restore_all">Restore All</string>
+    <string name="empty_trash_confirm_title">Empty Trash?</string>
+    <string name="empty_trash_confirm_message">This will permanently delete all items. This action cannot be undone.</string>
+    <string name="delete_permanently_confirm_title">Delete Permanently?</string>
+    <string name="delete_permanently_confirm_message">This item will be permanently deleted. This action cannot be undone.</string>
+    <string name="restore_all_confirm_message">All deleted items will be restored.</string>
+    <string name="transaction_restored">Transaction restored</string>
+    <string name="transaction_deleted_permanently">Transaction deleted permanently</string>
+    <string name="all_items_deleted">All items deleted permanently</string>
+    <string name="all_items_restored">All items restored</string>
 </resources>

@@ -28,6 +28,7 @@ import com.finly.app.common.CurrencyConstants
 import com.finly.app.common.NotificationHelper
 import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.presentation.add_transaction.AddTransactionScreen
+import com.finly.app.presentation.deleted_items.DeletedItemsScreen
 import com.finly.app.presentation.home.HomeScreen
 import com.finly.app.presentation.navigation.Screen
 import com.finly.app.presentation.onboarding.OnboardingScreen
@@ -214,6 +215,16 @@ class MainActivity : AppCompatActivity() {
                         // Route 3: Settings Screen
                         composable(route = Screen.Settings.route) {
                             SettingsScreen(
+                                onNavigateUp = { navController.navigateUp() },
+                                onNavigateToDeletedItems = {
+                                    navController.navigate(Screen.DeletedItems.route)
+                                }
+                            )
+                        }
+
+                        // Route 4: Deleted Items Screen
+                        composable(route = Screen.DeletedItems.route) {
+                            DeletedItemsScreen(
                                 onNavigateUp = { navController.navigateUp() }
                             )
                         }

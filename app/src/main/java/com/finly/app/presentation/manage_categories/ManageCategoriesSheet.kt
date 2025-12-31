@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Divider
@@ -83,6 +84,37 @@ fun ManageCategoriesSheet(
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.onEvent(ManageCategoriesEvent.CancelDeleteCategory) }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
+
+    if (state.categoryToEdit != null) {
+        AlertDialog(
+            onDismissRequest = { viewModel.onEvent(ManageCategoriesEvent.CancelEditCategory) },
+            title = { Text(stringResource(R.string.edit_category_title)) },
+            text = {
+                OutlinedTextField(
+                    value = state.editCategoryName,
+                    onValueChange = { viewModel.onEvent(ManageCategoriesEvent.EditCategoryNameChange(it)) },
+                    label = { Text(stringResource(R.string.category_name)) },
+                    singleLine = true,
+                    isError = state.editCategoryError != null,
+                    supportingText = {
+                        state.editCategoryError?.let { errorId ->
+                            Text(stringResource(errorId), color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.onEvent(ManageCategoriesEvent.ConfirmEditCategory) }) {
+                     Text(stringResource(R.string.save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.onEvent(ManageCategoriesEvent.CancelEditCategory) }) {
                     Text(stringResource(R.string.cancel))
                 }
             }
@@ -169,6 +201,9 @@ fun ManageCategoriesSheet(
                     CategoryItem(
                         category = category,
                         isDefault = category.isDefault, // This is 'system default' (protected)
+                        onEdit = {
+                            viewModel.onEvent(ManageCategoriesEvent.EditCategoryRequest(category))
+                        },
                         onDelete = {
                             viewModel.onEvent(
                                 ManageCategoriesEvent.DeleteCategoryRequest(
@@ -176,7 +211,6 @@ fun ManageCategoriesSheet(
                                 )
                             )
                         },
-
                     )
                     Divider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                 }
@@ -190,11 +224,11 @@ fun CategoryItem(
     category: Category,
     modifier: Modifier = Modifier,
     isDefault: Boolean, // System Protected
+    onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
     Row(
         modifier = modifier
-            .fillMaxWidth()
             .fillMaxWidth()
             .padding(vertical = 12.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -207,6 +241,19 @@ fun CategoryItem(
             modifier = Modifier.weight(1f)
         )
 
+        // Edit Icon
+        if (!isDefault) {
+             IconButton(onClick = onEdit) {
+                Icon(
+                    Icons.Default.Edit,
+                    contentDescription = stringResource(R.string.edit_currencies), // Reusing 'Edit'
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        } else {
+            Spacer(modifier = Modifier.size(48.dp)) // Maintain alignment
+        }
+
         // Delete Icon
         if (!isDefault) {
             IconButton(onClick = onDelete) {
@@ -217,7 +264,7 @@ fun CategoryItem(
                 )
             }
         } else {
-            Spacer(modifier = Modifier.size(48.dp)) // Maintain exact size of IconButton to ensure equal row height
+            Spacer(modifier = Modifier.size(48.dp)) // Placeholder for delete
         }
     }
 }

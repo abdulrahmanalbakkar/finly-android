@@ -10,6 +10,7 @@ import com.finly.app.domain.repository.CategoryRepository
 import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.domain.usecase.AddCategoryUseCase
 import com.finly.app.domain.usecase.DeleteCategoryUseCase
+import com.finly.app.domain.usecase.EditCategoryUseCase
 import com.finly.app.domain.usecase.GetCategoriesUseCase
 import com.finly.app.domain.usecase.GetCategoryUsageCountUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -46,6 +47,7 @@ import javax.inject.Inject
 class ManageCategoriesViewModel @Inject constructor(
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val addCategoryUseCase: AddCategoryUseCase,
+    private val editCategoryUseCase: EditCategoryUseCase,
     private val deleteCategoryUseCase: DeleteCategoryUseCase,
     private val getCategoryUsageCountUseCase: GetCategoryUsageCountUseCase,
     private val categoryRepository: CategoryRepository,
@@ -114,6 +116,26 @@ class ManageCategoriesViewModel @Inject constructor(
                     it.copy(categoryToDelete = null, categoryDeletionTransactionCount = 0) 
                 }
             }
+
+            is ManageCategoriesEvent.EditCategoryRequest -> {
+                _state.update { 
+                    it.copy(
+                        categoryToEdit = event.category,
+                        editCategoryName = event.category.name,
+                        editCategoryError = null
+                    ) 
+                }
+            }
+
+            is ManageCategoriesEvent.EditCategoryNameChange -> {
+                _state.update { it.copy(editCategoryName = event.name, editCategoryError = null) }
+            }
+
+            is ManageCategoriesEvent.ConfirmEditCategory -> confirmCategoryEdit()
+
+            is ManageCategoriesEvent.CancelEditCategory -> {
+                _state.update { it.copy(categoryToEdit = null, editCategoryName = "", editCategoryError = null) }
+            }
         }
     }
 
@@ -167,6 +189,35 @@ class ManageCategoriesViewModel @Inject constructor(
         }
     }
 
+    /** Validates and executes category renaming. */
+    private fun confirmCategoryEdit() {
+        val category = _state.value.categoryToEdit ?: return
+        val newName = _state.value.editCategoryName.trim()
+        
+        if (newName.isBlank()) return
+
+        // Check for duplicates (excluding itself)
+        val exists = _state.value.categories.any { 
+            it.id != category.id && it.name.equals(newName, ignoreCase = true) 
+        }
+        
+        if (exists) {
+            _state.update { it.copy(editCategoryError = R.string.error_category_exists) }
+            return
+        }
+
+        viewModelScope.launch {
+            editCategoryUseCase(category, newName)
+            _state.update { 
+                it.copy(
+                    categoryToEdit = null, 
+                    editCategoryName = "", 
+                    editCategoryError = null 
+                ) 
+            }
+        }
+    }
+
     /** Loads categories for the currently selected tab. */
     private fun loadCategories() {
         loadCategoriesJob?.cancel()
@@ -197,7 +248,10 @@ data class ManageCategoriesState(
     val defaultExpenseCategoryId: Int? = null,
     val categoryToDelete: Category? = null,
     val categoryDeletionTransactionCount: Int = 0,
-    val categoryNameError: Int? = null
+    val categoryNameError: Int? = null,
+    val categoryToEdit: Category? = null,
+    val editCategoryName: String = "",
+    val editCategoryError: Int? = null
 )
 
 /**
@@ -220,5 +274,18 @@ sealed class ManageCategoriesEvent {
     data object ConfirmDeleteCategory : ManageCategoriesEvent()
     
     /** User cancelled category deletion dialog. */
+    /** User cancelled category deletion dialog. */
     data object CancelDeleteCategory : ManageCategoriesEvent()
+
+    /** User requested to edit a category. */
+    data class EditCategoryRequest(val category: Category) : ManageCategoriesEvent()
+
+    /** User typed in the edit category input field. */
+    data class EditCategoryNameChange(val name: String) : ManageCategoriesEvent()
+
+    /** User confirmed category edit. */
+    data object ConfirmEditCategory : ManageCategoriesEvent()
+
+    /** User cancelled category edit. */
+    data object CancelEditCategory : ManageCategoriesEvent()
 }

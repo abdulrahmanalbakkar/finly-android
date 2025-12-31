@@ -4,6 +4,7 @@ import com.finly.app.data.local.dao.TransactionDao
 import com.finly.app.data.local.entity.toDomain
 import com.finly.app.data.local.entity.toEntity
 import com.finly.app.domain.model.Transaction
+import com.finly.app.domain.model.TransactionType
 import com.finly.app.domain.repository.TransactionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -31,8 +32,12 @@ class TransactionRepositoryImpl(
         return dao.getTransactionById(id)?.toDomain()
     }
 
-    override suspend fun getCategoryUsageCount(category: String, type: com.finly.app.domain.model.TransactionType): Int {
+    override suspend fun getCategoryUsageCount(category: String, type: TransactionType): Int {
         return dao.countTransactionsByCategory(category, type.name)
+    }
+
+    override suspend fun updateCategoryName(oldName: String, newName: String, type: TransactionType) {
+        dao.updateCategoryName(oldName, newName, type.name)
     }
 
     override suspend fun getAllTransactionsOneShot(): List<Transaction> {

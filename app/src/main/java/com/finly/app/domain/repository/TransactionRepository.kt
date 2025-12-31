@@ -62,6 +62,15 @@ interface TransactionRepository {
     suspend fun getCategoryUsageCount(category: String, type: TransactionType): Int
 
     /**
+     * Updates the category name for all transactions matching the old name.
+     *
+     * @param oldName The current category name.
+     * @param newName The new category name.
+     * @param type The transaction type.
+     */
+    suspend fun updateCategoryName(oldName: String, newName: String, type: TransactionType)
+
+    /**
      * Retrieves all transactions as a one-time snapshot.
      *
      * Unlike [getTransactions], this doesn't observe changes.

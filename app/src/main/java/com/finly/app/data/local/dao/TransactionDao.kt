@@ -46,6 +46,13 @@ interface TransactionDao {
     @Query("SELECT COUNT(*) FROM transactions WHERE category = :category AND type = :type")
     suspend fun countTransactionsByCategory(category: String, type: String): Int
 
+    /**
+     * Updates the category name for all transactions matching a specific category.
+     * Used when a category is renamed to preserve data integrity.
+     */
+    @Query("UPDATE transactions SET category = :newName WHERE category = :oldName AND type = :type")
+    suspend fun updateCategoryName(oldName: String, newName: String, type: String)
+
     /** Retrieves all transactions as a one-time snapshot (for backup). */
     @Query("SELECT * FROM transactions")
     suspend fun getAllTransactionsOneShot(): List<TransactionEntity>

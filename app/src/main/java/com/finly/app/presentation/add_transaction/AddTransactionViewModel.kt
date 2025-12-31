@@ -232,6 +232,15 @@ class AddTransactionViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Resets saving state and unlocks the mutex.
+     * Call this when validation fails or an error occurs during save.
+     */
+    private fun resetSavingState() {
+        _state.update { it.copy(isSaving = false) }
+        if (saveMutex.isLocked) saveMutex.unlock()
+    }
+
     private fun saveTransaction(focusedField: FocusedField = FocusedField.NONE) {
         // Immediate guard on main thread
         if (_state.value.isSaving || !saveMutex.tryLock()) return
@@ -243,10 +252,12 @@ class AddTransactionViewModel @Inject constructor(
             try {
                 // Focus-based validation
                 if (focusedField == FocusedField.AMOUNT && _state.value.amount.isEmpty()) {
+                    resetSavingState()
                     _eventFlow.emit(UiEvent.ShowSnackbarRes(R.string.error_empty_amount))
                     return@launch
                 }
                 if (focusedField == FocusedField.DESCRIPTION && _state.value.title.isBlank()) {
+                    resetSavingState()
                     _eventFlow.emit(UiEvent.ShowSnackbarRes(R.string.error_empty_description))
                     return@launch
                 }
@@ -258,6 +269,7 @@ class AddTransactionViewModel @Inject constructor(
                      // Actually use case will handle `InvalidAmountException` which maps to `invalid_amount`.
                      // We might want to catch empty amount specifically if we want specific error.
                      if (_state.value.amount.isEmpty()) {
+                         resetSavingState()
                          _eventFlow.emit(UiEvent.ShowSnackbarRes(R.string.error_empty_amount))
                          return@launch
                      }
@@ -291,8 +303,7 @@ class AddTransactionViewModel @Inject constructor(
                 // Keeping it locked prevents late duplicate clicks.
             } catch (e: InvalidTransactionException) {
                 // Return to interactive state on error
-                _state.update { it.copy(isSaving = false) }
-                if (saveMutex.isLocked) saveMutex.unlock()
+                resetSavingState()
 
                 val messageId = when(e) {
                     is InvalidTransactionException.EmptyDescriptionException -> R.string.error_empty_description
@@ -301,8 +312,7 @@ class AddTransactionViewModel @Inject constructor(
                 _eventFlow.emit(UiEvent.ShowSnackbarRes(messageId))
             } catch (e: Exception) {
                 // General error handler to ensure we don't get stuck forever if something else fails
-                _state.update { it.copy(isSaving = false) }
-                if (saveMutex.isLocked) saveMutex.unlock()
+                resetSavingState()
                 _eventFlow.emit(UiEvent.ShowSnackbar(e.message ?: "Unknown error"))
             }
         }
@@ -324,14 +334,12 @@ class AddTransactionViewModel @Inject constructor(
                         _eventFlow.emit(UiEvent.SaveTransaction) // Close screen
                     } else {
                         // If for some reason transaction is gone, allow user to go back
-                        _state.update { it.copy(isSaving = false) }
-                        if (saveMutex.isLocked) saveMutex.unlock()
+                        resetSavingState()
                         onNavigateUp()
                     }
                 }
             } catch (e: Exception) {
-                _state.update { it.copy(isSaving = false) }
-                if (saveMutex.isLocked) saveMutex.unlock()
+                resetSavingState()
             }
         }
     }

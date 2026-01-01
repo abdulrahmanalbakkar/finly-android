@@ -910,19 +910,28 @@ private fun SwipeableTransactionItem(
                 label = "delete_background_color"
             )
 
-            // In RTL: EndToStart is left-to-right swipe, icon on left (CenterStart)
-            // In LTR: EndToStart is right-to-left swipe, icon on right (CenterEnd)
-            val iconAlignment = if (isRtl) Alignment.CenterStart else Alignment.CenterEnd
+            // Icon alignment based on swipe direction:
+            // In RTL: StartToEnd swipe reveals right side, EndToStart reveals left side
+            // In LTR: StartToEnd swipe reveals left side, EndToStart reveals right side
+            val iconAlignment = when (dismissState.dismissDirection) {
+                SwipeToDismissBoxValue.StartToEnd -> if (isRtl) Alignment.CenterEnd else Alignment.CenterStart
+                SwipeToDismissBoxValue.EndToStart -> if (isRtl) Alignment.CenterStart else Alignment.CenterEnd
+                else -> Alignment.CenterEnd
+            }
 
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(vertical = 6.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(color)
                     .padding(horizontal = 20.dp),
                 contentAlignment = iconAlignment
             ) {
-                if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                val showIcon = dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart ||
+                               (isRtl && dismissState.dismissDirection == SwipeToDismissBoxValue.StartToEnd)
+                
+                if (showIcon) {
                     Icon(
                         imageVector = Icons.Default.Delete,
                         contentDescription = null,

@@ -102,6 +102,28 @@ fun OnboardingScreen(
     val scope = rememberCoroutineScope()
     val isLastPage = pagerState.currentPage == pages.lastIndex
 
+    // Unified transition handler - simple and clean page transitions
+    val handleNextClick: () -> Unit = {
+        scope.launch {
+            val currentPageIndex = pagerState.currentPage
+            val isOnLastPage = currentPageIndex == pages.lastIndex
+            
+            if (isOnLastPage) {
+                // On last page, just finish without animation
+                onFinished()
+            } else {
+                // Animate to next page
+                pagerState.animateScrollToPage(
+                    page = currentPageIndex + 1,
+                    animationSpec = tween(
+                        durationMillis = 300,
+                        easing = FastOutSlowInEasing
+                    )
+                )
+            }
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -158,53 +180,15 @@ fun OnboardingScreen(
             // Padding between dots and button
             Spacer(modifier = Modifier.height(if (isLandscape) 20.dp else 32.dp))
 
-            if (isLandscape) {
-                // Landscape: Wider button at bottom center
-                OnboardingButton(
-                    isLastPage = isLastPage,
-                    isLandscape = true,
-                    onClick = {
-                        if (isLastPage) {
-                            onFinished()
-                        } else {
-                            scope.launch {
-                                pagerState.animateScrollToPage(
-                                    page = pagerState.currentPage + 1,
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                        stiffness = Spring.StiffnessLow
-                                    )
-                                )
-                            }
-                        }
-                    }
-                )
-                
-                Spacer(modifier = Modifier.height(20.dp))
-            } else {
-                // Portrait: Button at bottom
-                OnboardingButton(
-                    isLastPage = isLastPage,
-                    isLandscape = false,
-                    onClick = {
-                        if (isLastPage) {
-                            onFinished()
-                        } else {
-                            scope.launch {
-                                pagerState.animateScrollToPage(
-                                    page = pagerState.currentPage + 1,
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                        stiffness = Spring.StiffnessLow
-                                    )
-                                )
-                            }
-                        }
-                    }
-                )
+            // Action button - uses unified transition handler
+            OnboardingButton(
+                isLastPage = isLastPage,
+                isLandscape = isLandscape,
+                onClick = handleNextClick
+            )
 
-                Spacer(modifier = Modifier.height(48.dp))
-            }
+            // Bottom spacing
+            Spacer(modifier = Modifier.height(if (isLandscape) 20.dp else 48.dp))
         }
     }
 }

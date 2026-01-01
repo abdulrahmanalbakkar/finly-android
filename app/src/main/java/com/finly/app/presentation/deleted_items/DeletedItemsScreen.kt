@@ -48,9 +48,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -270,6 +272,10 @@ private fun SwipeableDeletedTransactionItem(
     onRestore: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val restoreDirection = if (isRtl) SwipeToDismissBoxValue.EndToStart else SwipeToDismissBoxValue.StartToEnd
+    val deleteDirection = if (isRtl) SwipeToDismissBoxValue.StartToEnd else SwipeToDismissBoxValue.EndToStart
+    
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { dismissValue ->
             when (dismissValue) {
@@ -281,7 +287,7 @@ private fun SwipeableDeletedTransactionItem(
                     onDelete()
                     false // Don't dismiss, show confirmation dialog
                 }
-                SwipeToDismissBoxValue.Settled -> false
+                else -> false // Settled or any other state
             }
         }
     )
@@ -292,22 +298,27 @@ private fun SwipeableDeletedTransactionItem(
             val direction = dismissState.dismissDirection
             val color by animateColorAsState(
                 when (direction) {
-                    SwipeToDismissBoxValue.StartToEnd -> Color(0xFF4CAF50) // Green for restore
-                    SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error
-                    SwipeToDismissBoxValue.Settled -> Color.Transparent
+                    SwipeToDismissBoxValue.StartToEnd -> if (isRtl) MaterialTheme.colorScheme.error else Color(0xFF4CAF50) // Red for delete in RTL, Green otherwise
+                    SwipeToDismissBoxValue.EndToStart -> if (isRtl) Color(0xFF4CAF50) else MaterialTheme.colorScheme.error // Green for restore in RTL, Red otherwise
+                    else -> Color.Transparent // Settled or any other state
                 },
                 label = "background_color"
             )
 
             val icon = when (direction) {
-                SwipeToDismissBoxValue.StartToEnd -> Icons.Default.Refresh
-                SwipeToDismissBoxValue.EndToStart -> Icons.Default.Delete
+                SwipeToDismissBoxValue.StartToEnd -> if (isRtl) Icons.Default.Delete else Icons.Default.Refresh
+                SwipeToDismissBoxValue.EndToStart -> if (isRtl) Icons.Default.Refresh else Icons.Default.Delete
                 else -> null
             }
 
+            // In RTL: StartToEnd is right-to-left swipe, icon on right (CenterEnd)
+            //         EndToStart is left-to-right swipe, icon on left (CenterStart)
+            // In LTR: StartToEnd is left-to-right swipe, icon on left (CenterStart)
+            //         EndToStart is right-to-left swipe, icon on right (CenterEnd)
             val alignment = when (direction) {
-                SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
-                else -> Alignment.CenterEnd
+                SwipeToDismissBoxValue.StartToEnd -> if (isRtl) Alignment.CenterEnd else Alignment.CenterStart
+                SwipeToDismissBoxValue.EndToStart -> if (isRtl) Alignment.CenterStart else Alignment.CenterEnd
+                else -> Alignment.Center
             }
 
             Box(

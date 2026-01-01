@@ -102,7 +102,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -881,6 +883,8 @@ private fun SwipeableTransactionItem(
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { dismissValue ->
             if (dismissValue == SwipeToDismissBoxValue.EndToStart) {
@@ -895,14 +899,20 @@ private fun SwipeableTransactionItem(
     SwipeToDismissBox(
         state = dismissState,
         enableDismissFromStartToEnd = false,
+        enableDismissFromEndToStart = true,
         backgroundContent = {
             val color by animateColorAsState(
                 when (dismissState.dismissDirection) {
                     SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error
+                    SwipeToDismissBoxValue.StartToEnd -> if (isRtl) MaterialTheme.colorScheme.error else Color.Transparent
                     else -> Color.Transparent
                 },
                 label = "delete_background_color"
             )
+
+            // In RTL: EndToStart is left-to-right swipe, icon on left (CenterStart)
+            // In LTR: EndToStart is right-to-left swipe, icon on right (CenterEnd)
+            val iconAlignment = if (isRtl) Alignment.CenterStart else Alignment.CenterEnd
 
             Box(
                 modifier = Modifier
@@ -910,7 +920,7 @@ private fun SwipeableTransactionItem(
                     .clip(RoundedCornerShape(8.dp))
                     .background(color)
                     .padding(horizontal = 20.dp),
-                contentAlignment = Alignment.CenterEnd
+                contentAlignment = iconAlignment
             ) {
                 if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
                     Icon(

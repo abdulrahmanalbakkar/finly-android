@@ -186,4 +186,9 @@
     <string name="transaction_moved_to_trash">取引がゴミ箱に移動しました</string>
     <string name="undo">元に戻す</string>
     <string name="deleted_items_count">削除済みアイテム (%1$d)</string>
+
+    <!-- About Section -->
+    <string name="about_section">アプリについて</string>
+    <string name="privacy_policy">プライバシーポリシー</string>
+    <string name="privacy_policy_content"><b>データはデバイス上に保存されます。</b>\n\nFinlyはすべての財務データをローカルに保存します。個人情報の収集、送信、共有は一切行いません。\n\n<b>アカウント不要。</b>\nサインアップなし、クラウド同期なし、追跡なし。\n\n<b>権限</b>\n通知とアラームはオプションのリマインダーにのみ使用されます。\n\n<b>バックアップ</b>\nデータをエクスポートすると、選択した場所にファイルが保存されます。</string>
 </resources>

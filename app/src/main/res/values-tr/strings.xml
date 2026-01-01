@@ -185,4 +185,9 @@
     <string name="transaction_moved_to_trash">İşlem çöp kutusuna taşındı</string>
     <string name="undo">Geri Al</string>
     <string name="deleted_items_count">Silinen Öğeler (%1$d)</string>
+
+    <!-- About Section -->
+    <string name="about_section">Hakkında</string>
+    <string name="privacy_policy">Gizlilik Politikası</string>
+    <string name="privacy_policy_content"><b>Verileriniz cihazınızda kalır.</b>\n\nFinly tüm finansal verilerinizi yerel olarak saklar. Hiçbir kişisel bilgi toplamaz, iletmez veya paylaşmayız.\n\n<b>Hesap gerekmiyor.</b>\nKayıt yok, bulut senkronizasyonu yok, izleme yok.\n\n<b>İzinler</b>\nBildirimler ve alarmlar yalnızca isteğe bağlı hatırlatıcılar için kullanılır.\n\n<b>Yedeklemeler</b>\nVerileri dışa aktardığınızda, dosyalar seçtiğiniz konuma kaydedilir.</string>
 </resources>

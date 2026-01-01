@@ -186,4 +186,10 @@
     <string name="transaction_moved_to_trash">Transaktion in den Papierkorb verschoben</string>
     <string name="undo">Rückgängig</string>
     <string name="deleted_items_count">Gelöschte Elemente (%1$d)</string>
+
+    <!-- About Section -->
+    <string name="about_section">Info</string>
+    <string name="privacy_policy">Datenschutzrichtlinie</string>
+    <string name="privacy_policy_content"><b>Ihre Daten bleiben auf Ihrem Gerät.</b>\n\nFinly speichert alle Ihre Finanzdaten lokal. Wir sammeln, übertragen oder teilen keine persönlichen Informationen.\n\n<b>Kein Konto erforderlich.</b>\nKeine Anmeldung, keine Cloud-Synchronisierung, kein Tracking.\n\n<b>Berechtigungen</b>\nBenachrichtigungen und Alarme werden nur für optionale Erinnerungen verwendet.\n\n<b>Backups</b>\nBeim Exportieren werden Dateien an einem von Ihnen gewählten Ort gespeichert.</string>
 </resources>
+

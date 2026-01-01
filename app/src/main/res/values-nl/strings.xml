@@ -186,4 +186,9 @@
     <string name="transaction_moved_to_trash">Transactie naar prullenbak verplaatst</string>
     <string name="undo">Ongedaan maken</string>
     <string name="deleted_items_count">Verwijderde items (%1$d)</string>
+
+    <!-- About Section -->
+    <string name="about_section">Over</string>
+    <string name="privacy_policy">Privacybeleid</string>
+    <string name="privacy_policy_content"><b>Uw gegevens blijven op uw apparaat.</b>\n\nFinly slaat al uw financiële gegevens lokaal op. We verzamelen, versturen of delen geen persoonlijke informatie.\n\n<b>Geen account vereist.</b>\nGeen registratie, geen cloud-synchronisatie, geen tracking.\n\n<b>Machtigingen</b>\nMeldingen en alarmen worden alleen gebruikt voor optionele herinneringen.\n\n<b>Back-ups</b>\nBij het exporteren worden bestanden opgeslagen op een locatie naar keuze.</string>
 </resources>

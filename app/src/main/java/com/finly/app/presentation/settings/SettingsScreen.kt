@@ -74,6 +74,7 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import java.util.Calendar
 import android.text.format.DateFormat
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.ui.window.DialogProperties
 
 
@@ -88,9 +89,10 @@ fun SettingsScreen(
     val deletedItemsCount by viewModel.deletedItemsCount.collectAsState()
     val context = LocalContext.current
     
-    // Time picker state
+    // Dialog states
     var showTimePicker by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showPrivacyDialog by remember { mutableStateOf(false) }
 
     val languages = listOf(
         "system" to stringResource(R.string.system_default),
@@ -584,6 +586,51 @@ fun SettingsScreen(
                             }
                         }
                     }
+
+                    // ==========================================
+                    // 5. ABOUT SECTION
+                    // ==========================================
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.about_section),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                // Privacy Policy row
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { showPrivacyDialog = true }
+                                        .padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.privacy_policy),
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                    Icon(
+                                        imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowForward,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
                     
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
@@ -699,6 +746,29 @@ fun SettingsScreen(
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
                     TimePicker(state = timePickerState)
+                }
+            }
+        )
+    }
+
+    // Privacy Policy Dialog
+    if (showPrivacyDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showPrivacyDialog = false },
+            confirmButton = {
+                TextButton(onClick = { showPrivacyDialog = false }) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+            title = { Text(stringResource(R.string.privacy_policy)) },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                ) {
+                    Text(
+                        text = stringResource(R.string.privacy_policy_content),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
             }
         )

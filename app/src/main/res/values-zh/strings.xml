@@ -186,4 +186,9 @@
     <string name="transaction_moved_to_trash">交易已移至回收站</string>
     <string name="undo">撤销</string>
     <string name="deleted_items_count">已删除项目 (%1$d)</string>
+
+    <!-- About Section -->
+    <string name="about_section">关于</string>
+    <string name="privacy_policy">隐私政策</string>
+    <string name="privacy_policy_content"><b>您的数据保存在您的设备上。</b>\n\nFinly将您的所有财务数据存储在本地。我们不会收集、传输或分享任何个人信息。\n\n<b>无需账户。</b>\n无需注册、无云同步、无追踪。\n\n<b>权限</b>\n通知和闹钟仅用于可选的提醒功能。\n\n<b>备份</b>\n导出数据时，文件将保存到您选择的位置。</string>
 </resources>

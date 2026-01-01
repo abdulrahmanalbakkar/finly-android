@@ -186,4 +186,9 @@
     <string name="transaction_moved_to_trash">Transacción movida a la papelera</string>
     <string name="undo">Deshacer</string>
     <string name="deleted_items_count">Elementos eliminados (%1$d)</string>
+
+    <!-- About Section -->
+    <string name="about_section">Acerca de</string>
+    <string name="privacy_policy">Política de privacidad</string>
+    <string name="privacy_policy_content"><b>Tus datos permanecen en tu dispositivo.</b>\n\nFinly almacena todos tus datos financieros localmente. No recopilamos, transmitimos ni compartimos ninguna información personal.\n\n<b>Sin cuenta requerida.</b>\nSin registro, sin sincronización en la nube, sin seguimiento.\n\n<b>Permisos</b>\nLas notificaciones y alarmas solo se usan para recordatorios opcionales.\n\n<b>Copias de seguridad</b>\nAl exportar datos, los archivos se guardan en una ubicación que elijas.</string>
 </resources>

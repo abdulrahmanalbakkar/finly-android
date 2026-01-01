@@ -186,4 +186,9 @@
     <string name="transaction_moved_to_trash">Transaction moved to trash</string>
     <string name="undo">Undo</string>
     <string name="deleted_items_count">Deleted Items (%1$d)</string>
+
+    <!-- About Section -->
+    <string name="about_section">About</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="privacy_policy_content"><b>Your data stays on your device.</b>\n\nFinly stores all your financial data locally. We do not collect, transmit, or share any personal information.\n\n<b>No accounts required.</b>\nNo sign-up, no cloud sync, no tracking.\n\n<b>Permissions</b>\nNotifications and alarms are only used for optional reminders.\n\n<b>Backups</b>\nWhen you export data, files are saved to a location you choose.</string>
 </resources>

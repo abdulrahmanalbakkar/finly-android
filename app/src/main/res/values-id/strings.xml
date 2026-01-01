@@ -186,4 +186,9 @@
     <string name="transaction_moved_to_trash">Transaksi dipindahkan ke sampah</string>
     <string name="undo">Batalkan</string>
     <string name="deleted_items_count">Item Terhapus (%1$d)</string>
+
+    <!-- About Section -->
+    <string name="about_section">Tentang</string>
+    <string name="privacy_policy">Kebijakan Privasi</string>
+    <string name="privacy_policy_content"><b>Data Anda tetap di perangkat Anda.</b>\n\nFinly menyimpan semua data keuangan Anda secara lokal. Kami tidak mengumpulkan, mengirim, atau membagikan informasi pribadi apa pun.\n\n<b>Tidak perlu akun.</b>\nTanpa pendaftaran, tanpa sinkronisasi cloud, tanpa pelacakan.\n\n<b>Izin</b>\nNotifikasi dan alarm hanya digunakan untuk pengingat opsional.\n\n<b>Cadangan</b>\nSaat mengekspor data, file disimpan di lokasi pilihan Anda.</string>
 </resources>

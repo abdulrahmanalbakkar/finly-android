@@ -186,4 +186,9 @@
     <string name="transaction_moved_to_trash">거래가 휴지통으로 이동했습니다</string>
     <string name="undo">실행 취소</string>
     <string name="deleted_items_count">삭제된 항목 (%1$d)</string>
+
+    <!-- About Section -->
+    <string name="about_section">정보</string>
+    <string name="privacy_policy">개인정보 처리방침</string>
+    <string name="privacy_policy_content"><b>데이터는 기기에 저장됩니다.</b>\n\nFinly는 모든 금융 데이터를 로컬에 저장합니다. 개인 정보를 수집, 전송 또는 공유하지 않습니다.\n\n<b>계정 불필요.</b>\n가입 없음, 클라우드 동기화 없음, 추적 없음.\n\n<b>권한</b>\n알림과 알람은 선택적 리마인더에만 사용됩니다.\n\n<b>백업</b>\n데이터를 내보내면 파일이 선택한 위치에 저장됩니다.</string>
 </resources>

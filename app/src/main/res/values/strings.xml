@@ -182,4 +182,7 @@
     <string name="transaction_deleted_permanently">Transaction deleted permanently</string>
     <string name="all_items_deleted">All items deleted permanently</string>
     <string name="all_items_restored">All items restored</string>
+    <string name="transaction_moved_to_trash">Transaction moved to trash</string>
+    <string name="undo">Undo</string>
+    <string name="deleted_items_count">Deleted Items (%1$d)</string>
 </resources>

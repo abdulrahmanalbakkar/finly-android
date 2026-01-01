@@ -82,6 +82,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val deletedItemsCount by viewModel.deletedItemsCount.collectAsState()
     val context = LocalContext.current
     
     // Time picker state
@@ -521,7 +522,11 @@ fun SettingsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = stringResource(R.string.deleted_items_title),
+                                    text = if (deletedItemsCount > 0) {
+                                        stringResource(R.string.deleted_items_count, deletedItemsCount)
+                                    } else {
+                                        stringResource(R.string.deleted_items_title)
+                                    },
                                     style = MaterialTheme.typography.bodyLarge
                                 )
                             }

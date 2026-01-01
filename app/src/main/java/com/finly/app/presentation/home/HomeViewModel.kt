@@ -9,10 +9,12 @@ import com.finly.app.domain.model.TransactionType
 import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.domain.usecase.DeleteTransactionUseCase
 import com.finly.app.domain.usecase.GetTransactionsUseCase
+import com.finly.app.domain.usecase.RestoreTransactionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -30,17 +32,19 @@ import javax.inject.Inject
  * - Load and observe all transactions
  * - Calculate balance summaries per currency  
  * - Apply search and filter criteria
- * - Handle transaction deletion
+ * - Handle transaction deletion with undo support
  *
  * @property getTransactionsUseCase Provides observable transaction list.
  * @property userPreferencesRepository Provides user settings like default currency.
- * @property deleteTransactionUseCase Handles transaction deletion.
+ * @property deleteTransactionUseCase Handles transaction soft deletion.
+ * @property restoreTransactionUseCase Handles transaction restoration (undo).
  */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     getTransactionsUseCase: GetTransactionsUseCase,
     userPreferencesRepository: UserPreferencesRepository,
-    private val deleteTransactionUseCase: DeleteTransactionUseCase
+    private val deleteTransactionUseCase: DeleteTransactionUseCase,
+    private val restoreTransactionUseCase: RestoreTransactionUseCase
 ) : ViewModel() {
 
     /** Currently selected currency tab filter. Null means show all currencies. */
@@ -50,6 +54,10 @@ class HomeViewModel @Inject constructor(
     private val _filterState = MutableStateFlow(TransactionFilterState())
     
     private val _sortOption = MutableStateFlow(SortOption.NEWEST)
+
+    /** Last deleted transaction for undo functionality. */
+    private val _lastDeletedTransaction = MutableStateFlow<Transaction?>(null)
+    val lastDeletedTransaction: StateFlow<Transaction?> = _lastDeletedTransaction.asStateFlow()
 
     /**
      * Combined UI state that reacts to changes in transactions,
@@ -118,6 +126,22 @@ class HomeViewModel @Inject constructor(
             SortOption.LOWEST_AMOUNT -> filteredList.sortedBy { it.amount }
         }
 
+        // Calculate filtered sums
+        val filteredIncome = filteredList
+            .filter { it.type == TransactionType.INCOME }
+            .sumOf { it.amount }
+        val filteredExpense = filteredList
+            .filter { it.type == TransactionType.EXPENSE }
+            .sumOf { it.amount }
+
+        // Check if any filters are active
+        val hasActiveFilters = currencyFilter != null ||
+                filters.query.isNotBlank() ||
+                filters.types.isNotEmpty() ||
+                filters.categories.isNotEmpty() ||
+                filters.dateRange.first != null ||
+                filters.dateRange.second != null
+
         HomeState(
             transactions = filteredList,
             currencyBalances = currencyBalances,
@@ -126,7 +150,10 @@ class HomeViewModel @Inject constructor(
             filterState = filters,
             availableCategories = allCategories,
             sortOption = sortOption,
-            isLoading = false
+            isLoading = false,
+            filteredIncome = filteredIncome,
+            filteredExpense = filteredExpense,
+            hasActiveFilters = hasActiveFilters
         )
     }.stateIn(
         scope = viewModelScope,
@@ -186,10 +213,33 @@ class HomeViewModel @Inject constructor(
         _sortOption.value = option
     }
 
-    /** Permanently deletes a transaction. */
+    /** 
+     * Soft deletes a transaction and stores it for undo.
+     * Shows snackbar with undo option.
+     */
     fun deleteTransaction(transaction: Transaction) {
         viewModelScope.launch {
             deleteTransactionUseCase(transaction)
+            _lastDeletedTransaction.value = transaction
         }
+    }
+
+    /**
+     * Restores the last deleted transaction (undo action).
+     */
+    fun undoDelete() {
+        val transaction = _lastDeletedTransaction.value ?: return
+        viewModelScope.launch {
+            restoreTransactionUseCase(transaction)
+            _lastDeletedTransaction.value = null
+        }
+    }
+
+    /**
+     * Clears the last deleted transaction reference.
+     * Called when snackbar is dismissed without undo.
+     */
+    fun clearLastDeleted() {
+        _lastDeletedTransaction.value = null
     }
 }

@@ -56,6 +56,9 @@ data class TransactionFilterState(
  * @property filterState Current filter criteria applied to transactions.
  * @property availableCategories All unique categories for the filter sheet.
  * @property isLoading True while initial data is being loaded from database.
+ * @property filteredIncome Total income of filtered transactions.
+ * @property filteredExpense Total expense of filtered transactions.
+ * @property hasActiveFilters True if any filter is currently active.
  */
 data class HomeState(
     val transactions: List<Transaction> = emptyList(),
@@ -65,5 +68,8 @@ data class HomeState(
     val filterState: TransactionFilterState = TransactionFilterState(),
     val availableCategories: List<String> = emptyList(),
     val sortOption: SortOption = SortOption.NEWEST,
-    val isLoading: Boolean = true
+    val isLoading: Boolean = true,
+    val filteredIncome: Double = 0.0,
+    val filteredExpense: Double = 0.0,
+    val hasActiveFilters: Boolean = false
 )

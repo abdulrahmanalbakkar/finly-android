@@ -3,6 +3,7 @@ package com.finly.app.presentation.home
 import android.app.Activity
 import android.content.res.Configuration
 import android.widget.Toast
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -10,6 +11,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,12 +38,14 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -67,13 +71,22 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +95,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -135,6 +149,27 @@ fun HomeScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var doubleBackToExitPressedOnce by remember { mutableStateOf(false) }
+
+    // Snackbar for undo delete
+    val snackbarHostState = remember { SnackbarHostState() }
+    val lastDeletedTransaction by viewModel.lastDeletedTransaction.collectAsState()
+    val undoMessage = stringResource(R.string.transaction_moved_to_trash)
+    val undoActionLabel = stringResource(R.string.undo)
+
+    // Show snackbar when transaction is deleted
+    LaunchedEffect(lastDeletedTransaction) {
+        lastDeletedTransaction?.let {
+            val result = snackbarHostState.showSnackbar(
+                message = undoMessage,
+                actionLabel = undoActionLabel,
+                duration = SnackbarDuration.Short
+            )
+            when (result) {
+                SnackbarResult.ActionPerformed -> viewModel.undoDelete()
+                SnackbarResult.Dismissed -> viewModel.clearLastDeleted()
+            }
+        }
+    }
 
     androidx.activity.compose.BackHandler(enabled = AppConfig.enableDoubleBackToExit) {
         if (doubleBackToExitPressedOnce) {
@@ -245,6 +280,9 @@ fun HomeScreen(
                     }
                 }
             }
+        },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
         }
     ) { paddingValues ->
         Box(
@@ -270,7 +308,15 @@ fun HomeScreen(
                     SortOption.LOWEST_AMOUNT -> stringResource(R.string.title_lowest_amount)
                 }
                 
-                if (state.selectedCurrencyFilter != null) {
+                // Build title with optional count and net balance when filters are active
+                if (state.hasActiveFilters) {
+                    val count = state.transactions.size
+                    val netBalance = state.filteredIncome - state.filteredExpense
+                    val formattedNet = CurrencyFormatter.formatAmount(kotlin.math.abs(netBalance))
+                    val sign = if (netBalance >= 0) "+" else "-"
+                    val currencySuffix = state.selectedCurrencyFilter?.let { " $it" } ?: ""
+                    "$baseTitle ($count) • $sign$formattedNet$currencySuffix"
+                } else if (state.selectedCurrencyFilter != null) {
                     "$baseTitle (${state.selectedCurrencyFilter})"
                 } else {
                     baseTitle
@@ -361,7 +407,8 @@ fun HomeScreen(
 
                                 transactionListItems(
                                     transactions = state.transactions,
-                                    onTransactionClick = onNavigateToAddTransaction
+                                    onTransactionClick = onNavigateToAddTransaction,
+                                    onDeleteTransaction = viewModel::deleteTransaction
                                 )
                             } else {
                                 item {
@@ -468,6 +515,7 @@ fun HomeScreen(
                         transactionListItems(
                             transactions = state.transactions,
                             onTransactionClick = onNavigateToAddTransaction,
+                            onDeleteTransaction = viewModel::deleteTransaction,
                             itemModifier = Modifier.padding(horizontal = 16.dp)
                         )
                     } else {
@@ -793,18 +841,92 @@ fun EmptyBalanceCard() {
 fun LazyListScope.transactionListItems(
     transactions: List<Transaction>,
     onTransactionClick: (Int) -> Unit,
+    onDeleteTransaction: ((Transaction) -> Unit)? = null,
     itemModifier: Modifier = Modifier
 ) {
-    items(transactions) { transaction ->
+    items(
+        items = transactions,
+        key = { it.id }
+    ) { transaction ->
         val transactionCurrency = CurrencyConstants.getCurrencyByCode(transaction.currencyCode)
-        Box(modifier = itemModifier) {
-             TransactionItem(
-                transaction = transaction,
-                currency = transactionCurrency,
-                onClick = { onTransactionClick(transaction.id) }
-            )
+        
+        if (onDeleteTransaction != null) {
+            Box(modifier = itemModifier) {
+                SwipeableTransactionItem(
+                    transaction = transaction,
+                    currency = transactionCurrency,
+                    onClick = { onTransactionClick(transaction.id) },
+                    onDelete = { onDeleteTransaction(transaction) }
+                )
+            }
+        } else {
+            Box(modifier = itemModifier) {
+                TransactionItem(
+                    transaction = transaction,
+                    currency = transactionCurrency,
+                    onClick = { onTransactionClick(transaction.id) }
+                )
+            }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SwipeableTransactionItem(
+    transaction: Transaction,
+    currency: com.finly.app.domain.model.Currency?,
+    onClick: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { dismissValue ->
+            if (dismissValue == SwipeToDismissBoxValue.EndToStart) {
+                onDelete()
+                true
+            } else {
+                false
+            }
+        }
+    )
+
+    SwipeToDismissBox(
+        state = dismissState,
+        enableDismissFromStartToEnd = false,
+        backgroundContent = {
+            val color by animateColorAsState(
+                when (dismissState.dismissDirection) {
+                    SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error
+                    else -> Color.Transparent
+                },
+                label = "delete_background_color"
+            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(color)
+                    .padding(horizontal = 20.dp),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = null,
+                        tint = Color.White
+                    )
+                }
+            }
+        },
+        content = {
+            TransactionItem(
+                transaction = transaction,
+                currency = currency,
+                onClick = onClick
+            )
+        }
+    )
 }
 
 @Composable

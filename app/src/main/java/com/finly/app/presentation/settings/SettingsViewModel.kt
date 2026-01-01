@@ -13,13 +13,17 @@ import com.finly.app.domain.model.TransactionType
 import com.finly.app.domain.repository.CategoryRepository
 import com.finly.app.domain.repository.TransactionRepository
 import com.finly.app.domain.repository.UserPreferencesRepository
+import com.finly.app.domain.usecase.GetDeletedTransactionsUseCase
 import com.finly.app.worker.ReminderScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -50,11 +54,21 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val transactionRepository: TransactionRepository,
-    private val categoryRepository: CategoryRepository
+    private val categoryRepository: CategoryRepository,
+    getDeletedTransactionsUseCase: GetDeletedTransactionsUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsState())
     val state: StateFlow<SettingsState> = _state.asStateFlow()
+
+    /** Count of deleted items for badge display. */
+    val deletedItemsCount: StateFlow<Int> = getDeletedTransactionsUseCase()
+        .map { it.size }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
 
     /** JSON serializer configured for human-readable backup files. */
     private val json = Json { prettyPrint = true }

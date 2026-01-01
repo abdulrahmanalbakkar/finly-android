@@ -165,4 +165,24 @@
     <string name="day_saturday">土</string>
     <string name="day_sunday">日</string>
     <string name="notification_permission_required">リマインダーを有効にするには通知の許可が必要です</string>
+
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">削除済みアイテム</string>
+    <string name="deleted_items_empty">削除済みアイテムはありません</string>
+    <string name="restore">復元</string>
+    <string name="delete_permanently">完全に削除</string>
+    <string name="empty_trash">ゴミ箱を空にする</string>
+    <string name="restore_all">すべて復元</string>
+    <string name="empty_trash_confirm_title">ゴミ箱を空にしますか？</string>
+    <string name="empty_trash_confirm_message">すべてのアイテムが完全に削除されます。この操作は取り消せません。</string>
+    <string name="delete_permanently_confirm_title">完全に削除しますか？</string>
+    <string name="delete_permanently_confirm_message">このアイテムは完全に削除されます。この操作は取り消せません。</string>
+    <string name="restore_all_confirm_message">すべての削除済みアイテムが復元されます。</string>
+    <string name="transaction_restored">取引が復元されました</string>
+    <string name="transaction_deleted_permanently">取引が完全に削除されました</string>
+    <string name="all_items_deleted">すべてのアイテムが完全に削除されました</string>
+    <string name="all_items_restored">すべてのアイテムが復元されました</string>
+    <string name="transaction_moved_to_trash">取引がゴミ箱に移動しました</string>
+    <string name="undo">元に戻す</string>
+    <string name="deleted_items_count">削除済みアイテム (%1$d)</string>
 </resources>

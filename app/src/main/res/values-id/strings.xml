@@ -165,4 +165,24 @@
     <string name="day_saturday">Sab</string>
     <string name="day_sunday">Min</string>
     <string name="notification_permission_required">Izin notifikasi diperlukan untuk mengaktifkan pengingat</string>
+
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">Item Terhapus</string>
+    <string name="deleted_items_empty">Tidak ada item terhapus</string>
+    <string name="restore">Pulihkan</string>
+    <string name="delete_permanently">Hapus Permanen</string>
+    <string name="empty_trash">Kosongkan Sampah</string>
+    <string name="restore_all">Pulihkan Semua</string>
+    <string name="empty_trash_confirm_title">Kosongkan sampah?</string>
+    <string name="empty_trash_confirm_message">Semua item akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="delete_permanently_confirm_title">Hapus permanen?</string>
+    <string name="delete_permanently_confirm_message">Item ini akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="restore_all_confirm_message">Semua item yang dihapus akan dipulihkan.</string>
+    <string name="transaction_restored">Transaksi dipulihkan</string>
+    <string name="transaction_deleted_permanently">Transaksi dihapus secara permanen</string>
+    <string name="all_items_deleted">Semua item dihapus secara permanen</string>
+    <string name="all_items_restored">Semua item dipulihkan</string>
+    <string name="transaction_moved_to_trash">Transaksi dipindahkan ke sampah</string>
+    <string name="undo">Batalkan</string>
+    <string name="deleted_items_count">Item Terhapus (%1$d)</string>
 </resources>

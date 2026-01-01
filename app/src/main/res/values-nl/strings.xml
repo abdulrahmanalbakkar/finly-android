@@ -165,4 +165,24 @@
     <string name="day_saturday">Za</string>
     <string name="day_sunday">Zo</string>
     <string name="notification_permission_required">Meldingstoestemming is vereist om herinneringen in te schakelen</string>
+
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">Verwijderde items</string>
+    <string name="deleted_items_empty">Geen verwijderde items</string>
+    <string name="restore">Herstellen</string>
+    <string name="delete_permanently">Permanent verwijderen</string>
+    <string name="empty_trash">Prullenbak legen</string>
+    <string name="restore_all">Alles herstellen</string>
+    <string name="empty_trash_confirm_title">Prullenbak legen?</string>
+    <string name="empty_trash_confirm_message">Alle items worden permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.</string>
+    <string name="delete_permanently_confirm_title">Permanent verwijderen?</string>
+    <string name="delete_permanently_confirm_message">Dit item wordt permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.</string>
+    <string name="restore_all_confirm_message">Alle verwijderde items worden hersteld.</string>
+    <string name="transaction_restored">Transactie hersteld</string>
+    <string name="transaction_deleted_permanently">Transactie permanent verwijderd</string>
+    <string name="all_items_deleted">Alle items permanent verwijderd</string>
+    <string name="all_items_restored">Alle items hersteld</string>
+    <string name="transaction_moved_to_trash">Transactie naar prullenbak verplaatst</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="deleted_items_count">Verwijderde items (%1$d)</string>
 </resources>

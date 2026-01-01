@@ -165,4 +165,24 @@
     <string name="day_saturday">Сб</string>
     <string name="day_sunday">Вс</string>
     <string name="notification_permission_required">Для включения напоминаний требуется разрешение на уведомления</string>
+
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">Удалённые элементы</string>
+    <string name="deleted_items_empty">Нет удалённых элементов</string>
+    <string name="restore">Восстановить</string>
+    <string name="delete_permanently">Удалить навсегда</string>
+    <string name="empty_trash">Очистить корзину</string>
+    <string name="restore_all">Восстановить всё</string>
+    <string name="empty_trash_confirm_title">Очистить корзину?</string>
+    <string name="empty_trash_confirm_message">Все элементы будут удалены навсегда. Это действие нельзя отменить.</string>
+    <string name="delete_permanently_confirm_title">Удалить навсегда?</string>
+    <string name="delete_permanently_confirm_message">Этот элемент будет удалён навсегда. Это действие нельзя отменить.</string>
+    <string name="restore_all_confirm_message">Все удалённые элементы будут восстановлены.</string>
+    <string name="transaction_restored">Транзакция восстановлена</string>
+    <string name="transaction_deleted_permanently">Транзакция удалена навсегда</string>
+    <string name="all_items_deleted">Все элементы удалены навсегда</string>
+    <string name="all_items_restored">Все элементы восстановлены</string>
+    <string name="transaction_moved_to_trash">Транзакция перемещена в корзину</string>
+    <string name="undo">Отменить</string>
+    <string name="deleted_items_count">Удалённые элементы (%1$d)</string>
 </resources>

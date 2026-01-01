@@ -165,4 +165,24 @@
     <string name="day_saturday">शनि</string>
     <string name="day_sunday">रवि</string>
     <string name="notification_permission_required">रिमाइंडर सक्षम करने के लिए अधिसूचना अनुमति आवश्यक है</string>
+
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">हटाई गई चीज़ें</string>
+    <string name="deleted_items_empty">कोई हटाई गई चीज़ नहीं</string>
+    <string name="restore">पुनर्स्थापित करें</string>
+    <string name="delete_permanently">स्थायी रूप से हटाएं</string>
+    <string name="empty_trash">कचरा खाली करें</string>
+    <string name="restore_all">सभी पुनर्स्थापित करें</string>
+    <string name="empty_trash_confirm_title">कचरा खाली करें?</string>
+    <string name="empty_trash_confirm_message">सभी चीज़ें स्थायी रूप से हटा दी जाएंगी। यह क्रिया पूर्ववत नहीं की जा सकती।</string>
+    <string name="delete_permanently_confirm_title">स्थायी रूप से हटाएं?</string>
+    <string name="delete_permanently_confirm_message">यह चीज़ स्थायी रूप से हटा दी जाएगी। यह क्रिया पूर्ववत नहीं की जा सकती।</string>
+    <string name="restore_all_confirm_message">सभी हटाई गई चीज़ें पुनर्स्थापित की जाएंगी।</string>
+    <string name="transaction_restored">लेन-देन पुनर्स्थापित हुआ</string>
+    <string name="transaction_deleted_permanently">लेन-देन स्थायी रूप से हटाया गया</string>
+    <string name="all_items_deleted">सभी चीज़ें स्थायी रूप से हटाई गईं</string>
+    <string name="all_items_restored">सभी चीज़ें पुनर्स्थापित हुईं</string>
+    <string name="transaction_moved_to_trash">लेन-देन कचरे में ले जाया गया</string>
+    <string name="undo">पूर्ववत करें</string>
+    <string name="deleted_items_count">हटाई गई चीज़ें (%1$d)</string>
 </resources>

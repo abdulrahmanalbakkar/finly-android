@@ -164,5 +164,24 @@
     <string name="day_saturday">Cmt</string>
     <string name="day_sunday">Paz</string>
     <string name="notification_permission_required">Hatırlatıcıları etkinleştirmek için bildirim izni gereklidir</string>
-</resources>
 
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">Silinen Öğeler</string>
+    <string name="deleted_items_empty">Silinen öğe yok</string>
+    <string name="restore">Geri Yükle</string>
+    <string name="delete_permanently">Kalıcı Olarak Sil</string>
+    <string name="empty_trash">Çöpü Boşalt</string>
+    <string name="restore_all">Tümünü Geri Yükle</string>
+    <string name="empty_trash_confirm_title">Çöpü boşalt?</string>
+    <string name="empty_trash_confirm_message">Tüm öğeler kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="delete_permanently_confirm_title">Kalıcı olarak sil?</string>
+    <string name="delete_permanently_confirm_message">Bu öğe kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="restore_all_confirm_message">Tüm silinen öğeler geri yüklenecek.</string>
+    <string name="transaction_restored">İşlem geri yüklendi</string>
+    <string name="transaction_deleted_permanently">İşlem kalıcı olarak silindi</string>
+    <string name="all_items_deleted">Tüm öğeler kalıcı olarak silindi</string>
+    <string name="all_items_restored">Tüm öğeler geri yüklendi</string>
+    <string name="transaction_moved_to_trash">İşlem çöp kutusuna taşındı</string>
+    <string name="undo">Geri Al</string>
+    <string name="deleted_items_count">Silinen Öğeler (%1$d)</string>
+</resources>

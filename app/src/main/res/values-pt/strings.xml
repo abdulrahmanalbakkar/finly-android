@@ -165,4 +165,24 @@
     <string name="day_saturday">Sáb</string>
     <string name="day_sunday">Dom</string>
     <string name="notification_permission_required">É necessária permissão de notificações para ativar lembretes</string>
+
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">Itens excluídos</string>
+    <string name="deleted_items_empty">Nenhum item excluído</string>
+    <string name="restore">Restaurar</string>
+    <string name="delete_permanently">Excluir permanentemente</string>
+    <string name="empty_trash">Esvaziar lixeira</string>
+    <string name="restore_all">Restaurar tudo</string>
+    <string name="empty_trash_confirm_title">Esvaziar lixeira?</string>
+    <string name="empty_trash_confirm_message">Todos os itens serão excluídos permanentemente. Esta ação não pode ser desfeita.</string>
+    <string name="delete_permanently_confirm_title">Excluir permanentemente?</string>
+    <string name="delete_permanently_confirm_message">Este item será excluído permanentemente. Esta ação não pode ser desfeita.</string>
+    <string name="restore_all_confirm_message">Todos os itens excluídos serão restaurados.</string>
+    <string name="transaction_restored">Transação restaurada</string>
+    <string name="transaction_deleted_permanently">Transação excluída permanentemente</string>
+    <string name="all_items_deleted">Todos os itens excluídos permanentemente</string>
+    <string name="all_items_restored">Todos os itens restaurados</string>
+    <string name="transaction_moved_to_trash">Transação movida para a lixeira</string>
+    <string name="undo">Desfazer</string>
+    <string name="deleted_items_count">Itens excluídos (%1$d)</string>
 </resources>

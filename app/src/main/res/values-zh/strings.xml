@@ -165,4 +165,24 @@
     <string name="day_saturday">周六</string>
     <string name="day_sunday">周日</string>
     <string name="notification_permission_required">启用提醒需要通知权限</string>
+
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">已删除项目</string>
+    <string name="deleted_items_empty">没有已删除的项目</string>
+    <string name="restore">恢复</string>
+    <string name="delete_permanently">永久删除</string>
+    <string name="empty_trash">清空回收站</string>
+    <string name="restore_all">全部恢复</string>
+    <string name="empty_trash_confirm_title">清空回收站？</string>
+    <string name="empty_trash_confirm_message">所有项目将被永久删除。此操作无法撤消。</string>
+    <string name="delete_permanently_confirm_title">永久删除？</string>
+    <string name="delete_permanently_confirm_message">此项目将被永久删除。此操作无法撤消。</string>
+    <string name="restore_all_confirm_message">所有已删除的项目将被恢复。</string>
+    <string name="transaction_restored">交易已恢复</string>
+    <string name="transaction_deleted_permanently">交易已永久删除</string>
+    <string name="all_items_deleted">所有项目已永久删除</string>
+    <string name="all_items_restored">所有项目已恢复</string>
+    <string name="transaction_moved_to_trash">交易已移至回收站</string>
+    <string name="undo">撤销</string>
+    <string name="deleted_items_count">已删除项目 (%1$d)</string>
 </resources>

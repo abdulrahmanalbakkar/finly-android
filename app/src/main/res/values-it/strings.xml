@@ -165,4 +165,24 @@
     <string name="day_saturday">Sab</string>
     <string name="day_sunday">Dom</string>
     <string name="notification_permission_required">È richiesta l\'autorizzazione per le notifiche per abilitare i promemoria</string>
+
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">Elementi eliminati</string>
+    <string name="deleted_items_empty">Nessun elemento eliminato</string>
+    <string name="restore">Ripristina</string>
+    <string name="delete_permanently">Elimina definitivamente</string>
+    <string name="empty_trash">Svuota cestino</string>
+    <string name="restore_all">Ripristina tutto</string>
+    <string name="empty_trash_confirm_title">Svuotare il cestino?</string>
+    <string name="empty_trash_confirm_message">Tutti gli elementi verranno eliminati definitivamente. Questa azione non può essere annullata.</string>
+    <string name="delete_permanently_confirm_title">Eliminare definitivamente?</string>
+    <string name="delete_permanently_confirm_message">Questo elemento verrà eliminato definitivamente. Questa azione non può essere annullata.</string>
+    <string name="restore_all_confirm_message">Tutti gli elementi eliminati verranno ripristinati.</string>
+    <string name="transaction_restored">Transazione ripristinata</string>
+    <string name="transaction_deleted_permanently">Transazione eliminata definitivamente</string>
+    <string name="all_items_deleted">Tutti gli elementi eliminati definitivamente</string>
+    <string name="all_items_restored">Tutti gli elementi ripristinati</string>
+    <string name="transaction_moved_to_trash">Transazione spostata nel cestino</string>
+    <string name="undo">Annulla</string>
+    <string name="deleted_items_count">Elementi eliminati (%1$d)</string>
 </resources>

@@ -165,4 +165,24 @@
     <string name="day_saturday">토</string>
     <string name="day_sunday">일</string>
     <string name="notification_permission_required">알림을 활성화하려면 알림 권한이 필요합니다</string>
+
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">삭제된 항목</string>
+    <string name="deleted_items_empty">삭제된 항목 없음</string>
+    <string name="restore">복원</string>
+    <string name="delete_permanently">영구 삭제</string>
+    <string name="empty_trash">휴지통 비우기</string>
+    <string name="restore_all">모두 복원</string>
+    <string name="empty_trash_confirm_title">휴지통을 비우시겠습니까?</string>
+    <string name="empty_trash_confirm_message">모든 항목이 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.</string>
+    <string name="delete_permanently_confirm_title">영구 삭제하시겠습니까?</string>
+    <string name="delete_permanently_confirm_message">이 항목이 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.</string>
+    <string name="restore_all_confirm_message">삭제된 모든 항목이 복원됩니다.</string>
+    <string name="transaction_restored">거래가 복원되었습니다</string>
+    <string name="transaction_deleted_permanently">거래가 영구 삭제되었습니다</string>
+    <string name="all_items_deleted">모든 항목이 영구 삭제되었습니다</string>
+    <string name="all_items_restored">모든 항목이 복원되었습니다</string>
+    <string name="transaction_moved_to_trash">거래가 휴지통으로 이동했습니다</string>
+    <string name="undo">실행 취소</string>
+    <string name="deleted_items_count">삭제된 항목 (%1$d)</string>
 </resources>

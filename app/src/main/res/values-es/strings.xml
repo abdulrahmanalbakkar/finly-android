@@ -165,4 +165,24 @@
     <string name="day_saturday">Sáb</string>
     <string name="day_sunday">Dom</string>
     <string name="notification_permission_required">Se requiere permiso de notificaciones para habilitar los recordatorios</string>
+
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">Elementos eliminados</string>
+    <string name="deleted_items_empty">No hay elementos eliminados</string>
+    <string name="restore">Restaurar</string>
+    <string name="delete_permanently">Eliminar permanentemente</string>
+    <string name="empty_trash">Vaciar papelera</string>
+    <string name="restore_all">Restaurar todo</string>
+    <string name="empty_trash_confirm_title">¿Vaciar papelera?</string>
+    <string name="empty_trash_confirm_message">Todos los elementos se eliminarán permanentemente. Esta acción no se puede deshacer.</string>
+    <string name="delete_permanently_confirm_title">¿Eliminar permanentemente?</string>
+    <string name="delete_permanently_confirm_message">Este elemento se eliminará permanentemente. Esta acción no se puede deshacer.</string>
+    <string name="restore_all_confirm_message">Todos los elementos eliminados serán restaurados.</string>
+    <string name="transaction_restored">Transacción restaurada</string>
+    <string name="transaction_deleted_permanently">Transacción eliminada permanentemente</string>
+    <string name="all_items_deleted">Todos los elementos eliminados permanentemente</string>
+    <string name="all_items_restored">Todos los elementos restaurados</string>
+    <string name="transaction_moved_to_trash">Transacción movida a la papelera</string>
+    <string name="undo">Deshacer</string>
+    <string name="deleted_items_count">Elementos eliminados (%1$d)</string>
 </resources>

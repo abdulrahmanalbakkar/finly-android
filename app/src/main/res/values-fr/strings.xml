@@ -165,4 +165,24 @@
     <string name="day_saturday">Sam</string>
     <string name="day_sunday">Dim</string>
     <string name="notification_permission_required">L\'autorisation de notifications est requise pour activer les rappels</string>
+
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">Éléments supprimés</string>
+    <string name="deleted_items_empty">Aucun élément supprimé</string>
+    <string name="restore">Restaurer</string>
+    <string name="delete_permanently">Supprimer définitivement</string>
+    <string name="empty_trash">Vider la corbeille</string>
+    <string name="restore_all">Tout restaurer</string>
+    <string name="empty_trash_confirm_title">Vider la corbeille ?</string>
+    <string name="empty_trash_confirm_message">Tous les éléments seront définitivement supprimés. Cette action est irréversible.</string>
+    <string name="delete_permanently_confirm_title">Supprimer définitivement ?</string>
+    <string name="delete_permanently_confirm_message">Cet élément sera définitivement supprimé. Cette action est irréversible.</string>
+    <string name="restore_all_confirm_message">Tous les éléments supprimés seront restaurés.</string>
+    <string name="transaction_restored">Transaction restaurée</string>
+    <string name="transaction_deleted_permanently">Transaction définitivement supprimée</string>
+    <string name="all_items_deleted">Tous les éléments définitivement supprimés</string>
+    <string name="all_items_restored">Tous les éléments restaurés</string>
+    <string name="transaction_moved_to_trash">Transaction déplacée vers la corbeille</string>
+    <string name="undo">Annuler</string>
+    <string name="deleted_items_count">Éléments supprimés (%1$d)</string>
 </resources>

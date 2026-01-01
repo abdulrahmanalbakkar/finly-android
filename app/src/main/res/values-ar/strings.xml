@@ -165,5 +165,24 @@
     <string name="day_saturday">السبت</string>
     <string name="day_sunday">الأحد</string>
     <string name="notification_permission_required">مطلوب إذن الإشعارات لتمكين التذكيرات</string>
-</resources>
 
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">العناصر المحذوفة</string>
+    <string name="deleted_items_empty">لا توجد عناصر محذوفة</string>
+    <string name="restore">استعادة</string>
+    <string name="delete_permanently">حذف نهائياً</string>
+    <string name="empty_trash">إفراغ سلة المهملات</string>
+    <string name="restore_all">استعادة الكل</string>
+    <string name="empty_trash_confirm_title">إفراغ سلة المهملات؟</string>
+    <string name="empty_trash_confirm_message">سيتم حذف جميع العناصر نهائياً. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="delete_permanently_confirm_title">حذف نهائياً؟</string>
+    <string name="delete_permanently_confirm_message">سيتم حذف هذا العنصر نهائياً. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="restore_all_confirm_message">سيتم استعادة جميع العناصر المحذوفة.</string>
+    <string name="transaction_restored">تم استعادة المعاملة</string>
+    <string name="transaction_deleted_permanently">تم حذف المعاملة نهائياً</string>
+    <string name="all_items_deleted">تم حذف جميع العناصر نهائياً</string>
+    <string name="all_items_restored">تم استعادة جميع العناصر</string>
+    <string name="transaction_moved_to_trash">تم نقل المعاملة إلى سلة المهملات</string>
+    <string name="undo">تراجع</string>
+    <string name="deleted_items_count">العناصر المحذوفة (%1$d)</string>
+</resources>

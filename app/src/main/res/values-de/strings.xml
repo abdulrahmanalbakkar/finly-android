@@ -165,4 +165,24 @@
     <string name="day_saturday">Sa</string>
     <string name="day_sunday">So</string>
     <string name="notification_permission_required">Benachrichtigungsberechtigung ist erforderlich, um Erinnerungen zu aktivieren</string>
+
+    <!-- Deleted Items -->
+    <string name="deleted_items_title">Gelöschte Elemente</string>
+    <string name="deleted_items_empty">Keine gelöschten Elemente</string>
+    <string name="restore">Wiederherstellen</string>
+    <string name="delete_permanently">Dauerhaft löschen</string>
+    <string name="empty_trash">Papierkorb leeren</string>
+    <string name="restore_all">Alle wiederherstellen</string>
+    <string name="empty_trash_confirm_title">Papierkorb leeren?</string>
+    <string name="empty_trash_confirm_message">Alle Elemente werden dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</string>
+    <string name="delete_permanently_confirm_title">Dauerhaft löschen?</string>
+    <string name="delete_permanently_confirm_message">Dieses Element wird dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</string>
+    <string name="restore_all_confirm_message">Alle gelöschten Elemente werden wiederhergestellt.</string>
+    <string name="transaction_restored">Transaktion wiederhergestellt</string>
+    <string name="transaction_deleted_permanently">Transaktion dauerhaft gelöscht</string>
+    <string name="all_items_deleted">Alle Elemente dauerhaft gelöscht</string>
+    <string name="all_items_restored">Alle Elemente wiederhergestellt</string>
+    <string name="transaction_moved_to_trash">Transaktion in den Papierkorb verschoben</string>
+    <string name="undo">Rückgängig</string>
+    <string name="deleted_items_count">Gelöschte Elemente (%1$d)</string>
 </resources>

@@ -74,6 +74,7 @@
     <string name="delete_category_message_with_count">Kategori ini digunakan dalam %1$d transaksi. Menghapusnya akan menyimpan data historis tetapi menghapusnya dari daftar Anda.</string>
     <string name="cancel">Batal</string>
     <string name="system_default">Default Sistem</string>
+    <string name="appearance_settings">Tampilan</string>
     <string name="theme_settings">Tema</string>
     <string name="theme_light">Terang</string>
     <string name="theme_dark">Gelap</string>

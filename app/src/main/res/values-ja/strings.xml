@@ -74,6 +74,7 @@
     <string name="delete_category_message_with_count">このカテゴリーは %1$d 件の取引で使用されています。削除すると、履歴データは残りますがリストからは削除されます。</string>
     <string name="cancel">キャンセル</string>
     <string name="system_default">システムデフォルト</string>
+    <string name="appearance_settings">外観</string>
     <string name="theme_settings">テーマ</string>
     <string name="theme_light">ライト</string>
     <string name="theme_dark">ダーク</string>

@@ -74,6 +74,7 @@
     <string name="delete_category_message_with_count">This category is used in %1$d transactions. Deleting it will keep historical data but remove it from your list.</string>
     <string name="cancel">Cancel</string>
     <string name="system_default">System Default</string>
+    <string name="appearance_settings">Appearance</string>
     <string name="theme_settings">Theme</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>

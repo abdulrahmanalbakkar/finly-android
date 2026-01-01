@@ -27,11 +27,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -194,11 +196,67 @@ fun SettingsScreen(
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Theme Settings Section
+                    // ==========================================
+                    // 1. LANGUAGE SETTINGS (First - one-time setup)
+                    // ==========================================
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = stringResource(R.string.theme_settings),
+                            text = stringResource(R.string.language_settings),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+
+                    item {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showLanguageDialog = true },
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .padding(16.dp)
+                                    .fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Language,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(24.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(
+                                        text = stringResource(R.string.language_settings),
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                }
+
+                                val currentLanguageName = languages.find { it.first == state.userPreferences.languageCode }?.second
+                                    ?: stringResource(R.string.system_default)
+
+                                Text(
+                                    text = currentLanguageName,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+
+                    // ==========================================
+                    // 2. APPEARANCE (Theme + Color Theme combined)
+                    // ==========================================
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.appearance_settings),
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
@@ -210,6 +268,14 @@ fun SettingsScreen(
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
+                                // Theme sub-section
+                                Text(
+                                    text = stringResource(R.string.theme_settings),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                
                                 val themes = listOf(
                                     "system" to stringResource(R.string.system_default),
                                     "light" to stringResource(R.string.theme_light),
@@ -239,26 +305,20 @@ fun SettingsScreen(
                                         )
                                     }
                                 }
-                            }
-                        }
-                    }
-
-                    // Color Theme Settings Section
-                    item {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = stringResource(R.string.color_theme_settings),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
-
-                    item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
+                                
+                                // Divider between Theme and Color Theme
+                                Spacer(modifier = Modifier.height(8.dp))
+                                HorizontalDivider()
+                                Spacer(modifier = Modifier.height(16.dp))
+                                
+                                // Color Theme sub-section
+                                Text(
+                                    text = stringResource(R.string.color_theme_settings),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                
                                 val isDark = when (state.userPreferences.theme) {
                                     "dark" -> true
                                     "light" -> false
@@ -303,60 +363,15 @@ fun SettingsScreen(
                                                 .size(24.dp)
                                                 .background(color, CircleShape)
                                         )
-                                        
-                                        Spacer(modifier = Modifier.width(12.dp))
-                                        Text(
-                                            text = name,
-                                            style = MaterialTheme.typography.bodyLarge
-                                        )
                                     }
                                 }
                             }
                         }
                     }
 
-                    // Language Settings Section
-                    item {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = stringResource(R.string.language_settings),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
-
-                    item {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { showLanguageDialog = true },
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .padding(16.dp)
-                                    .fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.language_settings),
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-
-                                val currentLanguageName = languages.find { it.first == state.userPreferences.languageCode }?.second
-                                    ?: stringResource(R.string.system_default)
-
-                                Text(
-                                    text = currentLanguageName,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
-
-                    // Reminders Section
+                    // ==========================================
+                    // 3. REMINDERS SETTINGS
+                    // ==========================================
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
@@ -497,43 +512,9 @@ fun SettingsScreen(
                         }
                     }
 
-                    // Deleted Items Section
-                    item {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = stringResource(R.string.deleted_items_title),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
-
-                    item {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onNavigateToDeletedItems() },
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .padding(16.dp)
-                                    .fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = if (deletedItemsCount > 0) {
-                                        stringResource(R.string.deleted_items_count, deletedItemsCount)
-                                    } else {
-                                        stringResource(R.string.deleted_items_title)
-                                    },
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                            }
-                        }
-                    }
-
-                    // Data Management Section
+                    // ==========================================
+                    // 4. DATA MANAGEMENT (with Deleted Items inside)
+                    // ==========================================
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
@@ -552,6 +533,30 @@ fun SettingsScreen(
                                 modifier = Modifier.padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
+                                // Deleted Items row
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onNavigateToDeletedItems() }
+                                        .padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.deleted_items_title),
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                    if (deletedItemsCount > 0) {
+                                        Text(
+                                            text = deletedItemsCount.toString(),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                                
+                                HorizontalDivider()
+                                
                                 Button(
                                     onClick = {
                                         backupLauncher.launch("finly_backup.json")

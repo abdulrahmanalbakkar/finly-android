@@ -74,6 +74,7 @@
     <string name="delete_category_message_with_count">تستخدم هذه الفئة في %1$d معاملة. سيؤدي حذفها إلى إبقائها في السجلات القديمة ولكن إزالتها من قائمتك.</string>
     <string name="cancel">إلغاء</string>
     <string name="system_default">النظام الافتراضي</string>
+    <string name="appearance_settings">المظهر</string>
     <string name="theme_settings">المظهر</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>

@@ -74,6 +74,7 @@
     <string name="delete_category_message_with_count">이 카테고리는 %1$d 건의 거래에 사용됩니다. 삭제하면 과거 데이터는 유지되지만 목록에서 제거됩니다.</string>
     <string name="cancel">취소</string>
     <string name="system_default">시스템 기본</string>
+    <string name="appearance_settings">모양</string>
     <string name="theme_settings">테마</string>
     <string name="theme_light">라이트</string>
     <string name="theme_dark">다크</string>

@@ -74,6 +74,7 @@
     <string name="delete_category_message_with_count">Deze categorie wordt gebruikt in %1$d transacties. Het verwijderen behoudt historische gegevens maar verwijdert het uit je lijst.</string>
     <string name="cancel">Annuleren</string>
     <string name="system_default">Systeemstandaard</string>
+    <string name="appearance_settings">Uiterlijk</string>
     <string name="theme_settings">Thema</string>
     <string name="theme_light">Licht</string>
     <string name="theme_dark">Donker</string>

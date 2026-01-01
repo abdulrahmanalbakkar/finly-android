@@ -73,6 +73,7 @@
     <string name="language_hint">Dili cihaz ayarlarından değiştirin</string>
     <string name="search_currency_hint">Para birimi ara</string>
     <string name="system_default">Sistem Varsayılanı</string>
+    <string name="appearance_settings">Görünüm</string>
     <string name="theme_settings">Tema</string>
     <string name="theme_light">Açık</string>
     <string name="theme_dark">Koyu</string>

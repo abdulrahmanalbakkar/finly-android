@@ -74,6 +74,7 @@
     <string name="delete_category_message_with_count">Эта категория используется в %1$d транзакциях. При удалении исторические данные сохранятся, но категория исчезнет из списка.</string>
     <string name="cancel">Отмена</string>
     <string name="system_default">Системная</string>
+    <string name="appearance_settings">Внешний вид</string>
     <string name="theme_settings">Тема</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>

@@ -10,6 +10,8 @@ import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.domain.usecase.DeleteTransactionUseCase
 import com.finly.app.domain.usecase.GetTransactionsUseCase
 import com.finly.app.domain.usecase.RestoreTransactionUseCase
+import com.finly.app.domain.repository.TransactionRepository
+import com.finly.app.debug.MockDataGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -44,8 +46,35 @@ class HomeViewModel @Inject constructor(
     getTransactionsUseCase: GetTransactionsUseCase,
     userPreferencesRepository: UserPreferencesRepository,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
-    private val restoreTransactionUseCase: RestoreTransactionUseCase
+    private val restoreTransactionUseCase: RestoreTransactionUseCase,
+    private val transactionRepository: TransactionRepository // Added for mock data
 ) : ViewModel() {
+
+    // ============================================================
+    // MOCK DATA FOR GOOGLE PLAY SCREENSHOTS - REMOVE BEFORE RELEASE!
+    // ============================================================
+    init {
+        viewModelScope.launch {
+            // Only populate if database is empty
+            val existingTransactions = transactionRepository.getAllTransactionsOneShot()
+            if (existingTransactions.isEmpty()) {
+                val mockTransactions = MockDataGenerator.generateMockTransactions().map { entity ->
+                    com.finly.app.domain.model.Transaction(
+                        id = 0,
+                        title = entity.title,
+                        amount = entity.amount,
+                        date = entity.date,
+                        type = com.finly.app.domain.model.TransactionType.valueOf(entity.type),
+                        category = entity.category,
+                        currencyCode = entity.currencyCode,
+                        isDeleted = false
+                    )
+                }
+                transactionRepository.insertAll(mockTransactions)
+            }
+        }
+    }
+    // ============================================================
 
     /** Currently selected currency tab filter. Null means show all currencies. */
     private val _selectedCurrencyFilter = MutableStateFlow<String?>(null)

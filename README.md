@@ -1,119 +1,54 @@
-# 💰 Finly - Personal Money Manager
+# Finly
 
-<p align="center">
-  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="Finly Logo"/>
-</p>
+Personal finance tracker for Android.
 
-<p align="center">
-  <strong>A beautiful, modern personal finance tracker built with Jetpack Compose</strong>
-</p>
+## Features
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Platform-Android-green.svg" alt="Platform"/>
-  <img src="https://img.shields.io/badge/Language-Kotlin-blue.svg" alt="Language"/>
-  <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-purple.svg" alt="UI"/>
-  <img src="https://img.shields.io/badge/Architecture-MVVM%20%2B%20Clean-orange.svg" alt="Architecture"/>
-</p>
+- Multi-currency support (150+ currencies)
+- Custom categories
+- Search & filter transactions
+- Backup/restore (JSON)
+- 10+ languages
+- Light/dark themes
+- Reminders
 
----
-
-## ✨ Features
-
-- 📊 **Dashboard** — Track total balance, income, and expenses at a glance
-- 💳 **Multi-Currency** — Support for 150+ currencies with localized names
-- 🏷️ **Categories** — Organize transactions with default and custom categories
-- 🔍 **Search & Filter** — Find transactions by text, date, or category
-- 🌍 **Localization** — 10+ languages including Arabic, Turkish, Spanish, and more
-- 🎨 **Dark Mode** — Beautiful dark and light themes
-- 💾 **Backup/Restore** — Export and import your data as JSON
-- 📱 **Responsive** — Optimized for both portrait and landscape modes
-
----
-
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |-------|------------|
-| **UI** | Jetpack Compose + Material 3 |
-| **Architecture** | MVVM + Clean Architecture |
-| **DI** | Hilt |
-| **Database** | Room |
-| **Async** | Kotlin Coroutines & Flow |
-| **State** | StateFlow + Compose State |
-| **Preferences** | DataStore |
-| **Serialization** | Kotlinx Serialization |
+| UI | Jetpack Compose + Material 3 |
+| Architecture | MVVM + Clean Architecture |
+| DI | Hilt |
+| Database | Room |
+| Async | Coroutines & Flow |
+| Preferences | DataStore |
 
----
-
-## 📁 Architecture
+## Project Structure
 
 ```
 com.finly.app/
-├── common/              # Utilities, formatters, extensions
-├── data/
-│   ├── local/           # Room database, DAOs, entities
-│   └── repository/      # Repository implementations
-├── di/                  # Hilt dependency injection modules
-├── domain/
-│   ├── model/           # Domain models (Transaction, Category, etc.)
-│   ├── repository/      # Repository interfaces
-│   └── usecase/         # Business logic use cases
-├── presentation/
-│   ├── add_transaction/ # Add/Edit transaction screen
-│   ├── home/            # Dashboard with transactions list
-│   ├── manage_categories/ # Category management
-│   ├── navigation/      # Navigation routes
-│   └── settings/        # App settings & preferences
-└── ui/theme/            # Material 3 theming
+├── common/         # Utilities, extensions
+├── data/           # Room DB, repositories
+├── di/             # Hilt modules
+├── domain/         # Models, use cases, interfaces
+├── presentation/   # Screens, ViewModels
+├── ui/theme/       # Theming
+└── worker/         # Background tasks
 ```
 
----
+## Setup
 
-## 🚀 Getting Started
-
-### Prerequisites
-- Android Studio Hedgehog (2023.1.1) or later
-- JDK 17
-- Android SDK 36
-
-### Build & Run
+Requires Android Studio, JDK 17, SDK 36.
 
 ```bash
-# Clone the repository
 git clone https://github.com/yourusername/finly.git
-
-# Open in Android Studio
-# Sync Gradle dependencies
-# Run on emulator or device
+# Open in Android Studio → Sync → Run
 ```
 
----
+## Documentation
 
-## 🌐 Supported Languages
+See [docs/DEVELOPER_TUTORIAL.md](docs/DEVELOPER_TUTORIAL.md) for a comprehensive codebase walkthrough.
 
-| Language | Code |
-|----------|------|
-| 🇺🇸 English | `en` |
-| 🇸🇦 Arabic | `ar` |
-| 🇹🇷 Turkish | `tr` |
-| 🇪🇸 Spanish | `es` |
-| 🇫🇷 French | `fr` |
-| 🇩🇪 German | `de` |
-| 🇮🇳 Hindi | `hi` |
-| 🇯🇵 Japanese | `ja` |
-| 🇧🇷 Portuguese | `pt` |
-| 🇷🇺 Russian | `ru` |
+## Languages
 
----
-
-## 📸 Screenshots
-
-*Coming soon*
-
----
-
-<div align="center">
-
-**Made with ❤️ using Kotlin & Jetpack Compose**
-
-</div>
+English, Arabic, Turkish, Spanish, French, German, Hindi, Japanese, Portuguese, Russian

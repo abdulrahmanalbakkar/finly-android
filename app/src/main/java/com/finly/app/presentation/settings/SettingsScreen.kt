@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -268,7 +269,7 @@ fun SettingsScreen(
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
-                                // Theme sub-section
+                                // Theme sub-section with segmented buttons
                                 Text(
                                     text = stringResource(R.string.theme_settings),
                                     style = MaterialTheme.typography.labelLarge,
@@ -282,42 +283,41 @@ fun SettingsScreen(
                                     "dark" to stringResource(R.string.theme_dark)
                                 )
 
-                                themes.forEach { (code, name) ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .selectable(
-                                                selected = state.userPreferences.theme == code,
-                                                onClick = { viewModel.setTheme(code) },
-                                                role = Role.RadioButton
-                                            )
-                                            .padding(vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        RadioButton(
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    themes.forEach { (code, name) ->
+                                        androidx.compose.material3.FilterChip(
                                             selected = state.userPreferences.theme == code,
-                                            onClick = null // Handled by Row selectable
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = name,
-                                            style = MaterialTheme.typography.bodyLarge
+                                            onClick = { viewModel.setTheme(code) },
+                                            label = {
+                                                Text(
+                                                    text = name,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    maxLines = 1
+                                                )
+                                            },
+                                            colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                            )
                                         )
                                     }
                                 }
                                 
                                 // Divider between Theme and Color Theme
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(16.dp))
                                 HorizontalDivider()
                                 Spacer(modifier = Modifier.height(16.dp))
                                 
-                                // Color Theme sub-section
+                                // Color Theme sub-section with horizontal colored circles
                                 Text(
                                     text = stringResource(R.string.color_theme_settings),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary
                                 )
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(12.dp))
                                 
                                 val isDark = when (state.userPreferences.theme) {
                                     "dark" -> true
@@ -326,43 +326,52 @@ fun SettingsScreen(
                                 }
 
                                 val colorThemes = listOf(
-                                    Triple("green", stringResource(R.string.color_theme_green), if (isDark) GreenPrimaryDark else GreenPrimaryLight),
-                                    Triple("blue", stringResource(R.string.color_theme_blue), if (isDark) BluePrimaryDark else BluePrimaryLight),
-                                    Triple("purple", stringResource(R.string.color_theme_purple), if (isDark) PurplePrimaryDark else PurplePrimaryLight),
-                                    Triple("orange", stringResource(R.string.color_theme_orange), if (isDark) OrangePrimaryDark else OrangePrimaryLight),
-                                    Triple("red", stringResource(R.string.color_theme_red), if (isDark) RedPrimaryDark else RedPrimaryLight),
-                                    Triple("grey", stringResource(R.string.color_theme_grey), if (isDark) GreyPrimaryDark else GreyPrimaryLight)
+                                    "green" to (if (isDark) GreenPrimaryDark else GreenPrimaryLight),
+                                    "blue" to (if (isDark) BluePrimaryDark else BluePrimaryLight),
+                                    "purple" to (if (isDark) PurplePrimaryDark else PurplePrimaryLight),
+                                    "orange" to (if (isDark) OrangePrimaryDark else OrangePrimaryLight),
+                                    "red" to (if (isDark) RedPrimaryDark else RedPrimaryLight),
+                                    "grey" to (if (isDark) GreyPrimaryDark else GreyPrimaryLight)
                                 )
 
-                                colorThemes.forEach { (code, name, color) ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .selectable(
-                                                selected = state.userPreferences.colorScheme == code,
-                                                onClick = {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceEvenly,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    colorThemes.forEach { (code, color) ->
+                                        val isSelected = state.userPreferences.colorScheme == code
+                                        Box(
+                                            modifier = Modifier
+                                                .size(if (isSelected) 44.dp else 36.dp)
+                                                .background(
+                                                    color = color,
+                                                    shape = CircleShape
+                                                )
+                                                .then(
+                                                    if (isSelected) {
+                                                        Modifier.background(
+                                                            color = Color.Transparent,
+                                                            shape = CircleShape
+                                                        )
+                                                    } else Modifier
+                                                )
+                                                .clickable {
                                                     viewModel.setColorScheme(code) {
-                                                        // Recreate activity to apply new color scheme
                                                         (context as? android.app.Activity)?.recreate()
                                                     }
                                                 },
-                                                role = Role.RadioButton
-                                            )
-                                            .padding(vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        RadioButton(
-                                            selected = state.userPreferences.colorScheme == code,
-                                            onClick = null // Handled by Row selectable
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        
-                                        // Color Preview Circle
-                                        Box(
-                                            modifier = Modifier
-                                                .size(24.dp)
-                                                .background(color, CircleShape)
-                                        )
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            if (isSelected) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Check,
+                                                    contentDescription = null,
+                                                    tint = Color.White,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }

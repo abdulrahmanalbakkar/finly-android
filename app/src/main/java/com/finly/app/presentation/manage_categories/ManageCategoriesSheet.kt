@@ -187,7 +187,7 @@ fun ManageCategoriesSheet(
             }
 
             // 3. The List
-            val categories = state.categories
+            val categories = state.categories.reversed()
 
 
             LazyColumn(

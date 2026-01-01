@@ -16,26 +16,26 @@ object CategoryConstants {
      * Default expense categories covering common spending types.
      */
     val expenseCategories = listOf(
-        "Food",
-        "Transport",
-        "Rent",
-        "Bills",
-        "Entertainment",
-        "Shopping",
-        "Health",
+        "General",
         "Education",
-        "General"
+        "Health",
+        "Shopping",
+        "Entertainment",
+        "Bills",
+        "Rent",
+        "Transport",
+        "Food"
     )
 
     /**
      * Default income categories covering common income sources.
      */
     val incomeCategories = listOf(
-        "Salary",
-        "Freelance",
-        "Business",
-        "Investment",
+        "Other",
         "Gift",
-        "Other"
+        "Investment",
+        "Business",
+        "Freelance",
+        "Salary"
     )
 }

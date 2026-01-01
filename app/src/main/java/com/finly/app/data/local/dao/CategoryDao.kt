@@ -44,7 +44,7 @@ interface CategoryDao {
      * Observes categories filtered by transaction type.
      * Returns categories ordered by sortOrder (ascending), then ID (descending).
      */
-    @Query("SELECT * FROM categories WHERE type = :type ORDER BY sortOrder DESC, id DESC")
+    @Query("SELECT * FROM categories WHERE type = :type ORDER BY sortOrder ASC, id ASC")
     fun getCategoriesByType(type: String): Flow<List<CategoryEntity>>
 
     @Query("SELECT MAX(sortOrder) FROM categories WHERE type = :type")

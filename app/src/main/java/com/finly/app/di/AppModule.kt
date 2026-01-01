@@ -76,7 +76,7 @@ object AppModule {
                                 name = name, 
                                 type = TransactionType.EXPENSE.name,
                                 isDefault = true,
-                                sortOrder = -1 - index
+                                sortOrder = index
                             )
                         }
                         val incomeEntities = CategoryConstants.incomeCategories.mapIndexed { index, name ->
@@ -84,7 +84,7 @@ object AppModule {
                                 name = name, 
                                 type = TransactionType.INCOME.name,
                                 isDefault = true,
-                                sortOrder = -1 - index
+                                sortOrder = index
                             )
                         }
 

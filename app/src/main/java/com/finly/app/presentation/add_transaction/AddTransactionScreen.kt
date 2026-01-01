@@ -621,7 +621,7 @@ fun CategoryDropdown(
                     onClick = { expanded = false }
                 )
             } else {
-                categories.forEach { category ->
+                categories.reversed().forEach { category ->
                     DropdownMenuItem(
                         text = { Text(getLocalizedCategoryName(category.name)) },
                         onClick = {

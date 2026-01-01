@@ -91,6 +91,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -145,8 +146,8 @@ fun HomeScreen(
     val isEmptyState = state.currencyBalances.isEmpty()
 
     // Sheet State
-    var showFilterSheet by remember { mutableStateOf(false) }
-    var showSortSheet by remember { mutableStateOf(false) }
+    var showFilterSheet by rememberSaveable { mutableStateOf(false) }
+    var showSortSheet by rememberSaveable { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val focusManager = LocalFocusManager.current
     val context = LocalContext.current
@@ -636,7 +637,7 @@ fun FilterBottomSheet(
     onDismiss: () -> Unit
 ) {
     var tempFilter by remember { mutableStateOf(currentFilter) }
-    var showDateRangePicker by remember { mutableStateOf(false) }
+    var showDateRangePicker by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier

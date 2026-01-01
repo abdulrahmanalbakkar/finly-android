@@ -41,6 +41,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,8 +76,8 @@ fun DeletedItemsScreen(
     val actionMessage by viewModel.actionMessage.collectAsState()
     val context = LocalContext.current
 
-    var showEmptyTrashDialog by remember { mutableStateOf(false) }
-    var showRestoreAllDialog by remember { mutableStateOf(false) }
+    var showEmptyTrashDialog by rememberSaveable { mutableStateOf(false) }
+    var showRestoreAllDialog by rememberSaveable { mutableStateOf(false) }
     var transactionToDelete by remember { mutableStateOf<Transaction?>(null) }
 
     // Show toast for action messages

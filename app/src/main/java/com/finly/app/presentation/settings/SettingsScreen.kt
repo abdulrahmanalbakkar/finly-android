@@ -647,6 +647,12 @@ fun SettingsScreen(
             is24Hour = DateFormat.is24HourFormat(context)
         )
         
+        // Add haptic feedback when time values change
+        val view = androidx.compose.ui.platform.LocalView.current
+        androidx.compose.runtime.LaunchedEffect(timePickerState.hour, timePickerState.minute) {
+            view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        }
+        
         androidx.compose.material3.AlertDialog(
             modifier = Modifier.fillMaxWidth(0.95f),
             properties = DialogProperties(usePlatformDefaultWidth = false),

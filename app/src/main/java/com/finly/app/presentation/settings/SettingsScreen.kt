@@ -312,7 +312,7 @@ fun SettingsScreen(
                                 
                                 // Divider between Theme and Color Theme
                                 Spacer(modifier = Modifier.height(12.dp))
-                                HorizontalDivider()
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
                                 Spacer(modifier = Modifier.height(12.dp))
                                 
                                 // Color Theme sub-section with horizontal colored circles
@@ -593,7 +593,7 @@ fun SettingsScreen(
                                     )
                                 }
                                 
-                                HorizontalDivider()
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
                                 
                                 Button(
                                     onClick = {

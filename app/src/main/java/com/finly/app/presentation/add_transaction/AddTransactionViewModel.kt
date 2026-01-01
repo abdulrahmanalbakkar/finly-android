@@ -142,7 +142,7 @@ class AddTransactionViewModel @Inject constructor(
                         // Filter categories by new type first, then find default
                         val relevantCategories = state.categories.filter { it.type == newType }
                         val defaultCat = relevantCategories.find { it.id == defaultId } 
-                                       ?: relevantCategories.firstOrNull()
+                                       ?: relevantCategories.lastOrNull()
                         
                         state.copy(
                             type = newType,
@@ -209,8 +209,8 @@ class AddTransactionViewModel @Inject constructor(
                          // Default to Expense's default category if available, else first available
                          val defaultExpenseId = prefs.defaultExpenseCategoryId
                          val defaultCat = allCategories.find { it.id == defaultExpenseId } 
-                                       ?: allCategories.find { it.type == TransactionType.EXPENSE }
-                                       ?: allCategories.firstOrNull()
+                                       ?: allCategories.lastOrNull { it.type == TransactionType.EXPENSE }
+                                       ?: allCategories.lastOrNull()
                          
                          if (defaultCat != null) {
                              categoryToSelect = defaultCat.name

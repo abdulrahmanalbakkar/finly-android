@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -614,18 +615,11 @@ fun SettingsScreen(
                                         .fillMaxWidth()
                                         .clickable { showPrivacyDialog = true }
                                         .padding(vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         text = stringResource(R.string.privacy_policy),
                                         style = MaterialTheme.typography.bodyLarge
-                                    )
-                                    Icon(
-                                        imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowForward,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(20.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -662,7 +656,11 @@ fun SettingsScreen(
             },
             title = { Text(stringResource(R.string.language_settings)) },
             text = {
-                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 400.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
                     languages.forEach { (code, name) ->
                         Row(
                             modifier = Modifier
@@ -675,7 +673,7 @@ fun SettingsScreen(
                                     },
                                     role = Role.RadioButton
                                 )
-                                .padding(vertical = 12.dp),
+                                .padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(

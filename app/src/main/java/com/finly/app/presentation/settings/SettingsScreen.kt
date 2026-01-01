@@ -307,9 +307,9 @@ fun SettingsScreen(
                                 }
                                 
                                 // Divider between Theme and Color Theme
-                                Spacer(modifier = Modifier.height(16.dp))
+                                Spacer(modifier = Modifier.height(12.dp))
                                 HorizontalDivider()
-                                Spacer(modifier = Modifier.height(16.dp))
+                                Spacer(modifier = Modifier.height(12.dp))
                                 
                                 // Color Theme sub-section with horizontal colored circles
                                 Text(
@@ -555,13 +555,11 @@ fun SettingsScreen(
                                         text = stringResource(R.string.deleted_items_title),
                                         style = MaterialTheme.typography.bodyLarge
                                     )
-                                    if (deletedItemsCount > 0) {
-                                        Text(
-                                            text = deletedItemsCount.toString(),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
+                                    Text(
+                                        text = deletedItemsCount.toString(),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
                                 }
                                 
                                 HorizontalDivider()

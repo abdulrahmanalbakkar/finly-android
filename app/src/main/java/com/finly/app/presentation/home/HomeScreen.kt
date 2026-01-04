@@ -466,6 +466,7 @@ fun HomeScreen(
                                     items(state.currencyBalances) { currencyBalance ->
                                         CurrencyBalanceCard(
                                             currencyBalance = currencyBalance,
+                                            modifier = Modifier.height(140.dp),
                                             isSelected = state.selectedCurrencyFilter == currencyBalance.currency.code,
                                             isClickable = state.currencyBalances.size > 1,
                                             onClick = { viewModel.onToggleCurrencyFilter(currencyBalance.currency.code) }

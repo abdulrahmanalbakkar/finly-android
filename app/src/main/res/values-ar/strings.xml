@@ -127,12 +127,12 @@
 
     <!-- Data Management -->
     <string name="data_management">إدارة البيانات</string>
-    <string name="backup_data">نسخ البيانات احتياطياً</string>
+    <string name="backup_data">نسخ احتياطي للبيانات</string>
     <string name="restore_data">استعادة البيانات</string>
     <string name="backup_success">تم النسخ الاحتياطي بنجاح</string>
     <string name="backup_error">فشل النسخ الاحتياطي. يرجى المحاولة مرة أخرى.</string>
     <string name="restore_success">تمت استعادة البيانات بنجاح</string>
-    <string name="restore_error">فشلت الاستعادة. يرجى التحقق من الملف والمحاولة مرة أخرى.</string>
+    <string name="restore_error">فشلت استعادة البيانات. يرجى التحقق من الملف والمحاولة مرة أخرى.</string>
 
     <!-- Onboarding -->
     <string name="onboarding_skip">تخطي</string>

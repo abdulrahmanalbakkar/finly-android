@@ -84,6 +84,15 @@ class HomeViewModel @Inject constructor(
             }
             .sortedByDescending { it.currency.code == prefs.defaultCurrencyCode }
 
+        // Auto-clear currency filter if the selected currency no longer has any transactions
+        val effectiveCurrencyFilter = if (currencyFilter != null && 
+            currencyBalances.none { it.currency.code == currencyFilter }) {
+            _selectedCurrencyFilter.value = null
+            null
+        } else {
+            currencyFilter
+        }
+
         // Collect unique categories for the filter sheet
         val allCategories = allTransactions.map { it.category }.distinct().sorted()
 
@@ -91,8 +100,8 @@ class HomeViewModel @Inject constructor(
         var filteredList = allTransactions
 
         // Currency tab filter
-        if (currencyFilter != null) {
-            filteredList = filteredList.filter { it.currencyCode == currencyFilter }
+        if (effectiveCurrencyFilter != null) {
+            filteredList = filteredList.filter { it.currencyCode == effectiveCurrencyFilter }
         }
 
         // Text search filter
@@ -146,7 +155,7 @@ class HomeViewModel @Inject constructor(
             transactions = filteredList,
             currencyBalances = currencyBalances,
             defaultCurrency = defaultCurrency,
-            selectedCurrencyFilter = currencyFilter,
+            selectedCurrencyFilter = effectiveCurrencyFilter,
             filterState = filters,
             availableCategories = allCategories,
             sortOption = sortOption,

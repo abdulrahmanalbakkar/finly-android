@@ -11,6 +11,14 @@ android {
     namespace = "com.finly.app"
     compileSdk = 36
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("Untitled.jks")
+            storePassword = "Fusion*1997"
+            keyAlias = "key0"
+            keyPassword = "Fusion*1997"
+        }
+    }
 
     defaultConfig {
         applicationId = "com.finly.finance"
@@ -25,6 +33,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

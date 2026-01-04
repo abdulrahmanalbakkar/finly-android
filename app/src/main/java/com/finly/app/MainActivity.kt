@@ -82,13 +82,28 @@ class MainActivity : AppCompatActivity() {
             // Initialize notification channel
             NotificationHelper.createNotificationChannel(this@MainActivity)
             
-            // Schedule reminder if enabled
-            if (prefs.reminderEnabled) {
+            // Schedule reminder if enabled (with permission check for Android 13+)
+            val hasNotificationPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                androidx.core.content.ContextCompat.checkSelfPermission(
+                    this@MainActivity,
+                    android.Manifest.permission.POST_NOTIFICATIONS
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            } else {
+                true // Pre-Android 13 doesn't require runtime permission
+            }
+
+            if (prefs.reminderEnabled && hasNotificationPermission) {
                 ReminderScheduler.scheduleReminder(
                     this@MainActivity,
                     prefs.reminderTime,
                     prefs.reminderDays
                 )
+            } else if (prefs.reminderEnabled && !hasNotificationPermission) {
+                // Permission was revoked, disable reminder preference and cancel any scheduled reminders
+                MainScope().launch {
+                    userPreferencesRepository.setReminderEnabled(false)
+                }
+                ReminderScheduler.cancelReminder(this@MainActivity)
             }
         }
 

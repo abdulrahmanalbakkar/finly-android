@@ -166,6 +166,23 @@ fun SettingsScreen(
         }
     }
 
+    // Check notification permission on screen load (Android 13+)
+    // If permission was revoked, automatically disable the reminder
+    LaunchedEffect(state.userPreferences.reminderEnabled) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (state.userPreferences.reminderEnabled &&
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                // Permission not granted but reminder is enabled - disable it
+                viewModel.setReminderEnabled(false, context)
+                Toast.makeText(context, R.string.notification_permission_required, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(

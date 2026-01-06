@@ -161,6 +161,7 @@ fun DeletedItemsScreen(
                         val isFirstItem = index == 0
 
                         SwipeableItemWrapper(
+                            modifier = Modifier.animateItem(),
                             rightAction = SwipeActions.restore(
                                 onRestore = { viewModel.restoreTransaction(transaction) }
                             ),

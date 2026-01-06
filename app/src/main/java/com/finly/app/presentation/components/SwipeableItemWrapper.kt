@@ -59,6 +59,7 @@ data class SwipeAction(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SwipeableItemWrapper(
+    modifier: Modifier = Modifier,
     leftAction: SwipeAction? = null,
     rightAction: SwipeAction? = null,
     showSwipeHint: Boolean = false,
@@ -136,6 +137,7 @@ fun SwipeableItemWrapper(
     
     SwipeToDismissBox(
         state = dismissState,
+        modifier = modifier,
         enableDismissFromStartToEnd = rightAction != null,
         enableDismissFromEndToStart = leftAction != null,
         backgroundContent = {

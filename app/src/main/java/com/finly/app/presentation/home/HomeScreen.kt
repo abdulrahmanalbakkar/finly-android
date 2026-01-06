@@ -864,7 +864,7 @@ fun LazyListScope.transactionListItems(
         val isFirstItem = index == 0
         
         if (onDeleteTransaction != null) {
-            Box(modifier = itemModifier) {
+            Box(modifier = itemModifier.animateItem()) {
                 SwipeableItemWrapper(
                     leftAction = SwipeActions.delete(
                         onDelete = { onDeleteTransaction(transaction) }
@@ -880,7 +880,7 @@ fun LazyListScope.transactionListItems(
                 }
             }
         } else {
-            Box(modifier = itemModifier) {
+            Box(modifier = itemModifier.animateItem()) {
                 TransactionCard(
                     transaction = transaction,
                     onClick = { onTransactionClick(transaction.id) }

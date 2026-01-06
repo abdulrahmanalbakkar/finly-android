@@ -43,6 +43,7 @@
     <string name="currency_label">Currency</string>
     <string name="date_hint">Date</string>
     <string name="select_date">Select Date</string>
+    <string name="time_hint">Time</string>
     <string name="select_date_range">Select Date Range</string>
     <string name="date_from">From</string>
     <string name="date_to">To</string>

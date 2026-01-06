@@ -80,6 +80,7 @@ import com.finly.app.R
 import com.finly.app.common.CurrencyConstants
 import com.finly.app.common.DateUtils
 import com.finly.app.common.ForceHideSystemBarsInLandscape
+import com.finly.app.common.TimePickerDialog
 import com.finly.app.common.clearFocusOnTap
 import com.finly.app.common.getLocalizedCategoryName
 import com.finly.app.domain.model.Category
@@ -101,6 +102,7 @@ fun AddTransactionScreen(
     var showCurrencySheet by rememberSaveable { mutableStateOf(false) }
     var showManageCategoriesSheet by rememberSaveable { mutableStateOf(false) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    var showTimePicker by rememberSaveable { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
     
     val focusManager = LocalFocusManager.current
@@ -189,6 +191,20 @@ fun AddTransactionScreen(
                 DatePicker(state = datePickerState)
             }
         }
+    }
+
+    // Time Picker Dialog
+    if (showTimePicker) {
+        TimePickerDialog(
+            title = stringResource(R.string.time_hint),
+            initialHour = state.selectedHour,
+            initialMinute = state.selectedMinute,
+            onConfirm = { hour, minute ->
+                viewModel.onEvent(AddTransactionEvent.SelectTime(hour, minute))
+                showTimePicker = false
+            },
+            onDismiss = { showTimePicker = false }
+        )
     }
 
     LaunchedEffect(key1 = true) {
@@ -340,27 +356,53 @@ fun AddTransactionScreen(
                         }
                     }
 
-                    // Row 3: Date Picker
-                    OutlinedTextField(
-                        value = DateUtils.formatDatePickerDate(state.selectedDate),
-                        onValueChange = {},
-                        label = { Text(stringResource(R.string.date_hint)) },
-                        modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true },
-                        readOnly = true,
-                        enabled = false,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                            disabledBorderColor = MaterialTheme.colorScheme.outline,
-                            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        trailingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = stringResource(R.string.select_date)
-                            )
-                        }
-                    )
+                    // Row 3: Date and Time Pickers
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = DateUtils.formatDatePickerDate(state.selectedDate),
+                            onValueChange = {},
+                            label = { Text(stringResource(R.string.date_hint)) },
+                            modifier = Modifier.weight(1f).clickable { showDatePicker = true },
+                            readOnly = true,
+                            enabled = false,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                                disabledBorderColor = MaterialTheme.colorScheme.outline,
+                                disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            trailingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = stringResource(R.string.select_date)
+                                )
+                            }
+                        )
+                        
+                        OutlinedTextField(
+                            value = DateUtils.formatTime(state.selectedHour, state.selectedMinute, context),
+                            onValueChange = {},
+                            label = { Text(stringResource(R.string.time_hint)) },
+                            modifier = Modifier.weight(1f).clickable { showTimePicker = true },
+                            readOnly = true,
+                            enabled = false,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                                disabledBorderColor = MaterialTheme.colorScheme.outline,
+                                disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            trailingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = stringResource(R.string.time_hint)
+                                )
+                            }
+                        )
+                    }
 
                     // Save Button
                     Button(
@@ -481,6 +523,28 @@ fun AddTransactionScreen(
                             Icon(
                                 imageVector = Icons.Default.Edit,
                                 contentDescription = stringResource(R.string.select_date)
+                            )
+                        }
+                    )
+
+                    // Time Picker
+                    OutlinedTextField(
+                        value = DateUtils.formatTime(state.selectedHour, state.selectedMinute, context),
+                        onValueChange = {},
+                        label = { Text(stringResource(R.string.time_hint)) },
+                        modifier = Modifier.fillMaxWidth().clickable { showTimePicker = true },
+                        readOnly = true,
+                        enabled = false,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                            disabledBorderColor = MaterialTheme.colorScheme.outline,
+                            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = stringResource(R.string.time_hint)
                             )
                         }
                     )

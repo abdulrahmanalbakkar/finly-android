@@ -42,6 +42,7 @@
     <string name="manage_categories">إدارة الفئات</string>
     <string name="currency_label">العملة</string>
     <string name="date_hint">التاريخ</string>
+    <string name="time_hint">الوقت</string>
     <string name="select_date">اختر التاريخ</string>
     <string name="select_date_range">اختر الفترة الزمنية</string>
     <string name="date_from">من</string>

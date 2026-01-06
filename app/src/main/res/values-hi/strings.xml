@@ -42,6 +42,7 @@
     <string name="manage_categories">श्रेणियां प्रबंधित करें</string>
     <string name="currency_label">मुद्रा</string>
     <string name="date_hint">तिथि</string>
+    <string name="time_hint">समय</string>
     <string name="select_date">तिथि चुनें</string>
     <string name="select_date_range">तिथि सीमा चुनें</string>
     <string name="date_from">से</string>

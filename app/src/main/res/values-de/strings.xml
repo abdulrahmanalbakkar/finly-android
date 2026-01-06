@@ -42,6 +42,7 @@
     <string name="manage_categories">Kategorien verwalten</string>
     <string name="currency_label">Währung</string>
     <string name="date_hint">Datum</string>
+    <string name="time_hint">Zeit</string>
     <string name="select_date">Datum auswählen</string>
     <string name="select_date_range">Zeitraum auswählen</string>
     <string name="date_from">Von</string>

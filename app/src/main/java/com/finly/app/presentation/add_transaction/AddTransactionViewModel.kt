@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import java.util.Calendar
 import javax.inject.Inject
 
 /**
@@ -83,6 +84,13 @@ class AddTransactionViewModel @Inject constructor(
         viewModelScope.launch {
             val transaction = getTransactionUseCase(id)
             transaction?.let { txn ->
+                // Extract hour and minute from saved timestamp
+                val calendar = Calendar.getInstance().apply {
+                    timeInMillis = txn.date
+                }
+                val savedHour = calendar.get(Calendar.HOUR_OF_DAY)
+                val savedMinute = calendar.get(Calendar.MINUTE)
+                
                 _state.update { 
                     it.copy(
                         title = txn.title,
@@ -95,6 +103,8 @@ class AddTransactionViewModel @Inject constructor(
                         category = txn.category,
                         selectedCurrencyCode = txn.currencyCode,
                         selectedDate = txn.date,
+                        selectedHour = savedHour,
+                        selectedMinute = savedMinute,
                         isEditing = true
                     )
                 }
@@ -174,6 +184,7 @@ class AddTransactionViewModel @Inject constructor(
             }
             is AddTransactionEvent.SelectCurrency -> _state.update { it.copy(selectedCurrencyCode = event.value) }
             is AddTransactionEvent.SelectDate -> _state.update { it.copy(selectedDate = event.value) }
+            is AddTransactionEvent.SelectTime -> _state.update { it.copy(selectedHour = event.hour, selectedMinute = event.minute) }
             is AddTransactionEvent.SaveTransaction -> saveTransaction(event.focusedField)
             is AddTransactionEvent.DeleteTransaction -> deleteTransaction()
             is AddTransactionEvent.ToggleFavoriteCurrency -> {
@@ -276,12 +287,22 @@ class AddTransactionViewModel @Inject constructor(
                 }
 
                 val amountVal = amount ?: 0.0
+                
+                // Combine date and time into final timestamp
+                val finalTimestamp = Calendar.getInstance().apply {
+                    timeInMillis = _state.value.selectedDate
+                    set(Calendar.HOUR_OF_DAY, _state.value.selectedHour)
+                    set(Calendar.MINUTE, _state.value.selectedMinute)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }.timeInMillis
+                
                 addTransactionUseCase(
                     Transaction(
                         id = currentTransactionId ?: 0, // 0 = Insert, ID = Update
                         title = _state.value.title,
                         amount = amountVal,
-                        date = _state.value.selectedDate,
+                        date = finalTimestamp,
                         type = _state.value.type,
                         category = _state.value.category,
                         currencyCode = _state.value.selectedCurrencyCode
@@ -379,6 +400,8 @@ sealed class AddTransactionEvent {
     data class SelectCategory(val value: String) : AddTransactionEvent()
     /** User selected a currency from dropdown. */
     data class SelectCurrency(val value: String) : AddTransactionEvent()
+    /** User selected a time from the time picker. */
+    data class SelectTime(val hour: Int, val minute: Int) : AddTransactionEvent()
     /** User selected a date from the date picker. */
     data class SelectDate(val value: Long) : AddTransactionEvent()
     /** User toggled a currency in the currency picker sheet. */

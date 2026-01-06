@@ -42,6 +42,7 @@
     <string name="manage_categories">Управление категориями</string>
     <string name="currency_label">Валюта</string>
     <string name="date_hint">Дата</string>
+    <string name="time_hint">Время</string>
     <string name="select_date">Выбрать дату</string>
     <string name="select_date_range">Выбрать период</string>
     <string name="date_from">С</string>

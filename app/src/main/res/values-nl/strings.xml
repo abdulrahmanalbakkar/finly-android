@@ -42,6 +42,7 @@
     <string name="manage_categories">Categorieën beheren</string>
     <string name="currency_label">Valuta</string>
     <string name="date_hint">Datum</string>
+    <string name="time_hint">Tijd</string>
     <string name="select_date">Datum selecteren</string>
     <string name="select_date_range">Datumbereik selecteren</string>
     <string name="date_from">Van</string>

@@ -42,6 +42,7 @@
     <string name="manage_categories">Kategorileri Yönet</string>
     <string name="currency_label">Para birimi</string>
     <string name="date_hint">Tarih</string>
+    <string name="time_hint">Saat</string>
     <string name="select_date">Tarih seç</string>
     <string name="select_date_range">Tarih aralığı seç</string>
     <string name="date_from">Başlangıç</string>

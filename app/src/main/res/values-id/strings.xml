@@ -42,6 +42,7 @@
     <string name="manage_categories">Kelola Kategori</string>
     <string name="currency_label">Mata Uang</string>
     <string name="date_hint">Tanggal</string>
+    <string name="time_hint">Waktu</string>
     <string name="select_date">Pilih Tanggal</string>
     <string name="select_date_range">Pilih Rentang Tanggal</string>
     <string name="date_from">Dari</string>

@@ -42,6 +42,7 @@
     <string name="manage_categories">Gerenciar Categorias</string>
     <string name="currency_label">Moeda</string>
     <string name="date_hint">Data</string>
+    <string name="time_hint">Hora</string>
     <string name="select_date">Selecionar data</string>
     <string name="select_date_range">Selecionar intervalo de datas</string>
     <string name="date_from">De</string>

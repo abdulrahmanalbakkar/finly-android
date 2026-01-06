@@ -45,10 +45,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -79,6 +76,7 @@ import android.text.format.DateFormat
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.ui.window.DialogProperties
+import com.finly.app.common.TimePickerDialog
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -744,54 +742,17 @@ fun SettingsScreen(
         val initialHour = timeParts[0].toIntOrNull() ?: 20
         val initialMinute = timeParts[1].toIntOrNull() ?: 0
         
-        val timePickerState = rememberTimePickerState(
+        TimePickerDialog(
+            title = stringResource(R.string.reminder_time),
             initialHour = initialHour,
             initialMinute = initialMinute,
-            is24Hour = DateFormat.is24HourFormat(context)
-        )
-        
-        // Add haptic feedback when time values change
-        val view = androidx.compose.ui.platform.LocalView.current
-        androidx.compose.runtime.LaunchedEffect(timePickerState.hour, timePickerState.minute) {
-            view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-        }
-        
-        androidx.compose.material3.AlertDialog(
-            modifier = Modifier.fillMaxWidth(0.95f),
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            onDismissRequest = { showTimePicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val hour = timePickerState.hour.toString().padStart(2, '0')
-                        val minute = timePickerState.minute.toString().padStart(2, '0')
-                        viewModel.setReminderTime("$hour:$minute", context)
-                        showTimePicker = false
-                    }
-                ) {
-                    Text(stringResource(android.R.string.ok))
-                }
+            onConfirm = { hour, minute ->
+                val hourStr = hour.toString().padStart(2, '0')
+                val minuteStr = minute.toString().padStart(2, '0')
+                viewModel.setReminderTime("$hourStr:$minuteStr", context)
+                showTimePicker = false
             },
-            dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-            text = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = stringResource(R.string.reminder_time),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
-                    TimePicker(state = timePickerState)
-                }
-            }
+            onDismiss = { showTimePicker = false }
         )
     }
 

@@ -3,7 +3,12 @@
     android:height="512dp"
     android:viewportWidth="512"
     android:viewportHeight="512">
-  <group>
+  <!-- Scale down to 72% and center to fit within Android 15's stricter splash screen safe zone -->
+  <group
+      android:scaleX="0.72"
+      android:scaleY="0.72"
+      android:pivotX="256"
+      android:pivotY="256">
     <clip-path
         android:pathData="M0,0h512v512h-512z"/>
     <path

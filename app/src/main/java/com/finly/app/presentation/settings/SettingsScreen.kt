@@ -51,7 +51,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,7 +60,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.BuildConfig
@@ -73,9 +71,8 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import java.util.Calendar
 import android.text.format.DateFormat
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.ui.window.DialogProperties
+import com.finly.app.common.MyDateUtils
 import com.finly.app.presentation.components.TimePickerDialog
 
 
@@ -613,7 +610,7 @@ fun SettingsScreen(
                                 
                                 Button(
                                     onClick = {
-                                        backupLauncher.launch("finly_backup.json")
+                                        backupLauncher.launch("finly_backup_${MyDateUtils.getBackupDate()}.json")
                                     },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {

@@ -13,7 +13,7 @@ import java.util.Locale
  * Centralizes formatting logic to ensure consistent
  * display across all screens.
  */
-object DateUtils {
+object MyDateUtils {
     
     /**
      * Formats a Unix timestamp into a human-readable date string.
@@ -44,5 +44,15 @@ object DateUtils {
             set(Calendar.MINUTE, minute)
         }
         return DateFormat.getTimeFormat(context).format(calendar.time)
+    }
+
+
+    /**
+     * returns current date for backup file name
+     * format: yyyy_MM_dd_HH_mm_ss
+     */
+    fun getBackupDate(): String {
+        val sdf = SimpleDateFormat("yyyy_MM_dd_HH_mm_ss", Locale.US)
+        return sdf.format(Date())
     }
 }

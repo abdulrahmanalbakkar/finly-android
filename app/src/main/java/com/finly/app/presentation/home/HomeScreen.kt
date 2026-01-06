@@ -3,7 +3,6 @@ package com.finly.app.presentation.home
 import android.app.Activity
 import android.content.res.Configuration
 import android.widget.Toast
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -11,7 +10,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,14 +37,12 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -62,7 +58,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
-import androidx.compose.material3.LargeFloatingActionButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -72,7 +67,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -94,24 +88,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
 import com.finly.app.common.AppConfig
-import com.finly.app.common.CurrencyConstants
 import com.finly.app.common.CurrencyFormatter
-import com.finly.app.common.DateUtils
+import com.finly.app.common.MyDateUtils
 import com.finly.app.common.ForceHideSystemBarsInLandscape
 import com.finly.app.common.clearFocusOnTap
 import com.finly.app.common.getLocalizedCategoryName
@@ -710,8 +700,8 @@ fun FilterBottomSheet(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = if (tempFilter.dateRange.first != null || tempFilter.dateRange.second != null) {
-                            val from = tempFilter.dateRange.first?.let { DateUtils.formatDatePickerDate(it) } ?: "..."
-                            val to = tempFilter.dateRange.second?.let { DateUtils.formatDatePickerDate(it) } ?: "..."
+                            val from = tempFilter.dateRange.first?.let { MyDateUtils.formatDatePickerDate(it) } ?: "..."
+                            val to = tempFilter.dateRange.second?.let { MyDateUtils.formatDatePickerDate(it) } ?: "..."
                             "$from - $to"
                         } else {
                             stringResource(R.string.select_date_range)
@@ -780,7 +770,7 @@ fun FilterBottomSheet(
                                     )
                                     Text(
                                         dateRangePickerState.selectedStartDateMillis?.let {
-                                            DateUtils.formatDatePickerDate(it)
+                                            MyDateUtils.formatDatePickerDate(it)
                                         } ?: "...",
                                         style = MaterialTheme.typography.titleMedium
                                     )
@@ -792,7 +782,7 @@ fun FilterBottomSheet(
                                     )
                                     Text(
                                         dateRangePickerState.selectedEndDateMillis?.let {
-                                            DateUtils.formatDatePickerDate(it)
+                                            MyDateUtils.formatDatePickerDate(it)
                                         } ?: "...",
                                         style = MaterialTheme.typography.titleMedium
                                     )

@@ -78,7 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
 import com.finly.app.common.CurrencyConstants
-import com.finly.app.common.DateUtils
+import com.finly.app.common.MyDateUtils
 import com.finly.app.common.ForceHideSystemBarsInLandscape
 import com.finly.app.presentation.components.TimePickerDialog
 import com.finly.app.common.clearFocusOnTap
@@ -362,7 +362,7 @@ fun AddTransactionScreen(
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         OutlinedTextField(
-                            value = DateUtils.formatDatePickerDate(state.selectedDate),
+                            value = MyDateUtils.formatDatePickerDate(state.selectedDate),
                             onValueChange = {},
                             label = { Text(stringResource(R.string.date_hint)) },
                             modifier = Modifier.weight(1f).clickable { showDatePicker = true },
@@ -383,7 +383,7 @@ fun AddTransactionScreen(
                         )
                         
                         OutlinedTextField(
-                            value = DateUtils.formatTime(state.selectedHour, state.selectedMinute, context),
+                            value = MyDateUtils.formatTime(state.selectedHour, state.selectedMinute, context),
                             onValueChange = {},
                             label = { Text(stringResource(R.string.time_hint)) },
                             modifier = Modifier.weight(1f).clickable { showTimePicker = true },
@@ -507,7 +507,7 @@ fun AddTransactionScreen(
 
                     // Date Picker
                     OutlinedTextField(
-                        value = DateUtils.formatDatePickerDate(state.selectedDate),
+                        value = MyDateUtils.formatDatePickerDate(state.selectedDate),
                         onValueChange = {},
                         label = { Text(stringResource(R.string.date_hint)) },
                         modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true },
@@ -529,7 +529,7 @@ fun AddTransactionScreen(
 
                     // Time Picker
                     OutlinedTextField(
-                        value = DateUtils.formatTime(state.selectedHour, state.selectedMinute, context),
+                        value = MyDateUtils.formatTime(state.selectedHour, state.selectedMinute, context),
                         onValueChange = {},
                         label = { Text(stringResource(R.string.time_hint)) },
                         modifier = Modifier.fillMaxWidth().clickable { showTimePicker = true },

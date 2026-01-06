@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.finly.app.common.CurrencyFormatter
-import com.finly.app.common.DateUtils
+import com.finly.app.common.MyDateUtils
 import com.finly.app.common.getLocalizedCategoryName
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
@@ -95,7 +95,7 @@ private fun TransactionCardContent(transaction: Transaction) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = DateUtils.formatDatePickerDate(transaction.date),
+                text = MyDateUtils.formatDatePickerDate(transaction.date),
                 fontSize = 12.sp,
                 color = Color.Gray
             )

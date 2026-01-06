@@ -80,7 +80,7 @@ import com.finly.app.R
 import com.finly.app.common.CurrencyConstants
 import com.finly.app.common.DateUtils
 import com.finly.app.common.ForceHideSystemBarsInLandscape
-import com.finly.app.common.TimePickerDialog
+import com.finly.app.presentation.components.TimePickerDialog
 import com.finly.app.common.clearFocusOnTap
 import com.finly.app.common.getLocalizedCategoryName
 import com.finly.app.domain.model.Category

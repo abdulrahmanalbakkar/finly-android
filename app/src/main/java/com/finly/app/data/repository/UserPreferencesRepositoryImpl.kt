@@ -34,6 +34,10 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val REMINDER_ENABLED_KEY = booleanPreferencesKey("reminder_enabled")
         val REMINDER_TIME_KEY = stringPreferencesKey("reminder_time")
         val REMINDER_DAYS_KEY = stringSetPreferencesKey("reminder_days")
+        
+        // Swipe hint flags
+        val HAS_SHOWN_SWIPE_DELETE_HINT_KEY = booleanPreferencesKey("has_shown_swipe_delete_hint")
+        val HAS_SHOWN_SWIPE_RESTORE_HINT_KEY = booleanPreferencesKey("has_shown_swipe_restore_hint")
     }
 
     override fun getUserPreferences(): Flow<UserPreferences> {
@@ -50,7 +54,9 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 defaultExpenseCategoryId = preferences[DEFAULT_EXPENSE_CATEGORY_ID_KEY],
                 reminderEnabled = preferences[REMINDER_ENABLED_KEY] ?: true,
                 reminderTime = preferences[REMINDER_TIME_KEY] ?: "20:00",
-                reminderDays = preferences[REMINDER_DAYS_KEY]?.map { it.toInt() }?.toSet() ?: setOf(1, 2, 3, 4, 5, 6, 7)
+                reminderDays = preferences[REMINDER_DAYS_KEY]?.map { it.toInt() }?.toSet() ?: setOf(1, 2, 3, 4, 5, 6, 7),
+                hasShownSwipeDeleteHint = preferences[HAS_SHOWN_SWIPE_DELETE_HINT_KEY] ?: false,
+                hasShownSwipeRestoreHint = preferences[HAS_SHOWN_SWIPE_RESTORE_HINT_KEY] ?: false
             )
         }
     }
@@ -156,6 +162,18 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun setReminderDays(days: Set<Int>) {
         dataStore.edit { preferences ->
             preferences[REMINDER_DAYS_KEY] = days.map { it.toString() }.toSet()
+        }
+    }
+
+    override suspend fun setSwipeDeleteHintShown() {
+        dataStore.edit { preferences ->
+            preferences[HAS_SHOWN_SWIPE_DELETE_HINT_KEY] = true
+        }
+    }
+
+    override suspend fun setSwipeRestoreHintShown() {
+        dataStore.edit { preferences ->
+            preferences[HAS_SHOWN_SWIPE_RESTORE_HINT_KEY] = true
         }
     }
 }

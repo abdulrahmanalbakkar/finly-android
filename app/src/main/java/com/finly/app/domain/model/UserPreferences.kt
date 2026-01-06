@@ -30,5 +30,9 @@ data class UserPreferences(
     // Reminder settings
     val reminderEnabled: Boolean = true,
     val reminderTime: String = "20:00", // 24-hour format HH:mm
-    val reminderDays: Set<Int> = setOf(1, 2, 3, 4, 5, 6, 7) // 1=Mon, 7=Sun
+    val reminderDays: Set<Int> = setOf(1, 2, 3, 4, 5, 6, 7), // 1=Mon, 7=Sun
+    
+    // Swipe hint flags
+    val hasShownSwipeDeleteHint: Boolean = false,
+    val hasShownSwipeRestoreHint: Boolean = false
 )

@@ -37,6 +37,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -77,14 +78,11 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -120,7 +118,10 @@ import com.finly.app.common.getLocalizedCategoryName
 import com.finly.app.domain.model.SortOption
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
-import com.finly.app.presentation.home.components.TransactionItem
+import com.finly.app.presentation.components.SwipeableItemWrapper
+import com.finly.app.presentation.components.SwipeActions
+import com.finly.app.presentation.components.SwipeHintDirection
+import com.finly.app.presentation.components.TransactionCard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -413,7 +414,9 @@ fun HomeScreen(
                                 transactionListItems(
                                     transactions = state.transactions,
                                     onTransactionClick = onNavigateToAddTransaction,
-                                    onDeleteTransaction = viewModel::deleteTransaction
+                                    onDeleteTransaction = viewModel::deleteTransaction,
+                                    showSwipeHint = state.showSwipeDeleteHint,
+                                    onSwipeHintShown = viewModel::onSwipeDeleteHintShown
                                 )
                             } else {
                                 item {
@@ -522,7 +525,9 @@ fun HomeScreen(
                             transactions = state.transactions,
                             onTransactionClick = onNavigateToAddTransaction,
                             onDeleteTransaction = viewModel::deleteTransaction,
-                            itemModifier = Modifier.padding(horizontal = 16.dp)
+                            itemModifier = Modifier.padding(horizontal = 16.dp),
+                            showSwipeHint = state.showSwipeDeleteHint,
+                            onSwipeHintShown = viewModel::onSwipeDeleteHintShown
                         )
                     } else {
                         item {
@@ -848,108 +853,41 @@ fun LazyListScope.transactionListItems(
     transactions: List<Transaction>,
     onTransactionClick: (Int) -> Unit,
     onDeleteTransaction: ((Transaction) -> Unit)? = null,
-    itemModifier: Modifier = Modifier
+    itemModifier: Modifier = Modifier,
+    showSwipeHint: Boolean = false,
+    onSwipeHintShown: () -> Unit = {}
 ) {
-    items(
+    itemsIndexed(
         items = transactions,
-        key = { it.id }
-    ) { transaction ->
-        val transactionCurrency = CurrencyConstants.getCurrencyByCode(transaction.currencyCode)
+        key = { _, transaction -> transaction.id }
+    ) { index, transaction ->
+        val isFirstItem = index == 0
         
         if (onDeleteTransaction != null) {
             Box(modifier = itemModifier) {
-                SwipeableTransactionItem(
-                    transaction = transaction,
-                    currency = transactionCurrency,
-                    onClick = { onTransactionClick(transaction.id) },
-                    onDelete = { onDeleteTransaction(transaction) }
-                )
+                SwipeableItemWrapper(
+                    leftAction = SwipeActions.delete(
+                        onDelete = { onDeleteTransaction(transaction) }
+                    ),
+                    showSwipeHint = showSwipeHint && isFirstItem,
+                    hintDirection = SwipeHintDirection.LEFT,
+                    onHintShown = onSwipeHintShown
+                ) {
+                    TransactionCard(
+                        transaction = transaction,
+                        onClick = { onTransactionClick(transaction.id) }
+                    )
+                }
             }
         } else {
             Box(modifier = itemModifier) {
-                TransactionItem(
+                TransactionCard(
                     transaction = transaction,
-                    currency = transactionCurrency,
                     onClick = { onTransactionClick(transaction.id) }
                 )
             }
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SwipeableTransactionItem(
-    transaction: Transaction,
-    currency: com.finly.app.domain.model.Currency?,
-    onClick: () -> Unit,
-    onDelete: () -> Unit
-) {
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    
-    val dismissState = rememberSwipeToDismissBoxState(
-        confirmValueChange = { dismissValue ->
-            if (dismissValue == SwipeToDismissBoxValue.EndToStart) {
-                onDelete()
-                true
-            } else {
-                false
-            }
-        }
-    )
-
-    SwipeToDismissBox(
-        state = dismissState,
-        enableDismissFromStartToEnd = false,
-        enableDismissFromEndToStart = true,
-        backgroundContent = {
-            val color by animateColorAsState(
-                when (dismissState.dismissDirection) {
-                    SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error
-                    SwipeToDismissBoxValue.StartToEnd -> if (isRtl) MaterialTheme.colorScheme.error else Color.Transparent
-                    else -> Color.Transparent
-                },
-                label = "delete_background_color"
-            )
-
-            // Icon alignment based on swipe direction:
-            // In RTL: StartToEnd swipe reveals right side, EndToStart reveals left side
-            // In LTR: StartToEnd swipe reveals left side, EndToStart reveals right side
-            val iconAlignment = when (dismissState.dismissDirection) {
-                SwipeToDismissBoxValue.StartToEnd -> if (isRtl) Alignment.CenterEnd else Alignment.CenterStart
-                SwipeToDismissBoxValue.EndToStart -> if (isRtl) Alignment.CenterStart else Alignment.CenterEnd
-                else -> Alignment.CenterEnd
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(vertical = 6.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(color)
-                    .padding(horizontal = 20.dp),
-                contentAlignment = iconAlignment
-            ) {
-                val showIcon = dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart ||
-                               (isRtl && dismissState.dismissDirection == SwipeToDismissBoxValue.StartToEnd)
-                
-                if (showIcon) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = null,
-                        tint = Color.White
-                    )
-                }
-            }
-        },
-        content = {
-            TransactionItem(
-                transaction = transaction,
-                currency = currency,
-                onClick = onClick
-            )
-        }
-    )
 }
 
 @Composable

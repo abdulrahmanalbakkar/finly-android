@@ -3,6 +3,7 @@ package com.finly.app.presentation.deleted_items
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.finly.app.domain.model.Transaction
+import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.domain.usecase.GetDeletedTransactionsUseCase
 import com.finly.app.domain.usecase.PermanentlyDeleteAllTransactionsUseCase
 import com.finly.app.domain.usecase.PermanentlyDeleteTransactionUseCase
@@ -12,6 +13,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -28,7 +30,8 @@ class DeletedItemsViewModel @Inject constructor(
     private val restoreTransactionUseCase: RestoreTransactionUseCase,
     private val permanentlyDeleteTransactionUseCase: PermanentlyDeleteTransactionUseCase,
     private val permanentlyDeleteAllTransactionsUseCase: PermanentlyDeleteAllTransactionsUseCase,
-    private val restoreAllTransactionsUseCase: RestoreAllTransactionsUseCase
+    private val restoreAllTransactionsUseCase: RestoreAllTransactionsUseCase,
+    private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
     /**
@@ -40,6 +43,20 @@ class DeletedItemsViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
+    /**
+     * Whether to show the swipe hint animation.
+     */
+    val showSwipeRestoreHint: StateFlow<Boolean> = combine(
+        userPreferencesRepository.getUserPreferences(),
+        deletedTransactions
+    ) { prefs, transactions ->
+        !prefs.hasShownSwipeRestoreHint && transactions.isNotEmpty()
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
 
     private val _actionMessage = MutableStateFlow<String?>(null)
     val actionMessage: StateFlow<String?> = _actionMessage
@@ -90,4 +107,14 @@ class DeletedItemsViewModel @Inject constructor(
     fun clearActionMessage() {
         _actionMessage.value = null
     }
+
+    /**
+     * Marks the swipe-to-restore hint as shown.
+     */
+    fun onSwipeRestoreHintShown() {
+        viewModelScope.launch {
+            userPreferencesRepository.setSwipeRestoreHintShown()
+        }
+    }
 }
+

@@ -42,7 +42,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     getTransactionsUseCase: GetTransactionsUseCase,
-    userPreferencesRepository: UserPreferencesRepository,
+    private val userPreferencesRepository: UserPreferencesRepository,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
     private val restoreTransactionUseCase: RestoreTransactionUseCase
 ) : ViewModel() {
@@ -162,7 +162,8 @@ class HomeViewModel @Inject constructor(
             isLoading = false,
             filteredIncome = filteredIncome,
             filteredExpense = filteredExpense,
-            hasActiveFilters = hasActiveFilters
+            hasActiveFilters = hasActiveFilters,
+            showSwipeDeleteHint = !prefs.hasShownSwipeDeleteHint && filteredList.isNotEmpty()
         )
     }.stateIn(
         scope = viewModelScope,
@@ -250,5 +251,15 @@ class HomeViewModel @Inject constructor(
      */
     fun clearLastDeleted() {
         _lastDeletedTransaction.value = null
+    }
+
+    /**
+     * Marks the swipe-to-delete hint as shown.
+     * Called after the hint animation completes.
+     */
+    fun onSwipeDeleteHintShown() {
+        viewModelScope.launch {
+            userPreferencesRepository.setSwipeDeleteHintShown()
+        }
     }
 }

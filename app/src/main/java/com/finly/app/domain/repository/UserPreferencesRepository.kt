@@ -130,4 +130,16 @@ interface UserPreferencesRepository {
      * @param days Set of day numbers where 1=Monday, 7=Sunday.
      */
     suspend fun setReminderDays(days: Set<Int>)
+
+    /**
+     * Marks the swipe-to-delete hint as shown.
+     * After calling this, the hint animation won't show again on HomeScreen.
+     */
+    suspend fun setSwipeDeleteHintShown()
+
+    /**
+     * Marks the swipe-to-restore hint as shown.
+     * After calling this, the hint animation won't show again on DeletedItemsScreen.
+     */
+    suspend fun setSwipeRestoreHintShown()
 }

@@ -1,4 +1,4 @@
-package com.finly.app.common
+package com.finly.app.presentation.components
 
 import android.text.format.DateFormat
 import android.view.HapticFeedbackConstants

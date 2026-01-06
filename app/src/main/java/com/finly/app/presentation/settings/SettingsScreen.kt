@@ -76,7 +76,7 @@ import android.text.format.DateFormat
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.ui.window.DialogProperties
-import com.finly.app.common.TimePickerDialog
+import com.finly.app.presentation.components.TimePickerDialog
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)

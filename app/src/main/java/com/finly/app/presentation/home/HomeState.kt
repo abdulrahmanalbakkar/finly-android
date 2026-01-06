@@ -71,5 +71,6 @@ data class HomeState(
     val isLoading: Boolean = true,
     val filteredIncome: Double = 0.0,
     val filteredExpense: Double = 0.0,
-    val hasActiveFilters: Boolean = false
+    val hasActiveFilters: Boolean = false,
+    val showSwipeDeleteHint: Boolean = false
 )

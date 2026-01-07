@@ -14,11 +14,11 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -67,152 +67,155 @@ fun SwipeableItemWrapper(
     onHintShown: () -> Unit = {},
     content: @Composable () -> Unit
 ) {
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val density = LocalDensity.current
-    
-    // Hint animation offset
-    val hintOffset = remember { Animatable(0f) }
-    
-    // Run hint animation if requested
-    LaunchedEffect(showSwipeHint) {
-        if (showSwipeHint) {
-            delay(500) // Wait for list to settle
-            
-            val peekDistance = with(density) { 80.dp.toPx() }
-            val targetOffset = when (hintDirection) {
-                SwipeHintDirection.LEFT -> if (isRtl) peekDistance else -peekDistance
-                SwipeHintDirection.RIGHT -> if (isRtl) -peekDistance else peekDistance
-                SwipeHintDirection.BOTH -> -peekDistance // Default to left first
-            }
-            
-            // Animate peek
-            hintOffset.animateTo(
-                targetValue = targetOffset,
-                animationSpec = tween(durationMillis = 400)
-            )
-            delay(600) // Hold position
-            hintOffset.animateTo(
-                targetValue = 0f,
-                animationSpec = tween(durationMillis = 300)
-            )
-            
-            // If both directions, also show right
-            if (hintDirection == SwipeHintDirection.BOTH) {
-                delay(200)
-                val rightOffset = if (isRtl) -peekDistance else peekDistance
+    val originalLayoutDirection = LocalLayoutDirection.current
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        val density = LocalDensity.current
+        
+        // Hint animation offset
+        val hintOffset = remember { Animatable(0f) }
+        
+        // Run hint animation if requested
+        LaunchedEffect(showSwipeHint) {
+            if (showSwipeHint) {
+                delay(500) // Wait for list to settle
+                
+                val peekDistance = with(density) { 80.dp.toPx() }
+                val targetOffset = when (hintDirection) {
+                    SwipeHintDirection.LEFT -> -peekDistance
+                    SwipeHintDirection.RIGHT -> peekDistance
+                    SwipeHintDirection.BOTH -> -peekDistance // Default to left first
+                }
+                
+                // Animate peek
                 hintOffset.animateTo(
-                    targetValue = rightOffset,
+                    targetValue = targetOffset,
                     animationSpec = tween(durationMillis = 400)
                 )
-                delay(600)
+                delay(600) // Hold position
                 hintOffset.animateTo(
                     targetValue = 0f,
                     animationSpec = tween(durationMillis = 300)
                 )
-            }
-            
-            onHintShown()
-        }
-    }
-    
-    val dismissState = rememberSwipeToDismissBoxState(
-        confirmValueChange = { dismissValue ->
-            when (dismissValue) {
-                SwipeToDismissBoxValue.StartToEnd -> {
-                    rightAction?.let {
-                        it.onSwipe()
-                        it.confirmDismiss
-                    } ?: false
-                }
-                SwipeToDismissBoxValue.EndToStart -> {
-                    leftAction?.let {
-                        it.onSwipe()
-                        it.confirmDismiss
-                    } ?: false
-                }
-                else -> false
-            }
-        }
-    )
-    
-    SwipeToDismissBox(
-        state = dismissState,
-        modifier = modifier,
-        enableDismissFromStartToEnd = rightAction != null,
-        enableDismissFromEndToStart = leftAction != null,
-        backgroundContent = {
-            val direction = dismissState.dismissDirection
-            
-            val color by animateColorAsState(
-                targetValue = when (direction) {
-                    SwipeToDismissBoxValue.StartToEnd -> rightAction?.backgroundColor ?: Color.Transparent
-                    SwipeToDismissBoxValue.EndToStart -> leftAction?.backgroundColor ?: Color.Transparent
-                    else -> {
-                        // Show background during hint animation
-                        when {
-                            hintOffset.value < 0 -> leftAction?.backgroundColor ?: Color.Transparent
-                            hintOffset.value > 0 -> rightAction?.backgroundColor ?: Color.Transparent
-                            else -> Color.Transparent
-                        }
-                    }
-                },
-                label = "swipe_background_color"
-            )
-            
-            val icon = when (direction) {
-                SwipeToDismissBoxValue.StartToEnd -> rightAction?.icon
-                SwipeToDismissBoxValue.EndToStart -> leftAction?.icon
-                else -> {
-                    // Show icon during hint animation
-                    when {
-                        hintOffset.value < 0 -> leftAction?.icon
-                        hintOffset.value > 0 -> rightAction?.icon
-                        else -> null
-                    }
-                }
-            }
-            
-            val alignment = when (direction) {
-                SwipeToDismissBoxValue.StartToEnd -> if (isRtl) Alignment.CenterEnd else Alignment.CenterStart
-                SwipeToDismissBoxValue.EndToStart -> if (isRtl) Alignment.CenterStart else Alignment.CenterEnd
-                else -> {
-                    // During hint animation
-                    when {
-                        hintOffset.value < 0 -> if (isRtl) Alignment.CenterStart else Alignment.CenterEnd
-                        hintOffset.value > 0 -> if (isRtl) Alignment.CenterEnd else Alignment.CenterStart
-                        else -> Alignment.CenterEnd
-                    }
-                }
-            }
-            
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(vertical = 6.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(color)
-                    .padding(horizontal = 20.dp),
-                contentAlignment = alignment
-            ) {
-                icon?.let {
-                    Icon(
-                        imageVector = it,
-                        contentDescription = null,
-                        tint = Color.White
+                
+                // If both directions, also show right
+                if (hintDirection == SwipeHintDirection.BOTH) {
+                    delay(200)
+                    hintOffset.animateTo(
+                        targetValue = peekDistance,
+                        animationSpec = tween(durationMillis = 400)
+                    )
+                    delay(600)
+                    hintOffset.animateTo(
+                        targetValue = 0f,
+                        animationSpec = tween(durationMillis = 300)
                     )
                 }
-            }
-        },
-        content = {
-            Box(
-                modifier = Modifier.offset {
-                    IntOffset(hintOffset.value.roundToInt(), 0)
-                }
-            ) {
-                content()
+                
+                onHintShown()
             }
         }
-    )
+        
+        val dismissState = rememberSwipeToDismissBoxState(
+            confirmValueChange = { dismissValue ->
+                when (dismissValue) {
+                    SwipeToDismissBoxValue.StartToEnd -> {
+                        rightAction?.let {
+                            it.onSwipe()
+                            it.confirmDismiss
+                        } ?: false
+                    }
+                    SwipeToDismissBoxValue.EndToStart -> {
+                        leftAction?.let {
+                            it.onSwipe()
+                            it.confirmDismiss
+                        } ?: false
+                    }
+                    else -> false
+                }
+            }
+        )
+        
+        SwipeToDismissBox(
+            state = dismissState,
+            modifier = modifier,
+            enableDismissFromStartToEnd = rightAction != null,
+            enableDismissFromEndToStart = leftAction != null,
+            backgroundContent = {
+                val direction = dismissState.dismissDirection
+                
+                val color by animateColorAsState(
+                    targetValue = when (direction) {
+                        SwipeToDismissBoxValue.StartToEnd -> rightAction?.backgroundColor ?: Color.Transparent
+                        SwipeToDismissBoxValue.EndToStart -> leftAction?.backgroundColor ?: Color.Transparent
+                        else -> {
+                            // Show background during hint animation
+                            when {
+                                hintOffset.value < 0 -> leftAction?.backgroundColor ?: Color.Transparent
+                                hintOffset.value > 0 -> rightAction?.backgroundColor ?: Color.Transparent
+                                else -> Color.Transparent
+                            }
+                        }
+                    },
+                    label = "swipe_background_color"
+                )
+                
+                val icon = when (direction) {
+                    SwipeToDismissBoxValue.StartToEnd -> rightAction?.icon
+                    SwipeToDismissBoxValue.EndToStart -> leftAction?.icon
+                    else -> {
+                        // Show icon during hint animation
+                        when {
+                            hintOffset.value < 0 -> leftAction?.icon
+                            hintOffset.value > 0 -> rightAction?.icon
+                            else -> null
+                        }
+                    }
+                }
+                
+                val alignment = when (direction) {
+                    SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
+                    SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
+                    else -> {
+                        // During hint animation
+                        when {
+                            hintOffset.value < 0 -> Alignment.CenterEnd
+                            hintOffset.value > 0 -> Alignment.CenterStart
+                            else -> Alignment.CenterEnd
+                        }
+                    }
+                }
+                
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(vertical = 6.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(color)
+                        .padding(horizontal = 20.dp),
+                    contentAlignment = alignment
+                ) {
+                    icon?.let {
+                        Icon(
+                            imageVector = it,
+                            contentDescription = null,
+                            tint = Color.White
+                        )
+                    }
+                }
+            },
+            content = {
+                Box(
+                    modifier = Modifier.offset {
+                        IntOffset(hintOffset.value.roundToInt(), 0)
+                    }
+                ) {
+                    CompositionLocalProvider(LocalLayoutDirection provides originalLayoutDirection) {
+                        content()
+                    }
+                }
+            }
+        )
+    }
 }
 
 /**

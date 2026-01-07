@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
@@ -116,6 +118,7 @@ fun SwipeableItemWrapper(
         }
         
         val dismissState = rememberSwipeToDismissBoxState(
+            positionalThreshold = { with(density) { 72.dp.toPx() } },
             confirmValueChange = { dismissValue ->
                 when (dismissValue) {
                     SwipeToDismissBoxValue.StartToEnd -> {
@@ -134,6 +137,8 @@ fun SwipeableItemWrapper(
                 }
             }
         )
+
+
         
         SwipeToDismissBox(
             state = dismissState,
@@ -142,6 +147,14 @@ fun SwipeableItemWrapper(
             enableDismissFromEndToStart = leftAction != null,
             backgroundContent = {
                 val direction = dismissState.dismissDirection
+
+                val currentOffset = if (hintOffset.value != 0f) {
+                    hintOffset.value
+                } else {
+                     try { dismissState.requireOffset() } catch (e: Exception) { 0f }
+                }
+
+                val scale = (1.2f * (abs(currentOffset) / with(density) { 72.dp.toPx() })).coerceIn(0.0f, 1.2f)
                 
                 val color by animateColorAsState(
                     targetValue = when (direction) {
@@ -198,7 +211,11 @@ fun SwipeableItemWrapper(
                         Icon(
                             imageVector = it,
                             contentDescription = null,
-                            tint = Color.White
+                            tint = Color.White,
+                            modifier = Modifier.graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                            }
                         )
                     }
                 }

@@ -46,7 +46,7 @@ fun TransactionCard(
 ) {
     val cardModifier = modifier
         .fillMaxWidth()
-        .padding(vertical = 6.dp)
+        .padding(vertical = 4.dp)
 
     val cardColors = CardDefaults.cardColors(
         containerColor = MaterialTheme.colorScheme.surfaceVariant
@@ -92,16 +92,19 @@ private fun TransactionCardContent(transaction: Transaction) {
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Text(
-                text = getLocalizedCategoryName(transaction.category),
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = MyDateUtils.formatDatePickerDate(transaction.date),
-                fontSize = 12.sp,
-                color = Color.Gray
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = getLocalizedCategoryName(transaction.category),
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = MyDateUtils.formatDatePickerDate(transaction.date),
+                    fontSize = 12.sp,
+                    color = Color.Gray
+                )
+            }
         }
 
         val valueColor = if (transaction.type == TransactionType.INCOME) {
@@ -130,7 +133,5 @@ private fun TransactionCardContent(transaction: Transaction) {
             fontWeight = FontWeight.Bold,
             color = valueColor
         )
-
-        Spacer(modifier = Modifier.width(8.dp))
     }
 }

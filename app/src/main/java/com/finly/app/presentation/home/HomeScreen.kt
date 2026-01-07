@@ -78,6 +78,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -94,8 +95,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
@@ -881,19 +884,6 @@ fun LazyListScope.transactionListItems(
 }
 
 @Composable
-fun TransactionList(
-    transactions: List<com.finly.app.domain.model.Transaction>,
-    onTransactionClick: (Int) -> Unit,
-    contentPadding: PaddingValues = PaddingValues(bottom = 80.dp)
-) {
-    LazyColumn(
-        contentPadding = contentPadding
-    ) {
-        transactionListItems(transactions, onTransactionClick)
-    }
-}
-
-@Composable
 private fun CurrencyBalanceCard(
     currencyBalance: CurrencyBalance,
     modifier: Modifier = Modifier.wrapContentWidth().wrapContentHeight(),
@@ -954,14 +944,16 @@ private fun CurrencyBalanceCard(
                     else -> MaterialTheme.typography.headlineMedium
                 }
 
-                Text(
-                    text = formattedBalance,
-                    style = balanceStyle,
-                    color = contentColor,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                )
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Text(
+                        text = formattedBalance,
+                        style = balanceStyle,
+                        color = contentColor,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))

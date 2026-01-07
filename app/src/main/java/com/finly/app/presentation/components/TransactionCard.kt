@@ -12,10 +12,13 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.finly.app.common.CurrencyFormatter
@@ -37,9 +40,9 @@ import com.finly.app.ui.theme.TransactionIncomeColor
  */
 @Composable
 fun TransactionCard(
+    modifier: Modifier = Modifier,
     transaction: Transaction,
-    onClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    onClick: (() -> Unit)? = null
 ) {
     val cardModifier = modifier
         .fillMaxWidth()
@@ -101,25 +104,31 @@ private fun TransactionCardContent(transaction: Transaction) {
             )
         }
 
-        val amountColor = if (transaction.type == TransactionType.INCOME) {
+        val valueColor = if (transaction.type == TransactionType.INCOME) {
             TransactionIncomeColor
         } else {
             TransactionExpenseColor
         }
 
         val isIncome = transaction.type == TransactionType.INCOME
-        val formattedAmount = CurrencyFormatter.formatSimple(
-            amount = transaction.amount,
-            currencyCode = transaction.currencyCode,
-            showSign = true,
-            isIncome = isIncome
-        )
+        val formattedValue = (if (isIncome) "+" else "-") + CurrencyFormatter.formatAmount(transaction.amount)
+
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text(
+                text = formattedValue,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = valueColor
+            )
+        }
+
+        Spacer(modifier = Modifier.width(4.dp))
 
         Text(
-            text = formattedAmount,
+            text = transaction.currencyCode,
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
-            color = amountColor
+            color = valueColor
         )
 
         Spacer(modifier = Modifier.width(8.dp))

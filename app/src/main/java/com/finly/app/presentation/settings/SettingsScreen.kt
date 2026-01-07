@@ -215,61 +215,7 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     // ==========================================
-                    // 1. LANGUAGE SETTINGS (First - one-time setup)
-                    // ==========================================
-                    item {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = stringResource(R.string.language_settings),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
-
-                    item {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { showLanguageDialog = true },
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .padding(16.dp)
-                                    .fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Language,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(24.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Text(
-                                        text = stringResource(R.string.language_settings),
-                                        style = MaterialTheme.typography.bodyLarge
-                                    )
-                                }
-
-                                val currentLanguageName = languages.find { it.first == state.userPreferences.languageCode }?.second
-                                    ?: stringResource(R.string.system_default)
-
-                                Text(
-                                    text = currentLanguageName,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
-
-                    // ==========================================
-                    // 2. APPEARANCE (Theme + Color Theme combined)
+                    // 1. APPEARANCE (Theme + Color Theme combined)
                     // ==========================================
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
@@ -396,7 +342,7 @@ fun SettingsScreen(
                     }
 
                     // ==========================================
-                    // 3. REMINDERS SETTINGS
+                    // 2. REMINDERS SETTINGS
                     // ==========================================
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
@@ -539,7 +485,7 @@ fun SettingsScreen(
                     }
 
                     // ==========================================
-                    // 4. DATA MANAGEMENT (with Deleted Items inside)
+                    // 3. DATA MANAGEMENT (with Deleted Items inside)
                     // ==========================================
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
@@ -630,7 +576,7 @@ fun SettingsScreen(
                     }
 
                     // ==========================================
-                    // 5. ABOUT SECTION
+                    // 4. ABOUT SECTION
                     // ==========================================
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
@@ -666,7 +612,61 @@ fun SettingsScreen(
                             }
                         }
                     }
-                    
+
+                    // ==========================================
+                    // 5. LANGUAGE SETTINGS (First - one-time setup)
+                    // ==========================================
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.language_settings),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+
+                    item {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showLanguageDialog = true },
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .padding(16.dp)
+                                    .fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Language,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(24.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(
+                                        text = stringResource(R.string.language_settings),
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                }
+
+                                val currentLanguageName = languages.find { it.first == state.userPreferences.languageCode }?.second
+                                    ?: stringResource(R.string.system_default)
+
+                                Text(
+                                    text = currentLanguageName,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
                         Box(

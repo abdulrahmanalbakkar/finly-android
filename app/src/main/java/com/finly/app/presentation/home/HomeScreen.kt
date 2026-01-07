@@ -79,6 +79,7 @@ import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -166,6 +167,12 @@ fun HomeScreen(
                 SnackbarResult.ActionPerformed -> viewModel.undoDelete()
                 SnackbarResult.Dismissed -> viewModel.clearLastDeleted()
             }
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.clearLastDeleted()
         }
     }
 

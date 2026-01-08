@@ -414,146 +414,154 @@ fun AddTransactionScreen(
                     }
                 }
             } else {
-                // Portrait: Single Column
+                // Portrait: Single Column with fixed button at bottom
                 Column(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    modifier = Modifier.fillMaxSize()
                 ) {
-                    // Amount + Currency Row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        OutlinedTextField(
-                            value = state.amount,
-                            onValueChange = { input -> 
-                                // Normalize Arabic numerals to English
-                                val normalized = input.map { char ->
-                                    when (char) {
-                                        '٠' -> '0'
-                                        '١' -> '1'
-                                        '٢' -> '2'
-                                        '٣' -> '3'
-                                        '٤' -> '4'
-                                        '٥' -> '5'
-                                        '٦' -> '6'
-                                        '٧' -> '7'
-                                        '٨' -> '8'
-                                        '٩' -> '9'
-                                        ',' -> '.' // Also normalize comma to dot
-                                        else -> char
-                                    }
-                                }.joinToString("")
-
-                                // Validate: Max 12 chars, Max 2 decimal places
-                                if (normalized.length <= 12 && normalized.matches(Regex("^\\d*(\\.\\d{0,2})?$"))) {
-                                    viewModel.onEvent(AddTransactionEvent.EnteredAmount(normalized)) 
-                                } 
-                            },
-                            label = { Text(stringResource(R.string.amount_hint)) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .focusRequester(amountFocusRequester)
-                                .onFocusChanged { if (it.isFocused) currentFocusedField = FocusedField.AMOUNT },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(onNext = { descriptionFocusRequester.requestFocus() }),
-                            singleLine = true
-                        )
-                        
-                        // Currency Dropdown
-                        CurrencyDropdown(
-                            selectedCurrencyCode = state.selectedCurrencyCode,
-                            availableCurrencies = state.availableCurrencies,
-                            onCurrencySelected = { viewModel.onEvent(AddTransactionEvent.SelectCurrency(it)) },
-                            onShowCurrencyPicker = { showCurrencySheet = true }
-                        )
-                    }
-
-                    OutlinedTextField(
-                        value = state.title,
-                        onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
-                        label = { Text(stringResource(R.string.description_hint)) },
+                    // Scrollable content
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(descriptionFocusRequester)
-                            .onFocusChanged { if (it.isFocused) currentFocusedField = FocusedField.DESCRIPTION },
-                        singleLine = false,
-                        maxLines = 5,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() })
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    // Segmented Control (Income | Expense)
-                    TransactionTypeSegmentedControl(
-                        selectedType = state.type,
-                        onTypeSelected = { viewModel.onEvent(AddTransactionEvent.ChangeType(it)) }
-                    )
-
-                    // Category Dropdown Row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        CategoryDropdown(
-                            selectedCategory = state.category,
-                            categories = state.categories.filter { it.type == state.type },
-                            onCategorySelected = { viewModel.onEvent(AddTransactionEvent.SelectCategory(it)) },
-                            onShowCategoryManager = { showManageCategoriesSheet = true }
+                        // Amount + Currency Row
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OutlinedTextField(
+                                value = state.amount,
+                                onValueChange = { input -> 
+                                    // Normalize Arabic numerals to English
+                                    val normalized = input.map { char ->
+                                        when (char) {
+                                            '٠' -> '0'
+                                            '١' -> '1'
+                                            '٢' -> '2'
+                                            '٣' -> '3'
+                                            '٤' -> '4'
+                                            '٥' -> '5'
+                                            '٦' -> '6'
+                                            '٧' -> '7'
+                                            '٨' -> '8'
+                                            '٩' -> '9'
+                                            ',' -> '.' // Also normalize comma to dot
+                                            else -> char
+                                        }
+                                    }.joinToString("")
+
+                                    // Validate: Max 12 chars, Max 2 decimal places
+                                    if (normalized.length <= 12 && normalized.matches(Regex("^\\d*(\\.\\d{0,2})?$"))) {
+                                        viewModel.onEvent(AddTransactionEvent.EnteredAmount(normalized)) 
+                                    } 
+                                },
+                                label = { Text(stringResource(R.string.amount_hint)) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .focusRequester(amountFocusRequester)
+                                    .onFocusChanged { if (it.isFocused) currentFocusedField = FocusedField.AMOUNT },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { descriptionFocusRequester.requestFocus() }),
+                                singleLine = true
+                            )
+                            
+                            // Currency Dropdown
+                            CurrencyDropdown(
+                                selectedCurrencyCode = state.selectedCurrencyCode,
+                                availableCurrencies = state.availableCurrencies,
+                                onCurrencySelected = { viewModel.onEvent(AddTransactionEvent.SelectCurrency(it)) },
+                                onShowCurrencyPicker = { showCurrencySheet = true }
+                            )
+                        }
+
+                        OutlinedTextField(
+                            value = state.title,
+                            onValueChange = { viewModel.onEvent(AddTransactionEvent.EnteredTitle(it)) },
+                            label = { Text(stringResource(R.string.description_hint)) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(descriptionFocusRequester)
+                                .onFocusChanged { if (it.isFocused) currentFocusedField = FocusedField.DESCRIPTION },
+                            singleLine = false,
+                            maxLines = 5,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() })
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        // Segmented Control (Income | Expense)
+                        TransactionTypeSegmentedControl(
+                            selectedType = state.type,
+                            onTypeSelected = { viewModel.onEvent(AddTransactionEvent.ChangeType(it)) }
+                        )
+
+                        // Category Dropdown Row
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            CategoryDropdown(
+                                selectedCategory = state.category,
+                                categories = state.categories.filter { it.type == state.type },
+                                onCategorySelected = { viewModel.onEvent(AddTransactionEvent.SelectCategory(it)) },
+                                onShowCategoryManager = { showManageCategoriesSheet = true }
+                            )
+                        }
+
+                        // Date Picker
+                        OutlinedTextField(
+                            value = MyDateUtils.formatDatePickerDate(state.selectedDate),
+                            onValueChange = {},
+                            label = { Text(stringResource(R.string.date_hint)) },
+                            modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true },
+                            readOnly = true,
+                            enabled = false,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                                disabledBorderColor = MaterialTheme.colorScheme.outline,
+                                disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            trailingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = stringResource(R.string.select_date)
+                                )
+                            }
+                        )
+
+                        // Time Picker
+                        OutlinedTextField(
+                            value = MyDateUtils.formatTime(state.selectedHour, state.selectedMinute, context),
+                            onValueChange = {},
+                            label = { Text(stringResource(R.string.time_hint)) },
+                            modifier = Modifier.fillMaxWidth().clickable { showTimePicker = true },
+                            readOnly = true,
+                            enabled = false,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                                disabledBorderColor = MaterialTheme.colorScheme.outline,
+                                disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            trailingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = stringResource(R.string.time_hint)
+                                )
+                            }
                         )
                     }
 
-                    // Date Picker
-                    OutlinedTextField(
-                        value = MyDateUtils.formatDatePickerDate(state.selectedDate),
-                        onValueChange = {},
-                        label = { Text(stringResource(R.string.date_hint)) },
-                        modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true },
-                        readOnly = true,
-                        enabled = false,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                            disabledBorderColor = MaterialTheme.colorScheme.outline,
-                            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        trailingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = stringResource(R.string.select_date)
-                            )
-                        }
-                    )
-
-                    // Time Picker
-                    OutlinedTextField(
-                        value = MyDateUtils.formatTime(state.selectedHour, state.selectedMinute, context),
-                        onValueChange = {},
-                        label = { Text(stringResource(R.string.time_hint)) },
-                        modifier = Modifier.fillMaxWidth().clickable { showTimePicker = true },
-                        readOnly = true,
-                        enabled = false,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                            disabledBorderColor = MaterialTheme.colorScheme.outline,
-                            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        trailingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = stringResource(R.string.time_hint)
-                            )
-                        }
-                    )
-
-                    Spacer(modifier = Modifier.weight(1f))
-
+                    // Fixed button at bottom
                     Button(
                         onClick = { viewModel.onEvent(AddTransactionEvent.SaveTransaction(currentFocusedField)) },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 16.dp),
                         enabled = !state.isSaving
                     ) {
                         Text(if (state.isEditing) stringResource(R.string.update_transaction) else stringResource(R.string.save_transaction))

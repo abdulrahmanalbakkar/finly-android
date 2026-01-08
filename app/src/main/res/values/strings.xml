@@ -192,4 +192,12 @@
     <string name="about_section">About</string>
     <string name="privacy_policy">Privacy Policy</string>
     <string name="privacy_policy_content"><b>Your data stays on your device.</b>\n\nFinly stores all your financial data locally. We do not collect, transmit, or share any personal information.\n\n<b>No accounts required.</b>\nNo sign-up, no cloud sync, no tracking.\n\n<b>Permissions</b>\nNotifications and alarms are only used for optional reminders.\n\n<b>Backups</b>\nWhen you export data, files are saved to a location you choose.</string>
+
+    <!-- Transaction Details Screen -->
+    <string name="transaction_details_title">Transaction Details</string>
+    <string name="transaction_not_found">Transaction not found</string>
+    <string name="edit_transaction">Edit</string>
+    <string name="label_type">Type</string>
+    <string name="label_date">Date</string>
+    <string name="label_time">Time</string>
 </resources>

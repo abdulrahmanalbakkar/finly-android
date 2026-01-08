@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -261,6 +262,14 @@ object SwipeActions {
         onSwipe = onRestore,
         backgroundColor = Color(0xFF4CAF50),
         icon = Icons.Default.Refresh,
+        confirmDismiss = confirmDismiss
+    )
+
+    @Composable
+    fun edit(onEdit: () -> Unit, confirmDismiss: Boolean = false) = SwipeAction(
+        onSwipe = onEdit,
+        backgroundColor = Color(0xFF2196F3),
+        icon = Icons.Default.Edit,
         confirmDismiss = confirmDismiss
     )
 }

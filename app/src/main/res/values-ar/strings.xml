@@ -192,4 +192,13 @@
     <string name="about_section">حول</string>
     <string name="privacy_policy">سياسة الخصوصية</string>
     <string name="privacy_policy_content"><b>بياناتك تبقى على جهازك.</b>\n\nفينلي يخزن جميع بياناتك المالية محلياً. نحن لا نجمع أو نرسل أو نشارك أي معلومات شخصية.\n\n<b>لا حاجة لحساب.</b>\nلا تسجيل، لا مزامنة سحابية، لا تتبع.\n\n<b>الأذونات</b>\nتستخدم الإشعارات والمنبهات فقط للتذكيرات الاختيارية.\n\n<b>النسخ الاحتياطي</b>\nعند تصدير البيانات، تُحفظ الملفات في مكان تختاره أنت.</string>
+
+    <!-- Transaction Details Screen -->
+    <string name="transaction_details_title">تفاصيل المعاملة</string>
+    <string name="transaction_not_found">لم يتم العثور على المعاملة</string>
+    <string name="edit_transaction">تعديل</string>
+    <string name="label_type">النوع</string>
+    <string name="label_date">التاريخ</string>
+    <string name="label_time">الوقت</string>
 </resources>
+

@@ -134,8 +134,10 @@ private fun getLocalizedTransactionType(type: TransactionType): String {
 @Composable
 fun HomeScreen(
     onNavigateToAddTransaction: (Int?) -> Unit,
+    onNavigateToTransactionDetails: (Int) -> Unit,
     onNavigateToSettings: () -> Unit,
-    viewModel: HomeViewModel = hiltViewModel()
+    viewModel: HomeViewModel = hiltViewModel(),
+    savedStateHandle: androidx.lifecycle.SavedStateHandle? = null
 ) {
     val state by viewModel.state.collectAsState()
     val isEmptyState = state.currencyBalances.isEmpty()
@@ -155,7 +157,19 @@ fun HomeScreen(
     val undoMessage = stringResource(R.string.transaction_moved_to_trash)
     val undoActionLabel = stringResource(R.string.undo)
 
+    // Handle external deletion (e.g. from Edit screen)
+    if (savedStateHandle != null) {
+        val deletedTransactionId by savedStateHandle.getStateFlow<Int?>("deleted_transaction_id", null).collectAsState()
+        LaunchedEffect(deletedTransactionId) {
+            deletedTransactionId?.let { id ->
+                viewModel.onExternalTransactionDeleted(id)
+                savedStateHandle.remove<Int>("deleted_transaction_id")
+            }
+        }
+    }
+
     // Show snackbar when transaction is deleted
+
     LaunchedEffect(lastDeletedTransaction) {
         lastDeletedTransaction?.let {
             val result = snackbarHostState.showSnackbar(
@@ -414,8 +428,9 @@ fun HomeScreen(
 
                                 transactionListItems(
                                     transactions = state.transactions,
-                                    onTransactionClick = onNavigateToAddTransaction,
+                                    onTransactionClick = onNavigateToTransactionDetails,
                                     onDeleteTransaction = viewModel::deleteTransaction,
+                                    onEditTransaction = onNavigateToAddTransaction,
                                     showSwipeHint = state.showSwipeDeleteHint,
                                     onSwipeHintShown = viewModel::onSwipeDeleteHintShown
                                 )
@@ -525,8 +540,9 @@ fun HomeScreen(
 
                         transactionListItems(
                             transactions = state.transactions,
-                            onTransactionClick = onNavigateToAddTransaction,
+                            onTransactionClick = onNavigateToTransactionDetails,
                             onDeleteTransaction = viewModel::deleteTransaction,
+                            onEditTransaction = onNavigateToAddTransaction,
                             itemModifier = Modifier.padding(horizontal = 16.dp),
                             showSwipeHint = state.showSwipeDeleteHint,
                             onSwipeHintShown = viewModel::onSwipeDeleteHintShown
@@ -855,6 +871,7 @@ fun LazyListScope.transactionListItems(
     transactions: List<Transaction>,
     onTransactionClick: (Int) -> Unit,
     onDeleteTransaction: ((Transaction) -> Unit)? = null,
+    onEditTransaction: ((Int) -> Unit)? = null,
     itemModifier: Modifier = Modifier,
     showSwipeHint: Boolean = false,
     onSwipeHintShown: () -> Unit = {}
@@ -865,14 +882,21 @@ fun LazyListScope.transactionListItems(
     ) { index, transaction ->
         val isFirstItem = index == 0
         
-        if (onDeleteTransaction != null) {
+        if (onDeleteTransaction != null || onEditTransaction != null) {
             Box(modifier = itemModifier.animateItem()) {
                 SwipeableItemWrapper(
-                    leftAction = SwipeActions.delete(
-                        onDelete = { onDeleteTransaction(transaction) }
-                    ),
+                    leftAction = onDeleteTransaction?.let {
+                        SwipeActions.delete(
+                            onDelete = { it(transaction) }
+                        )
+                    },
+                    rightAction = onEditTransaction?.let {
+                        SwipeActions.edit(
+                            onEdit = { it(transaction.id) }
+                        )
+                    },
                     showSwipeHint = showSwipeHint && isFirstItem,
-                    hintDirection = SwipeHintDirection.LEFT,
+                    hintDirection = SwipeHintDirection.BOTH,
                     onHintShown = onSwipeHintShown
                 ) {
                     TransactionCard(

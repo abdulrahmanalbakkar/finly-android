@@ -192,4 +192,13 @@
     <string name="about_section">アプリについて</string>
     <string name="privacy_policy">プライバシーポリシー</string>
     <string name="privacy_policy_content"><b>データはデバイス上に保存されます。</b>\n\nFinlyはすべての財務データをローカルに保存します。個人情報の収集、送信、共有は一切行いません。\n\n<b>アカウント不要。</b>\nサインアップなし、クラウド同期なし、追跡なし。\n\n<b>権限</b>\n通知とアラームはオプションのリマインダーにのみ使用されます。\n\n<b>バックアップ</b>\nデータをエクスポートすると、選択した場所にファイルが保存されます。</string>
+
+
+    <!-- Transaction Details Screen -->
+    <string name="transaction_details_title">取引詳細</string>
+    <string name="transaction_not_found">取引が見つかりません</string>
+    <string name="edit_transaction">編集</string>
+    <string name="label_type">種類</string>
+    <string name="label_date">日付</string>
+    <string name="label_time">時刻</string>
 </resources>

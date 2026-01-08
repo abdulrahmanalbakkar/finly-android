@@ -191,4 +191,13 @@
     <string name="about_section">Hakkında</string>
     <string name="privacy_policy">Gizlilik Politikası</string>
     <string name="privacy_policy_content"><b>Verileriniz cihazınızda kalır.</b>\n\nFinly tüm finansal verilerinizi yerel olarak saklar. Hiçbir kişisel bilgi toplamaz, iletmez veya paylaşmayız.\n\n<b>Hesap gerekmiyor.</b>\nKayıt yok, bulut senkronizasyonu yok, izleme yok.\n\n<b>İzinler</b>\nBildirimler ve alarmlar yalnızca isteğe bağlı hatırlatıcılar için kullanılır.\n\n<b>Yedeklemeler</b>\nVerileri dışa aktardığınızda, dosyalar seçtiğiniz konuma kaydedilir.</string>
+
+
+    <!-- Transaction Details Screen -->
+    <string name="transaction_details_title">İşlem Detayları</string>
+    <string name="transaction_not_found">İşlem bulunamadı</string>
+    <string name="edit_transaction">Düzenle</string>
+    <string name="label_type">Tür</string>
+    <string name="label_date">Tarih</string>
+    <string name="label_time">Saat</string>
 </resources>

@@ -95,6 +95,7 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun AddTransactionScreen(
     onNavigateUp: () -> Unit,
+    onTransactionDeleted: (Int) -> Unit,
     viewModel: AddTransactionViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -211,6 +212,7 @@ fun AddTransactionScreen(
         viewModel.eventFlow.collectLatest { event ->
             when (event) {
                 is AddTransactionViewModel.UiEvent.SaveTransaction -> onNavigateUp()
+                is AddTransactionViewModel.UiEvent.DeleteTransactionSuccess -> onTransactionDeleted(event.transactionId)
                 is AddTransactionViewModel.UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message)
                 is AddTransactionViewModel.UiEvent.ShowSnackbarRes -> snackbarHostState.showSnackbar(context.getString(event.messageId))
             }

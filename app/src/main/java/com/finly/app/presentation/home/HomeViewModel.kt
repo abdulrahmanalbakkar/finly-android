@@ -8,6 +8,7 @@ import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.domain.usecase.DeleteTransactionUseCase
+import com.finly.app.domain.usecase.GetTransactionUseCase
 import com.finly.app.domain.usecase.GetTransactionsUseCase
 import com.finly.app.domain.usecase.RestoreTransactionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -44,7 +45,8 @@ class HomeViewModel @Inject constructor(
     getTransactionsUseCase: GetTransactionsUseCase,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
-    private val restoreTransactionUseCase: RestoreTransactionUseCase
+    private val restoreTransactionUseCase: RestoreTransactionUseCase,
+    private val getTransactionUseCase: GetTransactionUseCase
 ) : ViewModel() {
 
     /** Currently selected currency tab filter. Null means show all currencies. */
@@ -260,6 +262,19 @@ class HomeViewModel @Inject constructor(
     fun onSwipeDeleteHintShown() {
         viewModelScope.launch {
             userPreferencesRepository.setSwipeDeleteHintShown()
+        }
+    }
+
+    /**
+     * Handles a transaction that was deleted from another screen (e.g., Edit screen).
+     * Loads the transaction and sets it as the last deleted for undo purposes.
+     */
+    fun onExternalTransactionDeleted(id: Int) {
+        viewModelScope.launch {
+            val transaction = getTransactionUseCase(id)
+            if (transaction != null) {
+                _lastDeletedTransaction.value = transaction
+            }
         }
     }
 }

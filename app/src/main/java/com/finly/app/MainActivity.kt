@@ -34,6 +34,7 @@ import com.finly.app.presentation.home.HomeScreen
 import com.finly.app.presentation.navigation.Screen
 import com.finly.app.presentation.onboarding.OnboardingScreen
 import com.finly.app.presentation.settings.SettingsScreen
+import com.finly.app.presentation.transaction_details.TransactionDetailsScreen
 import com.finly.app.ui.theme.AppColorScheme
 import com.finly.app.ui.theme.FinlyTheme
 import com.finly.app.worker.ReminderScheduler
@@ -201,16 +202,22 @@ class MainActivity : AppCompatActivity() {
                         }
                         
                         // Route 1: Home Screen
-                        composable(route = Screen.Home.route) {
+                        composable(route = Screen.Home.route) { backStackEntry ->
                             HomeScreen(
                                 onNavigateToAddTransaction = { transactionId ->
                                     navController.navigate(
                                         "add_transaction_screen?transactionId=${transactionId ?: -1}"
                                     )
                                 },
+                                onNavigateToTransactionDetails = { transactionId ->
+                                    navController.navigate(
+                                        "transaction_details_screen/$transactionId"
+                                    )
+                                },
                                 onNavigateToSettings = {
                                     navController.navigate(Screen.Settings.route)
-                                }
+                                },
+                                savedStateHandle = backStackEntry.savedStateHandle
                             )
                         }
 
@@ -225,7 +232,16 @@ class MainActivity : AppCompatActivity() {
                             )
                         ) {
                             AddTransactionScreen(
-                                onNavigateUp = { navController.navigateUp() }
+                                onNavigateUp = { navController.navigateUp() },
+                                onTransactionDeleted = { transactionId ->
+                                    // Pass the deleted transaction ID to the Home screen for undo functionality
+                                    navController.getBackStackEntry(Screen.Home.route)
+                                        .savedStateHandle
+                                        .set("deleted_transaction_id", transactionId)
+                                    
+                                    // Pop back to Home (dismissing both Add and Details screens if present)
+                                    navController.popBackStack(Screen.Home.route, inclusive = false)
+                                }
                             )
                         }
 
@@ -243,6 +259,25 @@ class MainActivity : AppCompatActivity() {
                         composable(route = Screen.DeletedItems.route) {
                             DeletedItemsScreen(
                                 onNavigateUp = { navController.navigateUp() }
+                            )
+                        }
+
+                        // Route 5: Transaction Details Screen
+                        composable(
+                            route = Screen.TransactionDetails.route,
+                            arguments = listOf(
+                                navArgument("transactionId") {
+                                    type = NavType.IntType
+                                }
+                            )
+                        ) {
+                            TransactionDetailsScreen(
+                                onNavigateUp = { navController.navigateUp() },
+                                onNavigateToEdit = { transactionId ->
+                                    navController.navigate(
+                                        "add_transaction_screen?transactionId=$transactionId"
+                                    )
+                                }
                             )
                         }
                     }

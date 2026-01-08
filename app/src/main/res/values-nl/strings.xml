@@ -192,4 +192,13 @@
     <string name="about_section">Over</string>
     <string name="privacy_policy">Privacybeleid</string>
     <string name="privacy_policy_content"><b>Uw gegevens blijven op uw apparaat.</b>\n\nFinly slaat al uw financiële gegevens lokaal op. We verzamelen, versturen of delen geen persoonlijke informatie.\n\n<b>Geen account vereist.</b>\nGeen registratie, geen cloud-synchronisatie, geen tracking.\n\n<b>Machtigingen</b>\nMeldingen en alarmen worden alleen gebruikt voor optionele herinneringen.\n\n<b>Back-ups</b>\nBij het exporteren worden bestanden opgeslagen op een locatie naar keuze.</string>
+
+
+    <!-- Transaction Details Screen -->
+    <string name="transaction_details_title">Transactiedetails</string>
+    <string name="transaction_not_found">Transactie niet gevonden</string>
+    <string name="edit_transaction">Bewerken</string>
+    <string name="label_type">Type</string>
+    <string name="label_date">Datum</string>
+    <string name="label_time">Tijd</string>
 </resources>

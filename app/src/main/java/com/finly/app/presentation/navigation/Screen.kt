@@ -6,4 +6,5 @@ sealed class Screen(val route: String) {
     data object AddTransaction : Screen("add_transaction_screen?transactionId={transactionId}")
     data object Settings : Screen("settings_screen")
     data object DeletedItems : Screen("deleted_items_screen")
+    data object TransactionDetails : Screen("transaction_details_screen/{transactionId}")
 }

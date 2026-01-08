@@ -192,4 +192,13 @@
     <string name="about_section">정보</string>
     <string name="privacy_policy">개인정보 처리방침</string>
     <string name="privacy_policy_content"><b>데이터는 기기에 저장됩니다.</b>\n\nFinly는 모든 금융 데이터를 로컬에 저장합니다. 개인 정보를 수집, 전송 또는 공유하지 않습니다.\n\n<b>계정 불필요.</b>\n가입 없음, 클라우드 동기화 없음, 추적 없음.\n\n<b>권한</b>\n알림과 알람은 선택적 리마인더에만 사용됩니다.\n\n<b>백업</b>\n데이터를 내보내면 파일이 선택한 위치에 저장됩니다.</string>
+
+
+    <!-- Transaction Details Screen -->
+    <string name="transaction_details_title">거래 상세</string>
+    <string name="transaction_not_found">거래를 찾을 수 없습니다</string>
+    <string name="edit_transaction">편집</string>
+    <string name="label_type">유형</string>
+    <string name="label_date">날짜</string>
+    <string name="label_time">시간</string>
 </resources>

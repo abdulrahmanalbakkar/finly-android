@@ -192,4 +192,13 @@
     <string name="about_section">О приложении</string>
     <string name="privacy_policy">Политика конфиденциальности</string>
     <string name="privacy_policy_content"><b>Ваши данные остаются на вашем устройстве.</b>\n\nFinly хранит все ваши финансовые данные локально. Мы не собираем, не передаём и не делимся личной информацией.\n\n<b>Аккаунт не требуется.</b>\nБез регистрации, без облачной синхронизации, без отслеживания.\n\n<b>Разрешения</b>\nУведомления и будильники используются только для необязательных напоминаний.\n\n<b>Резервные копии</b>\nПри экспорте данных файлы сохраняются в выбранном вами месте.</string>
+
+
+    <!-- Transaction Details Screen -->
+    <string name="transaction_details_title">Детали транзакции</string>
+    <string name="transaction_not_found">Транзакция не найдена</string>
+    <string name="edit_transaction">Редактировать</string>
+    <string name="label_type">Тип</string>
+    <string name="label_date">Дата</string>
+    <string name="label_time">Время</string>
 </resources>

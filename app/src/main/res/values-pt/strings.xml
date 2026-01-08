@@ -192,4 +192,13 @@
     <string name="about_section">Sobre</string>
     <string name="privacy_policy">Política de Privacidade</string>
     <string name="privacy_policy_content"><b>Seus dados permanecem no seu dispositivo.</b>\n\nFinly armazena todos os seus dados financeiros localmente. Não coletamos, transmitimos ou compartilhamos nenhuma informação pessoal.\n\n<b>Sem conta necessária.</b>\nSem cadastro, sem sincronização em nuvem, sem rastreamento.\n\n<b>Permissões</b>\nNotificações e alarmes são usados apenas para lembretes opcionais.\n\n<b>Backups</b>\nAo exportar dados, os arquivos são salvos em um local de sua escolha.</string>
+
+
+    <!-- Transaction Details Screen -->
+    <string name="transaction_details_title">Detalhes da transação</string>
+    <string name="transaction_not_found">Transação não encontrada</string>
+    <string name="edit_transaction">Editar</string>
+    <string name="label_type">Tipo</string>
+    <string name="label_date">Data</string>
+    <string name="label_time">Hora</string>
 </resources>

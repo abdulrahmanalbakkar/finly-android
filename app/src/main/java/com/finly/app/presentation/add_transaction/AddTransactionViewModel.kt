@@ -352,7 +352,7 @@ class AddTransactionViewModel @Inject constructor(
                     val transaction = getTransactionUseCase(id)
                     if (transaction != null) {
                         deleteTransactionUseCase(transaction)
-                        _eventFlow.emit(UiEvent.SaveTransaction) // Close screen
+                        _eventFlow.emit(UiEvent.DeleteTransactionSuccess(transaction.id))
                     } else {
                         // If for some reason transaction is gone, allow user to go back
                         resetSavingState()
@@ -382,6 +382,8 @@ class AddTransactionViewModel @Inject constructor(
         data class ShowSnackbar(val message: String) : UiEvent()
         /** Show snackbar with a string resource message. */
         data class ShowSnackbarRes(val messageId: Int) : UiEvent()
+        /** Transaction deleted successfully, navigate to home. */
+        data class DeleteTransactionSuccess(val transactionId: Int) : UiEvent()
     }
 }
 

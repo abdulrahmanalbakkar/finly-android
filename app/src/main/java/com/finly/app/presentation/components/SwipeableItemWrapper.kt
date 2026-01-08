@@ -201,7 +201,7 @@ fun SwipeableItemWrapper(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(vertical = 6.dp)
+                        .padding(vertical = 4.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(color)
                         .padding(horizontal = 20.dp),

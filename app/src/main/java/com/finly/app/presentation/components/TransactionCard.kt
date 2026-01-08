@@ -82,19 +82,20 @@ private fun TransactionCardContent(transaction: Transaction) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(16.dp, 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
+                text = getLocalizedCategoryName(transaction.category),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+            )
+            Text(
                 text = transaction.title,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = getLocalizedCategoryName(transaction.category),
-                fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -109,11 +110,6 @@ private fun TransactionCardContent(transaction: Transaction) {
         val formattedValue = (if (isIncome) "+" else "-") + CurrencyFormatter.formatAmount(transaction.amount)
 
         Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = MyDateUtils.formatDatePickerDate(transaction.date),
-                fontSize = 12.sp,
-                color = Color.Gray
-            )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Text(
@@ -126,11 +122,16 @@ private fun TransactionCardContent(transaction: Transaction) {
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = transaction.currencyCode,
-                    fontSize = 16.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = valueColor
                 )
             }
+            Text(
+                text = MyDateUtils.formatDatePickerDate(transaction.date),
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+            )
         }
     }
 }

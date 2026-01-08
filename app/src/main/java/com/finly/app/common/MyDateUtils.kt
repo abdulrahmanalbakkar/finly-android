@@ -1,11 +1,18 @@
 package com.finly.app.common
 
 import android.content.Context
+import android.os.Build
 import android.text.format.DateFormat
+import androidx.annotation.RequiresApi
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 /**
  * Utility functions for date and time formatting throughout the app.
@@ -14,17 +21,21 @@ import java.util.Locale
  * display across all screens.
  */
 object MyDateUtils {
-    
+
     /**
      * Formats a Unix timestamp into a human-readable date string.
-     *
-     * Uses the device's default locale for proper localization.
-     *
-     * @param timestamp Unix timestamp in milliseconds.
-     * @return Formatted date string (e.g., "Dec 25, 2024").
+     * Uses ICU's "getBestDateTimePattern" to ensure proper rendering in
+     * RTL languages like Arabic and LTR languages like English.
      */
     fun formatDatePickerDate(timestamp: Long): String {
-        val sdf = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+        val locale = Locale.getDefault()
+
+        // "yMMMd" is a skeleton representing Year, Abbreviated Month, and Day.
+        // The system will rearrange these correctly based on the locale.
+        val skeleton = "yMMMd"
+        val bestPattern = DateFormat.getBestDateTimePattern(locale, skeleton)
+
+        val sdf = SimpleDateFormat(bestPattern, locale)
         return sdf.format(Date(timestamp))
     }
     

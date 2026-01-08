@@ -313,18 +313,19 @@ fun HomeScreen(
                     SortOption.LOWEST_AMOUNT -> stringResource(R.string.title_lowest_amount)
                 }
                 
-                // Build title with optional count and net balance when filters are active
+                val count = state.transactions.size
+                
+                // Build title with count and optional net balance when filters are active
                 if (state.hasActiveFilters) {
-                    val count = state.transactions.size
                     val netBalance = state.filteredIncome - state.filteredExpense
                     val formattedNet = CurrencyFormatter.formatAmount(kotlin.math.abs(netBalance))
                     val sign = if (netBalance >= 0) "+" else "-"
                     val currencySuffix = state.selectedCurrencyFilter?.let { " $it" } ?: ""
-                    "$baseTitle ($count) • $sign$formattedNet$currencySuffix"
+                    "$baseTitle ($count) $sign$formattedNet$currencySuffix"
                 } else if (state.selectedCurrencyFilter != null) {
-                    "$baseTitle (${state.selectedCurrencyFilter})"
+                    "$baseTitle ($count) (${state.selectedCurrencyFilter})"
                 } else {
-                    baseTitle
+                    "$baseTitle ($count)"
                 }
             }
 
@@ -496,7 +497,7 @@ fun HomeScreen(
                                 color = MaterialTheme.colorScheme.background,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp, top = 8.dp)) {
+                                Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp, top = 4.dp)) {
                                     SearchAndFilterBar(
                                         query = state.filterState.query,
                                         onQueryChange = viewModel::onSearchQueryChanged,

@@ -442,7 +442,8 @@ fun HomeScreen(
                 // Portrait Layout
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 80.dp)
+                    contentPadding = PaddingValues(bottom = 80.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     item {
                         Column(

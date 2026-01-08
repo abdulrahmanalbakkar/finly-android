@@ -150,7 +150,7 @@ fun DeletedItemsScreen(
                         .widthIn(max = 600.dp)
                         .padding(paddingValues)
                         .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     item { Spacer(modifier = Modifier.height(8.dp)) }
 

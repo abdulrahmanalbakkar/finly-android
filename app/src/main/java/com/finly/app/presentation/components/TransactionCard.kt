@@ -92,19 +92,11 @@ private fun TransactionCardContent(transaction: Transaction) {
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = getLocalizedCategoryName(transaction.category),
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = MyDateUtils.formatDatePickerDate(transaction.date),
-                    fontSize = 12.sp,
-                    color = Color.Gray
-                )
-            }
+            Text(
+                text = getLocalizedCategoryName(transaction.category),
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         val valueColor = if (transaction.type == TransactionType.INCOME) {
@@ -116,22 +108,29 @@ private fun TransactionCardContent(transaction: Transaction) {
         val isIncome = transaction.type == TransactionType.INCOME
         val formattedValue = (if (isIncome) "+" else "-") + CurrencyFormatter.formatAmount(transaction.amount)
 
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = formattedValue,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = valueColor
+                text = MyDateUtils.formatDatePickerDate(transaction.date),
+                fontSize = 12.sp,
+                color = Color.Gray
             )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Text(
+                        text = formattedValue,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = valueColor
+                    )
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = transaction.currencyCode,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = valueColor
+                )
+            }
         }
-
-        Spacer(modifier = Modifier.width(4.dp))
-
-        Text(
-            text = transaction.currencyCode,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = valueColor
-        )
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -83,7 +84,7 @@ private fun TransactionCardContent(transaction: Transaction) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp, 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Top
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -110,6 +111,11 @@ private fun TransactionCardContent(transaction: Transaction) {
         val formattedValue = (if (isIncome) "+" else "-") + CurrencyFormatter.formatAmount(transaction.amount)
 
         Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = MyDateUtils.formatDatePickerDate(transaction.date),
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Text(
@@ -127,11 +133,6 @@ private fun TransactionCardContent(transaction: Transaction) {
                     color = valueColor
                 )
             }
-            Text(
-                text = MyDateUtils.formatDatePickerDate(transaction.date),
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-            )
         }
     }
 }

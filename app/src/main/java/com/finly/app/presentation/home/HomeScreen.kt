@@ -525,7 +525,7 @@ fun HomeScreen(
                         }
 
                         item {
-                            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                            Column {
                                 if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.dateRange.first != null) {
                                     ActiveFilterChips(
                                         filterState = state.filterState,
@@ -618,7 +618,8 @@ fun ActiveFilterChips(
 ) {
     LazyRow(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp)
     ) {
         items(filterState.types.toList()) { type ->
             InputChip(
@@ -781,7 +782,7 @@ fun FilterBottomSheet(
                         title = {
                             Text(
                                 text = stringResource(R.string.select_date_range),
-                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
                             )
                         },
                         headline = {
@@ -822,8 +823,6 @@ fun FilterBottomSheet(
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(4.dp))
 
         Row(modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
@@ -1055,8 +1054,8 @@ fun SortBottomSheet(
     ) {
         Text(
             text = stringResource(R.string.sort_by),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp)
         )
         
         SortOption.values().forEach { option ->

@@ -13,7 +13,7 @@
     <string name="delete">حذف</string>
     <string name="no_transactions_title">لا توجد معاملات بعد</string>
     <string name="search_transactions_hint">بحث في المعاملات</string>
-    <string name="filter_transactions_title">تصفية المعاملات</string>
+    <string name="filter_transactions_title">فلترة المعاملات</string>
     <string name="filter_type">النوع</string>
     <string name="filter_categories">الفئات</string>
     <string name="filter_date_range">الفترة الزمنية</string>

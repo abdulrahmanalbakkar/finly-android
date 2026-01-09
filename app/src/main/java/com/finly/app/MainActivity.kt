@@ -217,6 +217,9 @@ class MainActivity : AppCompatActivity() {
                                 onNavigateToSettings = {
                                     navController.navigate(Screen.Settings.route)
                                 },
+                                onNavigateToDeletedItems = {
+                                    navController.navigate(Screen.DeletedItems.route)
+                                },
                                 savedStateHandle = backStackEntry.savedStateHandle
                             )
                         }

@@ -265,11 +265,13 @@ class AddTransactionViewModel @Inject constructor(
                 if (focusedField == FocusedField.AMOUNT && _state.value.amount.isEmpty()) {
                     resetSavingState()
                     _eventFlow.emit(UiEvent.ShowSnackbarRes(R.string.error_empty_amount))
+                    _eventFlow.emit(UiEvent.FocusAmountField)
                     return@launch
                 }
                 if (focusedField == FocusedField.DESCRIPTION && _state.value.title.isBlank()) {
                     resetSavingState()
                     _eventFlow.emit(UiEvent.ShowSnackbarRes(R.string.error_empty_description))
+                    _eventFlow.emit(UiEvent.FocusDescriptionField)
                     return@launch
                 }
                 
@@ -282,6 +284,7 @@ class AddTransactionViewModel @Inject constructor(
                      if (_state.value.amount.isEmpty()) {
                          resetSavingState()
                          _eventFlow.emit(UiEvent.ShowSnackbarRes(R.string.error_empty_amount))
+                         _eventFlow.emit(UiEvent.FocusAmountField)
                          return@launch
                      }
                 }
@@ -326,11 +329,16 @@ class AddTransactionViewModel @Inject constructor(
                 // Return to interactive state on error
                 resetSavingState()
 
-                val messageId = when(e) {
-                    is InvalidTransactionException.EmptyDescriptionException -> R.string.error_empty_description
-                    is InvalidTransactionException.InvalidAmountException -> R.string.error_invalid_amount 
+                when(e) {
+                    is InvalidTransactionException.EmptyDescriptionException -> {
+                        _eventFlow.emit(UiEvent.ShowSnackbarRes(R.string.error_empty_description))
+                        _eventFlow.emit(UiEvent.FocusDescriptionField)
+                    }
+                    is InvalidTransactionException.InvalidAmountException -> {
+                        _eventFlow.emit(UiEvent.ShowSnackbarRes(R.string.error_invalid_amount))
+                        _eventFlow.emit(UiEvent.FocusAmountField)
+                    }
                 }
-                _eventFlow.emit(UiEvent.ShowSnackbarRes(messageId))
             } catch (e: Exception) {
                 // General error handler to ensure we don't get stuck forever if something else fails
                 resetSavingState()
@@ -382,6 +390,10 @@ class AddTransactionViewModel @Inject constructor(
         data class ShowSnackbar(val message: String) : UiEvent()
         /** Show snackbar with a string resource message. */
         data class ShowSnackbarRes(val messageId: Int) : UiEvent()
+        /** Request focus on the amount field. */
+        data object FocusAmountField : UiEvent()
+        /** Request focus on the description field. */
+        data object FocusDescriptionField : UiEvent()
         /** Transaction deleted successfully, navigate to home. */
         data class DeleteTransactionSuccess(val transactionId: Int) : UiEvent()
     }

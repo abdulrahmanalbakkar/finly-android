@@ -43,6 +43,7 @@ import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -136,6 +137,7 @@ fun HomeScreen(
     onNavigateToAddTransaction: (Int?) -> Unit,
     onNavigateToTransactionDetails: (Int) -> Unit,
     onNavigateToSettings: () -> Unit,
+    onNavigateToDeletedItems: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
     savedStateHandle: androidx.lifecycle.SavedStateHandle? = null
 ) {
@@ -151,11 +153,11 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     var doubleBackToExitPressedOnce by remember { mutableStateOf(false) }
 
-    // Snackbar for undo delete
-    val snackbarHostState = remember { SnackbarHostState() }
+    // Snackbar for deleted transaction notification
     val lastDeletedTransaction by viewModel.lastDeletedTransaction.collectAsState()
-    val undoMessage = stringResource(R.string.transaction_moved_to_trash)
-    val undoActionLabel = stringResource(R.string.undo)
+    val deletedMessage = stringResource(R.string.transaction_moved_to_trash)
+    val undoLabel = stringResource(R.string.undo)
+    var showDeletedSnackbar by remember { mutableStateOf(false) }
 
     // Handle external deletion (e.g. from Edit screen)
     if (savedStateHandle != null) {
@@ -169,18 +171,16 @@ fun HomeScreen(
     }
 
     // Show snackbar when transaction is deleted
-
     LaunchedEffect(lastDeletedTransaction) {
-        lastDeletedTransaction?.let {
-            val result = snackbarHostState.showSnackbar(
-                message = undoMessage,
-                actionLabel = undoActionLabel,
-                duration = SnackbarDuration.Short
-            )
-            when (result) {
-                SnackbarResult.ActionPerformed -> viewModel.undoDelete()
-                SnackbarResult.Dismissed -> viewModel.clearLastDeleted()
-            }
+        showDeletedSnackbar = lastDeletedTransaction != null
+    }
+
+    // Auto-dismiss snackbar after delay
+    LaunchedEffect(showDeletedSnackbar) {
+        if (showDeletedSnackbar) {
+            delay(4000)
+            showDeletedSnackbar = false
+            viewModel.clearLastDeleted()
         }
     }
 
@@ -301,7 +301,33 @@ fun HomeScreen(
             }
         },
         snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState)
+            // Custom snackbar: tap message to view trash, action button to undo
+            androidx.compose.animation.AnimatedVisibility(
+                visible = showDeletedSnackbar,
+                enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInVertically { it },
+                exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.slideOutVertically { it }
+            ) {
+                androidx.compose.material3.Snackbar(
+                    modifier = Modifier.padding(16.dp),
+                    action = {
+                        TextButton(onClick = {
+                            showDeletedSnackbar = false
+                            viewModel.undoDelete()
+                        }) {
+                            Text(undoLabel)
+                        }
+                    }
+                ) {
+                    Text(
+                        text = deletedMessage,
+                        modifier = Modifier.clickable {
+                            showDeletedSnackbar = false
+                            viewModel.clearLastDeleted()
+                            onNavigateToDeletedItems()
+                        }
+                    )
+                }
+            }
         }
     ) { paddingValues ->
         Box(

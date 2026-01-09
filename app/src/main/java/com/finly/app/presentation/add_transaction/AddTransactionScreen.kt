@@ -215,6 +215,8 @@ fun AddTransactionScreen(
                 is AddTransactionViewModel.UiEvent.DeleteTransactionSuccess -> onTransactionDeleted(event.transactionId)
                 is AddTransactionViewModel.UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message)
                 is AddTransactionViewModel.UiEvent.ShowSnackbarRes -> snackbarHostState.showSnackbar(context.getString(event.messageId))
+                is AddTransactionViewModel.UiEvent.FocusAmountField -> amountFocusRequester.requestFocus()
+                is AddTransactionViewModel.UiEvent.FocusDescriptionField -> descriptionFocusRequester.requestFocus()
             }
         }
     }

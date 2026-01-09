@@ -122,9 +122,11 @@ class AddTransactionViewModel @Inject constructor(
                     CurrencyConstants.getCurrencyByCode(code)
                 }
                 _state.update { state ->
-                    // Only set default if nothing selected yet AND it's a new transaction
                     val currentSelection = state.selectedCurrencyCode
-                    val targetSelection = if (currentTransactionId == null && currentSelection.isEmpty()) 
+                    val isCurrentSelectionAvailable = prefs.favoriteCurrencyCodes.contains(currentSelection)
+                    
+                    // Use default if: nothing selected yet (new transaction), or current selection was removed
+                    val targetSelection = if (currentTransactionId == null && (currentSelection.isEmpty() || !isCurrentSelectionAvailable)) 
                         prefs.defaultCurrencyCode 
                     else 
                         currentSelection

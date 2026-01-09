@@ -82,11 +82,16 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun removeFavoriteCurrency(code: String) {
         dataStore.edit { preferences ->
             val favorites = preferences[FAVORITE_CURRENCIES_KEY]?.toMutableSet() ?: mutableSetOf()
-            // Don't remove if it's the default currency
+            // Ensure at least one currency exists
+            if (favorites.size <= 1) return@edit
+            
+            favorites.remove(code)
+            preferences[FAVORITE_CURRENCIES_KEY] = favorites
+            
+            // If we removed the default currency, set the last remaining one as default
             val defaultCurrency = preferences[DEFAULT_CURRENCY_KEY] ?: "USD"
-            if (code != defaultCurrency) {
-                favorites.remove(code)
-                preferences[FAVORITE_CURRENCIES_KEY] = favorites
+            if (code == defaultCurrency && favorites.isNotEmpty()) {
+                preferences[DEFAULT_CURRENCY_KEY] = favorites.last()
             }
         }
     }
@@ -94,12 +99,18 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun toggleFavoriteCurrency(code: String) {
         dataStore.edit { preferences ->
             val favorites = preferences[FAVORITE_CURRENCIES_KEY]?.toMutableSet() ?: mutableSetOf()
-            val defaultCurrency = preferences[DEFAULT_CURRENCY_KEY] ?: "USD"
             
             if (favorites.contains(code)) {
-                // Only remove if it's not the default currency
-                if (code != defaultCurrency) {
-                    favorites.remove(code)
+                // Ensure at least one currency exists
+                if (favorites.size <= 1) return@edit
+                
+                favorites.remove(code)
+                preferences[FAVORITE_CURRENCIES_KEY] = favorites
+                
+                // If we removed the default currency, set the last remaining one as default
+                val defaultCurrency = preferences[DEFAULT_CURRENCY_KEY] ?: "USD"
+                if (code == defaultCurrency && favorites.isNotEmpty()) {
+                    preferences[DEFAULT_CURRENCY_KEY] = favorites.last()
                 }
             } else {
                 favorites.add(code)

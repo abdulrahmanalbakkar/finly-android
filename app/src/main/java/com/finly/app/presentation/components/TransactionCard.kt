@@ -17,8 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -50,7 +49,7 @@ fun TransactionCard(
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    val haptics = LocalHapticFeedback.current
+
 
     // Define colors based on selection state
     val containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
@@ -65,7 +64,6 @@ fun TransactionCard(
                     onClick = { onClick?.invoke() },
                     onLongClick = {
                         if (onLongClick != null) {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             onLongClick()
                         }
                     }

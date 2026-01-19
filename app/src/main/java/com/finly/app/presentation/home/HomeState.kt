@@ -81,5 +81,7 @@ data class HomeState(
     val periodBoundaries: Pair<Long, Long>? = null,
     val previousPeriodBoundaries: Pair<Long, Long>? = null,
     val periodType: PeriodType = PeriodType.MONTHLY,
-    val periodLabel: String = ""
+    val periodLabel: String = "",
+    val isSelectionMode: Boolean = false,
+    val selectedTransactionIds: Set<Int> = emptySet()
 )

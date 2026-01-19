@@ -60,6 +60,9 @@ class HomeViewModel @Inject constructor(
     
     private val _sortOption = MutableStateFlow(SortOption.NEWEST)
 
+    /** Currently selected transaction IDs for multi-select mode. */
+    private val _selectedTransactionIds = MutableStateFlow<Set<Int>>(emptySet())
+
     /** Currently selected period for viewing transactions. */
     private val _selectedPeriod = MutableStateFlow<PeriodSelection>(PeriodSelection.CurrentPeriod)
 
@@ -90,19 +93,23 @@ class HomeViewModel @Inject constructor(
      * preferences, and filters. Used by the Compose UI layer.
      */
     val state: StateFlow<HomeState> = combine(
-        getTransactionsUseCase(),
-        userPreferencesRepository.getUserPreferences(),
-        _selectedCurrencyFilter,
-        _filterState,
-        _sortOption,
-        _selectedPeriod
-    ) { values ->
-        val allTransactions = values[0] as List<Transaction>
-        val prefs = values[1] as com.finly.app.domain.model.UserPreferences
-        val currencyFilter = values[2] as String?
-        val filters = values[3] as TransactionFilterState
-        val sortOption = values[4] as SortOption
-        val selectedPeriod = values[5] as PeriodSelection
+        combine(
+            getTransactionsUseCase(),
+            userPreferencesRepository.getUserPreferences(),
+            _selectedCurrencyFilter,
+            _filterState,
+            _sortOption,
+            _selectedPeriod
+        ) { values -> values },
+        _selectedTransactionIds
+    ) { values, selectedIds ->
+        val innerValues = values
+        val allTransactions = innerValues[0] as List<Transaction>
+        val prefs = innerValues[1] as com.finly.app.domain.model.UserPreferences
+        val currencyFilter = innerValues[2] as String?
+        val filters = innerValues[3] as TransactionFilterState
+        val sortOption = innerValues[4] as SortOption
+        val selectedPeriod = innerValues[5] as PeriodSelection
 
         val defaultCurrency = CurrencyConstants.getCurrencyByCode(prefs.defaultCurrencyCode)
 
@@ -262,7 +269,9 @@ class HomeViewModel @Inject constructor(
             periodBoundaries = currentPeriodBoundaries,
             previousPeriodBoundaries = previousPeriodBoundaries,
             periodType = periodType,
-            periodLabel = periodLabel
+            periodLabel = periodLabel,
+            isSelectionMode = selectedIds.isNotEmpty(),
+            selectedTransactionIds = selectedIds
         )
     }.stateIn(
         scope = viewModelScope,
@@ -390,5 +399,33 @@ class HomeViewModel @Inject constructor(
                 _lastDeletedTransaction.value = transaction
             }
         }
+    }
+
+    /**
+     * Starts multi-select mode with the given transaction selected.
+     * Called when user long-presses a transaction.
+     */
+    fun onTransactionLongPress(transactionId: Int) {
+        _selectedTransactionIds.value = setOf(transactionId)
+    }
+
+    /**
+     * Toggles selection of a transaction in multi-select mode.
+     */
+    fun onTransactionSelectionToggle(transactionId: Int) {
+        _selectedTransactionIds.update { currentIds ->
+            if (currentIds.contains(transactionId)) {
+                currentIds - transactionId
+            } else {
+                currentIds + transactionId
+            }
+        }
+    }
+
+    /**
+     * Clears all selected transactions and exits selection mode.
+     */
+    fun clearSelection() {
+        _selectedTransactionIds.value = emptySet()
     }
 }

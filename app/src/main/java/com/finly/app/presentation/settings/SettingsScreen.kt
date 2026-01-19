@@ -37,10 +37,13 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -48,11 +51,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -607,10 +614,11 @@ fun SettingsScreen(
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
 
+
                                 val periodTypes = listOf(
                                     "weekly" to stringResource(R.string.period_type_weekly),
-                                    "biweekly" to stringResource(R.string.period_type_biweekly),
-                                    "monthly" to stringResource(R.string.period_type_monthly)
+                                    "monthly" to stringResource(R.string.period_type_monthly),
+                                    "custom" to stringResource(R.string.period_type_custom)
                                 )
 
                                 FlowRow(
@@ -641,15 +649,18 @@ fun SettingsScreen(
                                 Spacer(modifier = Modifier.height(12.dp))
 
                                 // Start Day Selection (varies by period type)
-                                Text(
-                                    text = stringResource(R.string.period_start_day),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
+                                if (state.userPreferences.periodType != "custom") {
+                                    Text(
+                                        text = stringResource(R.string.period_start_day),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
 
                                 when (state.userPreferences.periodType) {
                                     "weekly" -> {
+                                        var showDayPicker by rememberSaveable { mutableStateOf(false) }
                                         val daysOfWeek = listOf(
                                             1 to R.string.day_monday,
                                             2 to R.string.day_tuesday,
@@ -659,31 +670,192 @@ fun SettingsScreen(
                                             6 to R.string.day_saturday,
                                             7 to R.string.day_sunday
                                         )
-                                        FlowRow(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+
+                                        OutlinedCard(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable { showDayPicker = true }
                                         ) {
-                                            daysOfWeek.forEach { (dayNum, dayStringRes) ->
-                                                androidx.compose.material3.FilterChip(
-                                                    selected = state.userPreferences.periodStartDayOfWeek == dayNum,
-                                                    onClick = { viewModel.setPeriodStartDayOfWeek(dayNum) },
-                                                    colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                                    ),
-                                                    label = {
+                                            Row(
+                                                modifier = Modifier.padding(16.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                val currentDayRes = daysOfWeek.find { it.first == state.userPreferences.periodStartDayOfWeek }?.second
+                                                Text(
+                                                    text = currentDayRes?.let { stringResource(it) } ?: "",
+                                                    style = MaterialTheme.typography.bodyLarge,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                Icon(
+                                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                                    contentDescription = null
+                                                )
+                                            }
+                                        }
+
+                                        if (showDayPicker) {
+                                            androidx.compose.material3.AlertDialog(
+                                                onDismissRequest = { showDayPicker = false },
+                                                confirmButton = {
+                                                    TextButton(onClick = { showDayPicker = false }) {
+                                                        Text(stringResource(R.string.cancel))
+                                                    }
+                                                },
+                                                title = {
+                                                    Text(stringResource(R.string.select_start_day))
+                                                },
+                                                text = {
+                                                    FlowRow(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .verticalScroll(rememberScrollState()),
+                                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                                    ) {
+                                                        daysOfWeek.forEach { (dayNum, dayStringRes) ->
+                                                            androidx.compose.material3.FilterChip(
+                                                                selected = state.userPreferences.periodStartDayOfWeek == dayNum,
+                                                                onClick = {
+                                                                    viewModel.setPeriodStartDayOfWeek(dayNum)
+                                                                    showDayPicker = false
+                                                                },
+                                                                label = {
+                                                                    Text(
+                                                                        text = stringResource(dayStringRes),
+                                                                        style = MaterialTheme.typography.labelMedium
+                                                                    )
+                                                                },
+                                                                colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                                                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                                                )
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
+                                    "custom" -> {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                        ) {
+                                            // 1. Start Date Picker
+                                            var showDatePicker by rememberSaveable { mutableStateOf(false) }
+                                            
+                                            // Current anchor date or today if null
+                                            val currentAnchor = state.userPreferences.periodAnchorDate ?: System.currentTimeMillis()
+                                            val dateString = MyDateUtils.formatDatePickerDate(currentAnchor)
+
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = "Start Date",
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.padding(bottom = 8.dp)
+                                                )
+                                                OutlinedCard(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .clickable { showDatePicker = true }
+                                                ) {
+                                                    Row(
+                                                        modifier = Modifier.padding(16.dp),
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
                                                         Text(
-                                                            text = stringResource(dayStringRes),
-                                                            style = MaterialTheme.typography.labelSmall
+                                                            text = dateString,
+                                                            style = MaterialTheme.typography.bodyLarge,
+                                                            modifier = Modifier.weight(1f)
                                                         )
+                                                        Icon(
+                                                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                                            contentDescription = null
+                                                        )
+                                                    }
+                                                }
+                                            }
+
+                                            if (showDatePicker) {
+                                                val datePickerState = rememberDatePickerState(
+                                                    initialSelectedDateMillis = currentAnchor
+                                                )
+                                                
+                                                DatePickerDialog(
+                                                    onDismissRequest = { showDatePicker = false },
+                                                    confirmButton = {
+                                                        TextButton(
+                                                            onClick = {
+                                                                datePickerState.selectedDateMillis?.let {
+                                                                    viewModel.setPeriodAnchorDate(it)
+                                                                }
+                                                                showDatePicker = false
+                                                            }
+                                                        ) {
+                                                            Text(stringResource(android.R.string.ok))
+                                                        }
+                                                    },
+                                                    dismissButton = {
+                                                        TextButton(onClick = { showDatePicker = false }) {
+                                                            Text(stringResource(R.string.cancel))
+                                                        }
+                                                    }
+                                                ) {
+                                                    DatePicker(state = datePickerState)
+                                                }
+                                            }
+
+                                            // 2. Amount of days input
+                                            var showLengthPicker by rememberSaveable { mutableStateOf(false) }
+
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = "Period Length",
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.padding(bottom = 8.dp)
+                                                )
+                                                OutlinedCard(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .clickable { showLengthPicker = true },
+                                                    colors = CardDefaults.outlinedCardColors()
+                                                ) {
+                                                    Row(
+                                                        modifier = Modifier.padding(16.dp),
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Text(
+                                                            text = if (state.userPreferences.periodLength == 365) 
+                                                                "Yearly" 
+                                                            else 
+                                                                "${state.userPreferences.periodLength} Days",
+                                                            style = MaterialTheme.typography.bodyLarge,
+                                                            modifier = Modifier.weight(1f)
+                                                        )
+                                                        Icon(
+                                                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                                            contentDescription = null
+                                                        )
+                                                    }
+                                                }
+                                            }
+
+                                            if (showLengthPicker) {
+                                                PeriodLengthPickerDialog(
+                                                    currentLength = state.userPreferences.periodLength,
+                                                    onDismiss = { showLengthPicker = false },
+                                                    onConfirm = { newLength ->
+                                                        viewModel.setPeriodLength(newLength)
+                                                        showLengthPicker = false
                                                     }
                                                 )
                                             }
                                         }
                                     }
                                     "monthly" -> {
-                                        var showDayPicker by rememberSaveable { mutableStateOf(false) }
+                                        var showDayPicker by rememberSaveable { mutableStateOf(false) } // Renamed locally to avoid conflict if reused, but here it's inside when block
                                         
                                         OutlinedCard(
                                             modifier = Modifier
@@ -755,60 +927,7 @@ fun SettingsScreen(
                                             )
                                         }
                                     }
-                                    "biweekly" -> {
-                                        var showAnchorDatePicker by rememberSaveable { mutableStateOf(false) }
-                                        
-                                        OutlinedCard(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clickable { showAnchorDatePicker = true }
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.padding(16.dp),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Text(
-                                                    text = state.userPreferences.periodAnchorDate?.let { 
-                                                        MyDateUtils.formatDatePickerDate(it) 
-                                                    } ?: stringResource(R.string.select_start_day),
-                                                    style = MaterialTheme.typography.bodyLarge,
-                                                    modifier = Modifier.weight(1f)
-                                                )
-                                                Icon(
-                                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                                    contentDescription = null
-                                                )
-                                            }
-                                        }
-                                        
-                                        if (showAnchorDatePicker) {
-                                            val anchorDateState = androidx.compose.material3.rememberDatePickerState(
-                                                initialSelectedDateMillis = state.userPreferences.periodAnchorDate
-                                            )
-                                            androidx.compose.material3.DatePickerDialog(
-                                                onDismissRequest = { showAnchorDatePicker = false },
-                                                confirmButton = {
-                                                    TextButton(
-                                                        onClick = {
-                                                            anchorDateState.selectedDateMillis?.let {
-                                                                viewModel.setPeriodAnchorDate(it)
-                                                            }
-                                                            showAnchorDatePicker = false
-                                                        }
-                                                    ) {
-                                                        Text(stringResource(android.R.string.ok))
-                                                    }
-                                                },
-                                                dismissButton = {
-                                                    TextButton(onClick = { showAnchorDatePicker = false }) {
-                                                        Text(stringResource(R.string.cancel))
-                                                    }
-                                                }
-                                            ) {
-                                                androidx.compose.material3.DatePicker(state = anchorDateState)
-                                            }
-                                        }
-                                    }
+                                    // No additional UI for monthly (day selector managed above)
                                 }
 
                                 // Period Preview
@@ -818,13 +937,14 @@ fun SettingsScreen(
                                 
                                 val periodType = when (state.userPreferences.periodType) {
                                     "weekly" -> com.finly.app.domain.model.PeriodType.WEEKLY
-                                    "biweekly" -> com.finly.app.domain.model.PeriodType.BIWEEKLY
+                                    "custom" -> com.finly.app.domain.model.PeriodType.CUSTOM
                                     else -> com.finly.app.domain.model.PeriodType.MONTHLY
                                 }
                                 val currentPeriod = com.finly.app.common.PeriodUtils.calculatePeriodBoundaries(
                                     periodType = periodType,
                                     periodStartDayOfMonth = state.userPreferences.periodStartDayOfMonth,
                                     periodStartDayOfWeek = state.userPreferences.periodStartDayOfWeek,
+                                    periodLength = state.userPreferences.periodLength,
                                     periodAnchorDate = state.userPreferences.periodAnchorDate
                                 )
                                 val periodRangeText = com.finly.app.common.PeriodUtils.formatPeriodRange(
@@ -1028,7 +1148,9 @@ fun SettingsScreen(
 
                     item {
                         Card(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showPrivacyDialog = true },
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                         ) {
@@ -1040,7 +1162,6 @@ fun SettingsScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable { showPrivacyDialog = true }
                                         .padding(vertical = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {

@@ -44,6 +44,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val PERIOD_START_DAY_OF_MONTH_KEY = androidx.datastore.preferences.core.intPreferencesKey("period_start_day_of_month")
         val PERIOD_START_DAY_OF_WEEK_KEY = androidx.datastore.preferences.core.intPreferencesKey("period_start_day_of_week")
         val PERIOD_ANCHOR_DATE_KEY = androidx.datastore.preferences.core.longPreferencesKey("period_anchor_date")
+        val PERIOD_LENGTH_KEY = androidx.datastore.preferences.core.intPreferencesKey("period_length")
         val SELECTED_PERIOD_SELECTION_KEY = stringPreferencesKey("selected_period_selection")
     }
 
@@ -67,6 +68,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 periodType = preferences[PERIOD_TYPE_KEY] ?: "monthly",
                 periodStartDayOfMonth = preferences[PERIOD_START_DAY_OF_MONTH_KEY] ?: 1,
                 periodStartDayOfWeek = preferences[PERIOD_START_DAY_OF_WEEK_KEY] ?: 1,
+                periodLength = preferences[PERIOD_LENGTH_KEY] ?: 14,
                 periodAnchorDate = preferences[PERIOD_ANCHOR_DATE_KEY],
                 selectedPeriodSelection = preferences[SELECTED_PERIOD_SELECTION_KEY] ?: "current"
             )
@@ -221,6 +223,12 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun setPeriodAnchorDate(date: Long) {
         dataStore.edit { preferences ->
             preferences[PERIOD_ANCHOR_DATE_KEY] = date
+        }
+    }
+
+    override suspend fun setPeriodLength(length: Int) {
+        dataStore.edit { preferences ->
+            preferences[PERIOD_LENGTH_KEY] = length
         }
     }
 

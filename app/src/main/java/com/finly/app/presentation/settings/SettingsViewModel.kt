@@ -334,13 +334,24 @@ class SettingsViewModel @Inject constructor(
     }
 
     /**
-     * Sets the anchor date for bi-weekly periods.
+     * Sets the anchor date for bi-weekly/custom periods.
      *
      * @param date Unix timestamp of the anchor date.
      */
     fun setPeriodAnchorDate(date: Long) {
         viewModelScope.launch {
             userPreferencesRepository.setPeriodAnchorDate(date)
+        }
+    }
+
+    /**
+     * Sets the custom period length in days.
+     *
+     * @param length Number of days.
+     */
+    fun setPeriodLength(length: Int) {
+        viewModelScope.launch {
+            userPreferencesRepository.setPeriodLength(length)
         }
     }
 }

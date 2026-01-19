@@ -23,8 +23,8 @@
     <string name="pay_period_title">Pay Period</string>
     <string name="period_type">Period Type</string>
     <string name="period_type_weekly">Weekly</string>
-    <string name="period_type_biweekly">Bi-weekly</string>
     <string name="period_type_monthly">Monthly</string>
+    <string name="period_type_custom">Custom</string>
     <string name="period_start_day">Start Day</string>
     <string name="period_anchor_date">Anchor Date</string>
     <string name="current_period_preview">Current period: %s</string>

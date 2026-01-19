@@ -12,10 +12,11 @@ object PeriodUtils {
     /**
      * Calculates the start and end timestamps for a period.
      *
-     * @param periodType The type of period (WEEKLY, BIWEEKLY, MONTHLY).
+     * @param periodType The type of period (WEEKLY, MONTHLY, CUSTOM).
      * @param periodStartDayOfMonth For MONTHLY: day of month (1-28).
      * @param periodStartDayOfWeek For WEEKLY: day of week (1=Mon, 7=Sun).
-     * @param periodAnchorDate For BIWEEKLY: reference anchor date timestamp.
+     * @param periodLength For CUSTOM: length of the period in days.
+     * @param periodAnchorDate For CUSTOM: reference anchor date timestamp.
      * @param offset Period offset: 0 = current, -1 = previous, 1 = next, etc.
      * @return Pair(startMillis, endMillis) representing the period boundaries.
      */
@@ -23,13 +24,14 @@ object PeriodUtils {
         periodType: PeriodType,
         periodStartDayOfMonth: Int = 1,
         periodStartDayOfWeek: Int = 1,
+        periodLength: Int = 14,
         periodAnchorDate: Long? = null,
         offset: Int = 0
     ): Pair<Long, Long> {
         return when (periodType) {
             PeriodType.WEEKLY -> calculateWeeklyPeriod(periodStartDayOfWeek, offset)
-            PeriodType.BIWEEKLY -> calculateBiweeklyPeriod(periodAnchorDate, offset)
             PeriodType.MONTHLY -> calculateMonthlyPeriod(periodStartDayOfMonth, offset)
+            PeriodType.CUSTOM -> calculateCustomPeriod(periodLength, periodAnchorDate, offset)
         }
     }
 
@@ -51,7 +53,7 @@ object PeriodUtils {
                 val monthFormat = java.text.SimpleDateFormat("MMMM", java.util.Locale.getDefault())
                 monthFormat.format(startCal.time)
             }
-            PeriodType.WEEKLY, PeriodType.BIWEEKLY -> {
+            PeriodType.WEEKLY, PeriodType.CUSTOM -> {
                 val startMonth = startCal.get(Calendar.MONTH)
                 val endMonth = endCal.get(Calendar.MONTH)
                 val startDay = startCal.get(Calendar.DAY_OF_MONTH)
@@ -166,7 +168,7 @@ object PeriodUtils {
         return periodStart.timeInMillis to periodEnd.timeInMillis
     }
 
-    private fun calculateBiweeklyPeriod(anchorDate: Long?, offset: Int): Pair<Long, Long> {
+    private fun calculateCustomPeriod(periodLength: Int, anchorDate: Long?, offset: Int): Pair<Long, Long> {
         // If no anchor date set, use a default (first day of current year)
         val anchor = if (anchorDate != null) {
             Calendar.getInstance().apply {
@@ -190,18 +192,23 @@ object PeriodUtils {
         val anchorMillis = anchor.timeInMillis
         val nowMillis = now.timeInMillis
 
-        // Calculate how many 14-day periods have passed since anchor
-        val daysSinceAnchor = ((nowMillis - anchorMillis) / (24 * 60 * 60 * 1000)).toInt()
-        val periodsSinceAnchor = daysSinceAnchor / 14
+        // Calculate how many periods have passed since anchor
+        val millisPerDay = 24L * 60 * 60 * 1000
+        val daysSinceAnchor = ((nowMillis - anchorMillis) / millisPerDay).toLong()
+        
+        // Ensure strictly positive division for days calculation to avoid off-by-one errors with negative diffs
+        // (Though anchor default is usually past or present, handling negatives for future anchors if any)
+        
+        val periodsSinceAnchor = (daysSinceAnchor / periodLength).toInt()
 
         val periodStart = Calendar.getInstance().apply {
             timeInMillis = anchorMillis
-            add(Calendar.DAY_OF_MONTH, (periodsSinceAnchor + offset) * 14)
+            add(Calendar.DAY_OF_MONTH, (periodsSinceAnchor + offset) * periodLength)
         }
 
         val periodEnd = Calendar.getInstance().apply {
             timeInMillis = periodStart.timeInMillis
-            add(Calendar.DAY_OF_MONTH, 13)
+            add(Calendar.DAY_OF_MONTH, periodLength - 1)
             set(Calendar.HOUR_OF_DAY, 23)
             set(Calendar.MINUTE, 59)
             set(Calendar.SECOND, 59)

@@ -9,8 +9,8 @@ package com.finly.app.domain.model
  */
 enum class PeriodType {
     WEEKLY,
-    BIWEEKLY,
-    MONTHLY
+    MONTHLY,
+    CUSTOM
 }
 
 /**

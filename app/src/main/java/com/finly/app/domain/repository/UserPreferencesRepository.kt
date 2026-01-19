@@ -177,6 +177,13 @@ interface UserPreferencesRepository {
     suspend fun setPeriodAnchorDate(date: Long)
 
     /**
+     * Sets the custom period length in days.
+     *
+     * @param length Number of days for the custom period (e.g., 14, 30).
+     */
+    suspend fun setPeriodLength(length: Int)
+
+    /**
      * Sets the selected period selection for the home screen.
      *
      * @param selection Period selection: "current", "previous", or "all_time".

@@ -109,7 +109,7 @@ class HomeViewModel @Inject constructor(
         // Parse period type from preferences
         val periodType = when (prefs.periodType) {
             "weekly" -> PeriodType.WEEKLY
-            "biweekly" -> PeriodType.BIWEEKLY
+            "custom" -> PeriodType.CUSTOM
             else -> PeriodType.MONTHLY
         }
 
@@ -120,6 +120,7 @@ class HomeViewModel @Inject constructor(
                     periodType = periodType,
                     periodStartDayOfMonth = prefs.periodStartDayOfMonth,
                     periodStartDayOfWeek = prefs.periodStartDayOfWeek,
+                    periodLength = prefs.periodLength,
                     periodAnchorDate = prefs.periodAnchorDate,
                     offset = 0
                 )
@@ -130,6 +131,7 @@ class HomeViewModel @Inject constructor(
                     periodType = periodType,
                     periodStartDayOfMonth = prefs.periodStartDayOfMonth,
                     periodStartDayOfWeek = prefs.periodStartDayOfWeek,
+                    periodLength = prefs.periodLength,
                     periodAnchorDate = prefs.periodAnchorDate,
                     offset = -1
                 )
@@ -149,6 +151,7 @@ class HomeViewModel @Inject constructor(
             periodType = periodType,
             periodStartDayOfMonth = prefs.periodStartDayOfMonth,
             periodStartDayOfWeek = prefs.periodStartDayOfWeek,
+            periodLength = prefs.periodLength,
             periodAnchorDate = prefs.periodAnchorDate,
             offset = 0
         )
@@ -158,6 +161,7 @@ class HomeViewModel @Inject constructor(
             periodType = periodType,
             periodStartDayOfMonth = prefs.periodStartDayOfMonth,
             periodStartDayOfWeek = prefs.periodStartDayOfWeek,
+            periodLength = prefs.periodLength,
             periodAnchorDate = prefs.periodAnchorDate,
             offset = -1
         )

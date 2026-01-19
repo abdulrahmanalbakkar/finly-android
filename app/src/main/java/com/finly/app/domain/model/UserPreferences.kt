@@ -40,6 +40,7 @@ data class UserPreferences(
     val periodType: String = "monthly",      // "weekly", "biweekly", "monthly"
     val periodStartDayOfMonth: Int = 1,      // For monthly: 1-28
     val periodStartDayOfWeek: Int = 1,       // For weekly: 1=Mon, 7=Sun
-    val periodAnchorDate: Long? = null,      // For biweekly: reference start date
+    val periodLength: Int = 14,              // For custom: number of days
+    val periodAnchorDate: Long? = null,      // For biweekly/custom: reference start date
     val selectedPeriodSelection: String = "current" // "current", "previous", "all_time" (CustomRange not persisted)
 )

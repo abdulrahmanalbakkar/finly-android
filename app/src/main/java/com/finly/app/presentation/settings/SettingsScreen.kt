@@ -3,6 +3,8 @@ package com.finly.app.presentation.settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -29,6 +31,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Notifications
@@ -55,8 +58,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -75,6 +80,7 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import java.util.Calendar
 import android.text.format.DateFormat
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.finly.app.common.MyDateUtils
 import com.finly.app.presentation.components.TimePickerDialog
@@ -85,6 +91,7 @@ import com.finly.app.presentation.components.TimePickerDialog
 fun SettingsScreen(
     onNavigateUp: () -> Unit,
     onNavigateToDeletedItems: () -> Unit,
+    scrollToPayPeriod: Boolean = false,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -95,6 +102,26 @@ fun SettingsScreen(
     var showTimePicker by rememberSaveable { mutableStateOf(false) }
     var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
     var showPrivacyDialog by rememberSaveable { mutableStateOf(false) }
+
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    
+    // Animation state for highlighting the section
+    val highlightColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+    val transparentColor = Color.Transparent
+    val payPeriodBackgroundColor = remember { Animatable(transparentColor) }
+
+    // Scroll to Pay Period section if requested
+    LaunchedEffect(scrollToPayPeriod) {
+        if (scrollToPayPeriod) {
+            listState.animateScrollToItem(index = 4)
+
+            // Flash animation to indicate the section
+            delay(200)
+            payPeriodBackgroundColor.animateTo(highlightColor, animationSpec = tween(400))
+            delay(600)
+            payPeriodBackgroundColor.animateTo(transparentColor, animationSpec = tween(800))
+        }
+    }
 
     val languages = listOf(
         "system" to stringResource(R.string.system_default),
@@ -211,6 +238,7 @@ fun SettingsScreen(
                 contentAlignment = Alignment.TopCenter
             ) {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier
                         .fillMaxSize()
                         .widthIn(max = 600.dp) // Constrain width
@@ -509,6 +537,316 @@ fun SettingsScreen(
                             }
                         }
                     }
+
+                    // ==========================================
+                    // PAY PERIOD SETTINGS
+                    // ==========================================
+                    item {
+                        var showPayPeriodHelp by rememberSaveable { mutableStateOf(false) }
+                        
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.DateRange,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.pay_period_title),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Icon(
+                                imageVector = Icons.Default.Info,
+                                contentDescription = stringResource(R.string.pay_period_help_title),
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .clickable { showPayPeriodHelp = true },
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        
+                        if (showPayPeriodHelp) {
+                            androidx.compose.material3.AlertDialog(
+                                onDismissRequest = { showPayPeriodHelp = false },
+                                confirmButton = {
+                                    TextButton(onClick = { showPayPeriodHelp = false }) {
+                                        Text(stringResource(android.R.string.ok))
+                                    }
+                                },
+                                icon = {
+                                    Icon(
+                                        imageVector = Icons.Default.DateRange,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                },
+                                title = { Text(stringResource(R.string.pay_period_help_title)) },
+                                text = { Text(stringResource(R.string.pay_period_help_text)) }
+                            )
+                        }
+                    }
+
+                    item {
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                            ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                // Period Type Selection
+                                Text(
+                                    text = stringResource(R.string.period_type),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                val periodTypes = listOf(
+                                    "weekly" to stringResource(R.string.period_type_weekly),
+                                    "biweekly" to stringResource(R.string.period_type_biweekly),
+                                    "monthly" to stringResource(R.string.period_type_monthly)
+                                )
+
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    periodTypes.forEach { (code, name) ->
+                                        androidx.compose.material3.FilterChip(
+                                            selected = state.userPreferences.periodType == code,
+                                            onClick = { viewModel.setPeriodType(code) },
+                                            label = {
+                                                Text(
+                                                    text = name,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    maxLines = 1
+                                                )
+                                            },
+                                            colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                            )
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(12.dp))
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                // Start Day Selection (varies by period type)
+                                Text(
+                                    text = stringResource(R.string.period_start_day),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                when (state.userPreferences.periodType) {
+                                    "weekly" -> {
+                                        val daysOfWeek = listOf(
+                                            1 to R.string.day_monday,
+                                            2 to R.string.day_tuesday,
+                                            3 to R.string.day_wednesday,
+                                            4 to R.string.day_thursday,
+                                            5 to R.string.day_friday,
+                                            6 to R.string.day_saturday,
+                                            7 to R.string.day_sunday
+                                        )
+                                        FlowRow(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            daysOfWeek.forEach { (dayNum, dayStringRes) ->
+                                                androidx.compose.material3.FilterChip(
+                                                    selected = state.userPreferences.periodStartDayOfWeek == dayNum,
+                                                    onClick = { viewModel.setPeriodStartDayOfWeek(dayNum) },
+                                                    colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                                    ),
+                                                    label = {
+                                                        Text(
+                                                            text = stringResource(dayStringRes),
+                                                            style = MaterialTheme.typography.labelSmall
+                                                        )
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                    "monthly" -> {
+                                        var showDayPicker by rememberSaveable { mutableStateOf(false) }
+                                        
+                                        OutlinedCard(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable { showDayPicker = true }
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(16.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = state.userPreferences.periodStartDayOfMonth.toString(),
+                                                    style = MaterialTheme.typography.bodyLarge,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                Icon(
+                                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                                    contentDescription = null
+                                                )
+                                            }
+                                        }
+                                        
+                                        if (showDayPicker) {
+                                            androidx.compose.material3.AlertDialog(
+                                                onDismissRequest = { showDayPicker = false },
+                                                confirmButton = {},
+                                                title = { 
+                                                    Text(
+                                                        stringResource(R.string.select_start_day),
+                                                        modifier = Modifier.fillMaxWidth()
+                                                    ) 
+                                                },
+                                                text = {
+                                                    // 7-column grid for days (like a calendar week)
+                                                    Column(
+                                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                                    ) {
+                                                        (1..28).chunked(7).forEach { week ->
+                                                            Row(
+                                                                modifier = Modifier.fillMaxWidth(),
+                                                                horizontalArrangement = Arrangement.SpaceEvenly
+                                                            ) {
+                                                                week.forEach { day ->
+                                                                    val isSelected = state.userPreferences.periodStartDayOfMonth == day
+                                                                    Box(
+                                                                        modifier = Modifier
+                                                                            .size(40.dp)
+                                                                            .background(
+                                                                                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                                                                shape = CircleShape
+                                                                            )
+                                                                            .clickable {
+                                                                                viewModel.setPeriodStartDayOfMonth(day)
+                                                                                showDayPicker = false
+                                                                            },
+                                                                        contentAlignment = Alignment.Center
+                                                                    ) {
+                                                                        Text(
+                                                                            text = day.toString(),
+                                                                            style = MaterialTheme.typography.bodyMedium,
+                                                                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                                                        )
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
+                                    "biweekly" -> {
+                                        var showAnchorDatePicker by rememberSaveable { mutableStateOf(false) }
+                                        
+                                        OutlinedCard(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable { showAnchorDatePicker = true }
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(16.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = state.userPreferences.periodAnchorDate?.let { 
+                                                        MyDateUtils.formatDatePickerDate(it) 
+                                                    } ?: stringResource(R.string.select_start_day),
+                                                    style = MaterialTheme.typography.bodyLarge,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                Icon(
+                                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                                    contentDescription = null
+                                                )
+                                            }
+                                        }
+                                        
+                                        if (showAnchorDatePicker) {
+                                            val anchorDateState = androidx.compose.material3.rememberDatePickerState(
+                                                initialSelectedDateMillis = state.userPreferences.periodAnchorDate
+                                            )
+                                            androidx.compose.material3.DatePickerDialog(
+                                                onDismissRequest = { showAnchorDatePicker = false },
+                                                confirmButton = {
+                                                    TextButton(
+                                                        onClick = {
+                                                            anchorDateState.selectedDateMillis?.let {
+                                                                viewModel.setPeriodAnchorDate(it)
+                                                            }
+                                                            showAnchorDatePicker = false
+                                                        }
+                                                    ) {
+                                                        Text(stringResource(android.R.string.ok))
+                                                    }
+                                                },
+                                                dismissButton = {
+                                                    TextButton(onClick = { showAnchorDatePicker = false }) {
+                                                        Text(stringResource(R.string.cancel))
+                                                    }
+                                                }
+                                            ) {
+                                                androidx.compose.material3.DatePicker(state = anchorDateState)
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Period Preview
+                                Spacer(modifier = Modifier.height(12.dp))
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                                Spacer(modifier = Modifier.height(12.dp))
+                                
+                                val periodType = when (state.userPreferences.periodType) {
+                                    "weekly" -> com.finly.app.domain.model.PeriodType.WEEKLY
+                                    "biweekly" -> com.finly.app.domain.model.PeriodType.BIWEEKLY
+                                    else -> com.finly.app.domain.model.PeriodType.MONTHLY
+                                }
+                                val currentPeriod = com.finly.app.common.PeriodUtils.calculatePeriodBoundaries(
+                                    periodType = periodType,
+                                    periodStartDayOfMonth = state.userPreferences.periodStartDayOfMonth,
+                                    periodStartDayOfWeek = state.userPreferences.periodStartDayOfWeek,
+                                    periodAnchorDate = state.userPreferences.periodAnchorDate
+                                )
+                                val periodRangeText = com.finly.app.common.PeriodUtils.formatPeriodRange(
+                                    currentPeriod.first, currentPeriod.second
+                                )
+                                
+                                Text(
+                                    text = stringResource(R.string.current_period_preview, periodRangeText),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        
+                        // Highlight overlay
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .background(payPeriodBackgroundColor.value, CardDefaults.shape)
+                        )
+                    }
+                }
 
                     // ==========================================
                     // 3. DATA MANAGEMENT (with Deleted Items inside)

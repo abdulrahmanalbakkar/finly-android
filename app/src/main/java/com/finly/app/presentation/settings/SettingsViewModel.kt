@@ -299,4 +299,48 @@ class SettingsViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * Sets the pay period type.
+     *
+     * @param type Period type: "weekly", "biweekly", or "monthly".
+     */
+    fun setPeriodType(type: String) {
+        viewModelScope.launch {
+            userPreferencesRepository.setPeriodType(type)
+        }
+    }
+
+    /**
+     * Sets the start day for monthly periods.
+     *
+     * @param day Day of month (1-28).
+     */
+    fun setPeriodStartDayOfMonth(day: Int) {
+        viewModelScope.launch {
+            userPreferencesRepository.setPeriodStartDayOfMonth(day)
+        }
+    }
+
+    /**
+     * Sets the start day for weekly periods.
+     *
+     * @param day Day of week where 1=Monday, 7=Sunday.
+     */
+    fun setPeriodStartDayOfWeek(day: Int) {
+        viewModelScope.launch {
+            userPreferencesRepository.setPeriodStartDayOfWeek(day)
+        }
+    }
+
+    /**
+     * Sets the anchor date for bi-weekly periods.
+     *
+     * @param date Unix timestamp of the anchor date.
+     */
+    fun setPeriodAnchorDate(date: Long) {
+        viewModelScope.launch {
+            userPreferencesRepository.setPeriodAnchorDate(date)
+        }
+    }
 }

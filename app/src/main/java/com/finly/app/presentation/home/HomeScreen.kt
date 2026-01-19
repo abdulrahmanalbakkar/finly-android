@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
@@ -113,6 +114,7 @@ import com.finly.app.common.getLocalizedCategoryName
 import com.finly.app.domain.model.SortOption
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
+import com.finly.app.domain.model.PeriodSelection
 import com.finly.app.presentation.components.SwipeableItemWrapper
 import com.finly.app.presentation.components.SwipeActions
 import com.finly.app.presentation.components.SwipeHintDirection
@@ -136,7 +138,7 @@ private fun getLocalizedTransactionType(type: TransactionType): String {
 fun HomeScreen(
     onNavigateToAddTransaction: (Int?) -> Unit,
     onNavigateToTransactionDetails: (Int) -> Unit,
-    onNavigateToSettings: () -> Unit,
+    onNavigateToSettings: (Boolean) -> Unit,
     onNavigateToDeletedItems: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
     savedStateHandle: androidx.lifecycle.SavedStateHandle? = null
@@ -147,6 +149,7 @@ fun HomeScreen(
     // Sheet State
     var showFilterSheet by rememberSaveable { mutableStateOf(false) }
     var showSortSheet by rememberSaveable { mutableStateOf(false) }
+    var showPeriodSheet by rememberSaveable { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val focusManager = LocalFocusManager.current
     val context = LocalContext.current
@@ -236,6 +239,23 @@ fun HomeScreen(
         }
     }
 
+    if (showPeriodSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showPeriodSheet = false },
+            sheetState = sheetState
+        ) {
+            ForceHideSystemBarsInLandscape()
+            PeriodSelectorSheet(
+                currentSelection = state.selectedPeriod,
+                periodBoundaries = state.periodBoundaries,
+                previousPeriodBoundaries = state.previousPeriodBoundaries,
+                onSelect = { viewModel.onPeriodSelected(it) },
+                onDismiss = { showPeriodSheet = false },
+                onNavigateToSettings = { onNavigateToSettings(true) }
+            )
+        }
+    }
+
     // Determine orientation for conditional FAB padding
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -252,7 +272,7 @@ fun HomeScreen(
                     ) 
                 },
                 actions = {
-                    IconButton(onClick = onNavigateToSettings) {
+                    IconButton(onClick = { onNavigateToSettings(false) }) {
                         Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings_title))
                     }
                 }
@@ -382,11 +402,29 @@ fun HomeScreen(
                             .weight(0.4f)
                             .fillMaxHeight()
                     ) {
-                        Text(
-                            stringResource(R.string.total_balance),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(start = 16.dp, top = 8.dp) // Manual padding
-                        )
+                        // Dynamic balance title - tappable for period selection
+                        val balanceTitleText = if (state.selectedPeriod is PeriodSelection.AllTime || state.periodLabel.isEmpty()) {
+                            stringResource(R.string.total_balance)
+                        } else {
+                            stringResource(R.string.period_balance, state.periodLabel)
+                        }
+                        Row(
+                            modifier = Modifier
+                                .clickable { showPeriodSheet = true }
+                                .padding(start = 16.dp, top = 8.dp, end = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                balanceTitleText,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowDown,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         Spacer(modifier = Modifier.height(8.dp))
 
                         LazyColumn(
@@ -438,14 +476,13 @@ fun HomeScreen(
                                     )
                                 }
 
-                                if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.dateRange.first != null) {
+                                if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty()) {
                                     item {
                                         Spacer(modifier = Modifier.height(8.dp))
                                         ActiveFilterChips(
                                             filterState = state.filterState,
                                             onRemoveType = viewModel::removeTypeFilter,
-                                            onRemoveCategory = viewModel::removeCategoryFilter,
-                                            onClearDate = viewModel::clearDateFilter
+                                            onRemoveCategory = viewModel::removeCategoryFilter
                                         )
                                     }
                                 }
@@ -492,11 +529,29 @@ fun HomeScreen(
                                 .fillMaxWidth()
                                 .padding(top = 0.dp, bottom = 8.dp) // Removed top padding
                         ) {
-                            Text(
-                                stringResource(R.string.total_balance),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(horizontal = 16.dp)
-                            )
+                            // Dynamic balance title - tappable for period selection
+                            val balanceTitleText = if (state.selectedPeriod is PeriodSelection.AllTime || state.periodLabel.isEmpty()) {
+                                stringResource(R.string.total_balance)
+                            } else {
+                                stringResource(R.string.period_balance, state.periodLabel)
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .clickable { showPeriodSheet = true }
+                                    .padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    balanceTitleText,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Icon(
+                                    imageVector = Icons.Default.KeyboardArrowDown,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                             Spacer(modifier = Modifier.height(8.dp))
 
                             if (state.currencyBalances.isEmpty()) {
@@ -552,12 +607,11 @@ fun HomeScreen(
 
                         item {
                             Column {
-                                if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.dateRange.first != null) {
+                                if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty()) {
                                     ActiveFilterChips(
                                         filterState = state.filterState,
                                         onRemoveType = viewModel::removeTypeFilter,
-                                        onRemoveCategory = viewModel::removeCategoryFilter,
-                                        onClearDate = viewModel::clearDateFilter
+                                        onRemoveCategory = viewModel::removeCategoryFilter
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(8.dp)) // Spacer moved outside if check
@@ -639,7 +693,6 @@ fun ActiveFilterChips(
     filterState: TransactionFilterState,
     onRemoveType: (TransactionType) -> Unit,
     onRemoveCategory: (String) -> Unit,
-    onClearDate: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyRow(
@@ -654,18 +707,6 @@ fun ActiveFilterChips(
                 label = { Text(getLocalizedTransactionType(type)) },
                 trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
             )
-        }
-
-        if (filterState.dateRange.first != null || filterState.dateRange.second != null) {
-            item {
-                InputChip(
-                    selected = true,
-                    onClick = { onClearDate() },
-                    label = { Text(stringResource(R.string.filter_date_range)) },
-                    leadingIcon = { Icon(Icons.Default.DateRange, null, Modifier.size(16.dp)) },
-                    trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
-                )
-            }
         }
 
         items(filterState.categories.toList()) { cat ->
@@ -688,7 +729,6 @@ fun FilterBottomSheet(
     onDismiss: () -> Unit
 ) {
     var tempFilter by remember { mutableStateOf(currentFilter) }
-    var showDateRangePicker by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -738,115 +778,6 @@ fun FilterBottomSheet(
                     },
                     label = { Text(getLocalizedCategoryName(category)) }
                 )
-            }
-        }
-
-        Text(stringResource(R.string.filter_date_range), style = MaterialTheme.typography.titleMedium)
-        
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedButton(
-                onClick = { showDateRangePicker = true },
-                modifier = Modifier.weight(1f)
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = if (tempFilter.dateRange.first != null || tempFilter.dateRange.second != null) {
-                            val from = tempFilter.dateRange.first?.let { MyDateUtils.formatDatePickerDate(it) } ?: "..."
-                            val to = tempFilter.dateRange.second?.let { MyDateUtils.formatDatePickerDate(it) } ?: "..."
-                            "$from - $to"
-                        } else {
-                            stringResource(R.string.select_date_range)
-                        },
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            }
-            
-            if (tempFilter.dateRange.first != null || tempFilter.dateRange.second != null) {
-                IconButton(onClick = { tempFilter = tempFilter.copy(dateRange = null to null) }) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear_all))
-                }
-            }
-        }
-
-        if (showDateRangePicker) {
-            val dateRangePickerState = rememberDateRangePickerState(
-                initialSelectedStartDateMillis = tempFilter.dateRange.first,
-                initialSelectedEndDateMillis = tempFilter.dateRange.second
-            )
-            DatePickerDialog(
-                onDismissRequest = { showDateRangePicker = false },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            tempFilter = tempFilter.copy(
-                                dateRange = dateRangePickerState.selectedStartDateMillis to dateRangePickerState.selectedEndDateMillis
-                            )
-                            showDateRangePicker = false
-                        }
-                    ) {
-                        Text(stringResource(android.R.string.ok))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showDateRangePicker = false }) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                }
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 500.dp)
-                ) {
-                    DateRangePicker(
-                        state = dateRangePickerState,
-                        title = {
-                            Text(
-                                text = stringResource(R.string.select_date_range),
-                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
-                            )
-                        },
-                        headline = {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column {
-                                    Text(
-                                        stringResource(R.string.date_from),
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                    Text(
-                                        dateRangePickerState.selectedStartDateMillis?.let {
-                                            MyDateUtils.formatDatePickerDate(it)
-                                        } ?: "...",
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                }
-                                Column(horizontalAlignment = Alignment.End) {
-                                    Text(
-                                        stringResource(R.string.date_to),
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                    Text(
-                                        dateRangePickerState.selectedEndDateMillis?.let {
-                                            MyDateUtils.formatDatePickerDate(it)
-                                        } ?: "...",
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                }
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
             }
         }
 

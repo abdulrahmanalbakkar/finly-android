@@ -1,0 +1,213 @@
+package com.finly.app.common
+
+import com.finly.app.domain.model.PeriodType
+import java.util.Calendar
+import java.util.TimeZone
+
+/**
+ * Utility object for calculating pay period boundaries and labels.
+ */
+object PeriodUtils {
+
+    /**
+     * Calculates the start and end timestamps for a period.
+     *
+     * @param periodType The type of period (WEEKLY, BIWEEKLY, MONTHLY).
+     * @param periodStartDayOfMonth For MONTHLY: day of month (1-28).
+     * @param periodStartDayOfWeek For WEEKLY: day of week (1=Mon, 7=Sun).
+     * @param periodAnchorDate For BIWEEKLY: reference anchor date timestamp.
+     * @param offset Period offset: 0 = current, -1 = previous, 1 = next, etc.
+     * @return Pair(startMillis, endMillis) representing the period boundaries.
+     */
+    fun calculatePeriodBoundaries(
+        periodType: PeriodType,
+        periodStartDayOfMonth: Int = 1,
+        periodStartDayOfWeek: Int = 1,
+        periodAnchorDate: Long? = null,
+        offset: Int = 0
+    ): Pair<Long, Long> {
+        return when (periodType) {
+            PeriodType.WEEKLY -> calculateWeeklyPeriod(periodStartDayOfWeek, offset)
+            PeriodType.BIWEEKLY -> calculateBiweeklyPeriod(periodAnchorDate, offset)
+            PeriodType.MONTHLY -> calculateMonthlyPeriod(periodStartDayOfMonth, offset)
+        }
+    }
+
+    /**
+     * Returns a user-friendly label for the period.
+     * e.g., "January", "Jan 1-14", "Dec 15 - Jan 14"
+     */
+    fun getPeriodLabel(
+        periodType: PeriodType,
+        start: Long,
+        end: Long
+    ): String {
+        val startCal = Calendar.getInstance().apply { timeInMillis = start }
+        val endCal = Calendar.getInstance().apply { timeInMillis = end }
+
+        return when (periodType) {
+            PeriodType.MONTHLY -> {
+                // For monthly periods, just use the month name
+                val monthFormat = java.text.SimpleDateFormat("MMMM", java.util.Locale.getDefault())
+                monthFormat.format(startCal.time)
+            }
+            PeriodType.WEEKLY, PeriodType.BIWEEKLY -> {
+                val startMonth = startCal.get(Calendar.MONTH)
+                val endMonth = endCal.get(Calendar.MONTH)
+                val startDay = startCal.get(Calendar.DAY_OF_MONTH)
+                val endDay = endCal.get(Calendar.DAY_OF_MONTH)
+
+                if (startMonth == endMonth) {
+                    // Same month: "Jan 1-14"
+                    val monthFormat = java.text.SimpleDateFormat("MMM", java.util.Locale.getDefault())
+                    "${monthFormat.format(startCal.time)} $startDay-$endDay"
+                } else {
+                    // Different months: "Dec 15 - Jan 14"
+                    val monthFormat = java.text.SimpleDateFormat("MMM", java.util.Locale.getDefault())
+                    "${monthFormat.format(startCal.time)} $startDay - ${monthFormat.format(endCal.time)} $endDay"
+                }
+            }
+        }
+    }
+
+    /**
+     * Formats a period as a date range string.
+     * e.g., "Jan 1 - Jan 31, 2026"
+     */
+    fun formatPeriodRange(start: Long, end: Long): String {
+        val startCal = Calendar.getInstance().apply { timeInMillis = start }
+        val endCal = Calendar.getInstance().apply { timeInMillis = end }
+
+        val startMonth = startCal.get(Calendar.MONTH)
+        val endMonth = endCal.get(Calendar.MONTH)
+        val startYear = startCal.get(Calendar.YEAR)
+        val endYear = endCal.get(Calendar.YEAR)
+        val startDay = startCal.get(Calendar.DAY_OF_MONTH)
+        val endDay = endCal.get(Calendar.DAY_OF_MONTH)
+
+        val monthFormat = java.text.SimpleDateFormat("MMM", java.util.Locale.getDefault())
+
+        return if (startYear == endYear) {
+            if (startMonth == endMonth) {
+                "${monthFormat.format(startCal.time)} $startDay-$endDay, $startYear"
+            } else {
+                "${monthFormat.format(startCal.time)} $startDay - ${monthFormat.format(endCal.time)} $endDay, $startYear"
+            }
+        } else {
+            "${monthFormat.format(startCal.time)} $startDay, $startYear - ${monthFormat.format(endCal.time)} $endDay, $endYear"
+        }
+    }
+
+    private fun calculateMonthlyPeriod(startDay: Int, offset: Int): Pair<Long, Long> {
+        val now = Calendar.getInstance()
+        val currentDay = now.get(Calendar.DAY_OF_MONTH)
+
+        // Determine which period we're in
+        val periodStart = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+
+            // If current day is before start day, we're in the previous month's period
+            if (currentDay < startDay) {
+                add(Calendar.MONTH, -1)
+            }
+
+            // Set to start day, handling months with fewer days
+            val maxDay = getActualMaximum(Calendar.DAY_OF_MONTH)
+            set(Calendar.DAY_OF_MONTH, minOf(startDay, maxDay))
+
+            // Apply offset
+            add(Calendar.MONTH, offset)
+        }
+
+        val periodEnd = Calendar.getInstance().apply {
+            timeInMillis = periodStart.timeInMillis
+            add(Calendar.MONTH, 1)
+            add(Calendar.DAY_OF_MONTH, -1)
+            set(Calendar.HOUR_OF_DAY, 23)
+            set(Calendar.MINUTE, 59)
+            set(Calendar.SECOND, 59)
+            set(Calendar.MILLISECOND, 999)
+        }
+
+        return periodStart.timeInMillis to periodEnd.timeInMillis
+    }
+
+    private fun calculateWeeklyPeriod(startDayOfWeek: Int, offset: Int): Pair<Long, Long> {
+        // Convert our 1=Mon format to Calendar format (Calendar.MONDAY = 2)
+        val calendarStartDay = if (startDayOfWeek == 7) Calendar.SUNDAY else startDayOfWeek + 1
+
+        val periodStart = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+
+            // Go back to the start day of current week
+            while (get(Calendar.DAY_OF_WEEK) != calendarStartDay) {
+                add(Calendar.DAY_OF_MONTH, -1)
+            }
+
+            // Apply offset (each offset = 7 days)
+            add(Calendar.WEEK_OF_YEAR, offset)
+        }
+
+        val periodEnd = Calendar.getInstance().apply {
+            timeInMillis = periodStart.timeInMillis
+            add(Calendar.DAY_OF_MONTH, 6)
+            set(Calendar.HOUR_OF_DAY, 23)
+            set(Calendar.MINUTE, 59)
+            set(Calendar.SECOND, 59)
+            set(Calendar.MILLISECOND, 999)
+        }
+
+        return periodStart.timeInMillis to periodEnd.timeInMillis
+    }
+
+    private fun calculateBiweeklyPeriod(anchorDate: Long?, offset: Int): Pair<Long, Long> {
+        // If no anchor date set, use a default (first day of current year)
+        val anchor = if (anchorDate != null) {
+            Calendar.getInstance().apply {
+                timeInMillis = anchorDate
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+        } else {
+            Calendar.getInstance().apply {
+                set(Calendar.DAY_OF_YEAR, 1)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+        }
+
+        val now = Calendar.getInstance()
+        val anchorMillis = anchor.timeInMillis
+        val nowMillis = now.timeInMillis
+
+        // Calculate how many 14-day periods have passed since anchor
+        val daysSinceAnchor = ((nowMillis - anchorMillis) / (24 * 60 * 60 * 1000)).toInt()
+        val periodsSinceAnchor = daysSinceAnchor / 14
+
+        val periodStart = Calendar.getInstance().apply {
+            timeInMillis = anchorMillis
+            add(Calendar.DAY_OF_MONTH, (periodsSinceAnchor + offset) * 14)
+        }
+
+        val periodEnd = Calendar.getInstance().apply {
+            timeInMillis = periodStart.timeInMillis
+            add(Calendar.DAY_OF_MONTH, 13)
+            set(Calendar.HOUR_OF_DAY, 23)
+            set(Calendar.MINUTE, 59)
+            set(Calendar.SECOND, 59)
+            set(Calendar.MILLISECOND, 999)
+        }
+
+        return periodStart.timeInMillis to periodEnd.timeInMillis
+    }
+}

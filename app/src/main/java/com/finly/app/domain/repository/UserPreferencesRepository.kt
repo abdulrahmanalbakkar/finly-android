@@ -142,4 +142,45 @@ interface UserPreferencesRepository {
      * After calling this, the hint animation won't show again on DeletedItemsScreen.
      */
     suspend fun setSwipeRestoreHintShown()
+
+    // ========== Pay Period Settings ==========
+
+    /**
+     * Sets the pay period type.
+     *
+     * @param type Period type: "weekly", "biweekly", or "monthly".
+     */
+    suspend fun setPeriodType(type: String)
+
+    /**
+     * Sets the start day for monthly periods.
+     *
+     * @param day Day of month (1-28). Dates 29-31 are avoided for consistency.
+     */
+    suspend fun setPeriodStartDayOfMonth(day: Int)
+
+    /**
+     * Sets the start day for weekly periods.
+     *
+     * @param day Day of week where 1=Monday, 7=Sunday.
+     */
+    suspend fun setPeriodStartDayOfWeek(day: Int)
+
+    /**
+     * Sets the anchor date for bi-weekly periods.
+     *
+     * The anchor date is used as a reference point to calculate
+     * 14-day period boundaries.
+     *
+     * @param date Unix timestamp of the anchor date.
+     */
+    suspend fun setPeriodAnchorDate(date: Long)
+
+    /**
+     * Sets the selected period selection for the home screen.
+     *
+     * @param selection Period selection: "current", "previous", or "all_time".
+     *                  CustomRange is not persisted - defaults to "current" on restart.
+     */
+    suspend fun setSelectedPeriodSelection(selection: String)
 }

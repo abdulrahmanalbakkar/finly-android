@@ -38,6 +38,13 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         // Swipe hint flags
         val HAS_SHOWN_SWIPE_DELETE_HINT_KEY = booleanPreferencesKey("has_shown_swipe_delete_hint")
         val HAS_SHOWN_SWIPE_RESTORE_HINT_KEY = booleanPreferencesKey("has_shown_swipe_restore_hint")
+        
+        // Pay period settings
+        val PERIOD_TYPE_KEY = stringPreferencesKey("period_type")
+        val PERIOD_START_DAY_OF_MONTH_KEY = androidx.datastore.preferences.core.intPreferencesKey("period_start_day_of_month")
+        val PERIOD_START_DAY_OF_WEEK_KEY = androidx.datastore.preferences.core.intPreferencesKey("period_start_day_of_week")
+        val PERIOD_ANCHOR_DATE_KEY = androidx.datastore.preferences.core.longPreferencesKey("period_anchor_date")
+        val SELECTED_PERIOD_SELECTION_KEY = stringPreferencesKey("selected_period_selection")
     }
 
     override fun getUserPreferences(): Flow<UserPreferences> {
@@ -56,7 +63,12 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 reminderTime = preferences[REMINDER_TIME_KEY] ?: "20:00",
                 reminderDays = preferences[REMINDER_DAYS_KEY]?.map { it.toInt() }?.toSet() ?: setOf(1, 2, 3, 4, 5, 6, 7),
                 hasShownSwipeDeleteHint = preferences[HAS_SHOWN_SWIPE_DELETE_HINT_KEY] ?: false,
-                hasShownSwipeRestoreHint = preferences[HAS_SHOWN_SWIPE_RESTORE_HINT_KEY] ?: false
+                hasShownSwipeRestoreHint = preferences[HAS_SHOWN_SWIPE_RESTORE_HINT_KEY] ?: false,
+                periodType = preferences[PERIOD_TYPE_KEY] ?: "monthly",
+                periodStartDayOfMonth = preferences[PERIOD_START_DAY_OF_MONTH_KEY] ?: 1,
+                periodStartDayOfWeek = preferences[PERIOD_START_DAY_OF_WEEK_KEY] ?: 1,
+                periodAnchorDate = preferences[PERIOD_ANCHOR_DATE_KEY],
+                selectedPeriodSelection = preferences[SELECTED_PERIOD_SELECTION_KEY] ?: "current"
             )
         }
     }
@@ -185,6 +197,36 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun setSwipeRestoreHintShown() {
         dataStore.edit { preferences ->
             preferences[HAS_SHOWN_SWIPE_RESTORE_HINT_KEY] = true
+        }
+    }
+
+    override suspend fun setPeriodType(type: String) {
+        dataStore.edit { preferences ->
+            preferences[PERIOD_TYPE_KEY] = type
+        }
+    }
+
+    override suspend fun setPeriodStartDayOfMonth(day: Int) {
+        dataStore.edit { preferences ->
+            preferences[PERIOD_START_DAY_OF_MONTH_KEY] = day.coerceIn(1, 28)
+        }
+    }
+
+    override suspend fun setPeriodStartDayOfWeek(day: Int) {
+        dataStore.edit { preferences ->
+            preferences[PERIOD_START_DAY_OF_WEEK_KEY] = day.coerceIn(1, 7)
+        }
+    }
+
+    override suspend fun setPeriodAnchorDate(date: Long) {
+        dataStore.edit { preferences ->
+            preferences[PERIOD_ANCHOR_DATE_KEY] = date
+        }
+    }
+
+    override suspend fun setSelectedPeriodSelection(selection: String) {
+        dataStore.edit { preferences ->
+            preferences[SELECTED_PERIOD_SELECTION_KEY] = selection
         }
     }
 }

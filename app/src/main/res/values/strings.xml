@@ -7,9 +7,31 @@
     <string name="dashboard_title">FiNLY</string>
     <string name="add_transaction">Add Transaction</string>
     <string name="total_balance">Total Balance</string>
+    <string name="period_balance">%s Balance</string>
     <string name="income_label">Income</string>
     <string name="expense_label">Expense</string>
     <string name="recent_transactions">Recent Transactions</string>
+
+    <!-- Period Selector -->
+    <string name="select_period">Select Period</string>
+    <string name="current_period">Current Period</string>
+    <string name="previous_period">Previous Period</string>
+    <string name="all_time">All Time</string>
+    <string name="custom_range">Custom Range</string>
+
+    <!-- Pay Period Settings -->
+    <string name="pay_period_title">Pay Period</string>
+    <string name="period_type">Period Type</string>
+    <string name="period_type_weekly">Weekly</string>
+    <string name="period_type_biweekly">Bi-weekly</string>
+    <string name="period_type_monthly">Monthly</string>
+    <string name="period_start_day">Start Day</string>
+    <string name="period_anchor_date">Anchor Date</string>
+    <string name="current_period_preview">Current period: %s</string>
+    <string name="select_start_day">Select Start Day</string>
+    <string name="pay_period_help_title">What is Pay Period?</string>
+    <string name="pay_period_help_text">Your balance resets each pay cycle. For example, if you get paid on the 1st, you\'ll see spending from the 1st until now—not all time.</string>
+
     <string name="delete">Delete</string>
     <string name="no_transactions_title">No transactions yet</string>
     <string name="search_transactions_hint">Search transactions</string>

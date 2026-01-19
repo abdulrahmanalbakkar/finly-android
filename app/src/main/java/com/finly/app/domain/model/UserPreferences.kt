@@ -34,5 +34,12 @@ data class UserPreferences(
     
     // Swipe hint flags
     val hasShownSwipeDeleteHint: Boolean = false,
-    val hasShownSwipeRestoreHint: Boolean = false
+    val hasShownSwipeRestoreHint: Boolean = false,
+    
+    // Pay period settings
+    val periodType: String = "monthly",      // "weekly", "biweekly", "monthly"
+    val periodStartDayOfMonth: Int = 1,      // For monthly: 1-28
+    val periodStartDayOfWeek: Int = 1,       // For weekly: 1=Mon, 7=Sun
+    val periodAnchorDate: Long? = null,      // For biweekly: reference start date
+    val selectedPeriodSelection: String = "current" // "current", "previous", "all_time" (CustomRange not persisted)
 )

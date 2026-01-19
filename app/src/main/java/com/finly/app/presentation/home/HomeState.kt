@@ -1,6 +1,7 @@
 package com.finly.app.presentation.home
 
 import com.finly.app.domain.model.Currency
+import com.finly.app.domain.model.PeriodSelection
 import com.finly.app.domain.model.SortOption
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
@@ -32,14 +33,12 @@ data class CurrencyBalance(
  * @property query Text search query for title/category matching.
  * @property types Filter by transaction types. Empty means show all.
  * @property categories Filter by category names. Empty means show all.
- * @property dateRange Optional date range filter (start, end timestamps).
  * @property amountRange Optional amount range filter (min, max values).
  */
 data class TransactionFilterState(
     val query: String = "",
     val types: Set<TransactionType> = emptySet(),
     val categories: Set<String> = emptySet(),
-    val dateRange: Pair<Long?, Long?> = null to null,
     val amountRange: Pair<Double?, Double?> = null to null
 )
 
@@ -59,6 +58,9 @@ data class TransactionFilterState(
  * @property filteredIncome Total income of filtered transactions.
  * @property filteredExpense Total expense of filtered transactions.
  * @property hasActiveFilters True if any filter is currently active.
+ * @property selectedPeriod Current period selection for date filtering.
+ * @property periodBoundaries Start and end timestamps of current period.
+ * @property periodLabel User-friendly label for the balance card title.
  */
 data class HomeState(
     val transactions: List<Transaction> = emptyList(),
@@ -72,5 +74,9 @@ data class HomeState(
     val filteredIncome: Double = 0.0,
     val filteredExpense: Double = 0.0,
     val hasActiveFilters: Boolean = false,
-    val showSwipeDeleteHint: Boolean = false
+    val showSwipeDeleteHint: Boolean = false,
+    val selectedPeriod: PeriodSelection = PeriodSelection.CurrentPeriod,
+    val periodBoundaries: Pair<Long, Long>? = null,
+    val previousPeriodBoundaries: Pair<Long, Long>? = null,
+    val periodLabel: String = ""
 )

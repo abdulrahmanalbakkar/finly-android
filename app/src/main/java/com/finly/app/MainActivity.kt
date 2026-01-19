@@ -212,8 +212,12 @@ class MainActivity : AppCompatActivity() {
                                         "transaction_details_screen/$transactionId"
                                     )
                                 },
-                                onNavigateToSettings = {
-                                    navController.navigate(Screen.Settings.route)
+                                onNavigateToSettings = { scrollToPayPeriod ->
+                                    if (scrollToPayPeriod == true) {
+                                        navController.navigate("settings_screen?scrollToPayPeriod=true")
+                                    } else {
+                                        navController.navigate("settings_screen?scrollToPayPeriod=false")
+                                    }
                                 },
                                 onNavigateToDeletedItems = {
                                     navController.navigate(Screen.DeletedItems.route)
@@ -247,12 +251,22 @@ class MainActivity : AppCompatActivity() {
                         }
 
                         // Route 3: Settings Screen
-                        composable(route = Screen.Settings.route) {
+                        composable( 
+                            route = Screen.Settings.route,
+                            arguments = listOf(
+                                navArgument("scrollToPayPeriod") {
+                                    type = NavType.BoolType
+                                    defaultValue = false
+                                }
+                            )
+                        ) { backStackEntry ->
+                            val scrollToPayPeriod = backStackEntry.arguments?.getBoolean("scrollToPayPeriod") ?: false
                             SettingsScreen(
                                 onNavigateUp = { navController.navigateUp() },
                                 onNavigateToDeletedItems = {
                                     navController.navigate(Screen.DeletedItems.route)
-                                }
+                                },
+                                scrollToPayPeriod = scrollToPayPeriod
                             )
                         }
 

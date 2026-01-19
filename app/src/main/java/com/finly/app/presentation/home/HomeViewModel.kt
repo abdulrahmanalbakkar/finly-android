@@ -3,6 +3,9 @@ package com.finly.app.presentation.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.finly.app.common.CurrencyConstants
+import com.finly.app.common.PeriodUtils
+import com.finly.app.domain.model.PeriodSelection
+import com.finly.app.domain.model.PeriodType
 import com.finly.app.domain.model.SortOption
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
@@ -57,6 +60,27 @@ class HomeViewModel @Inject constructor(
     
     private val _sortOption = MutableStateFlow(SortOption.NEWEST)
 
+    /** Currently selected period for viewing transactions. */
+    private val _selectedPeriod = MutableStateFlow<PeriodSelection>(PeriodSelection.CurrentPeriod)
+
+    init {
+        // Load saved period selection from preferences
+        viewModelScope.launch {
+            userPreferencesRepository.getUserPreferences().collect { prefs ->
+                val savedPeriod = when (prefs.selectedPeriodSelection) {
+                    "previous" -> PeriodSelection.PreviousPeriod
+                    "all_time" -> PeriodSelection.AllTime
+                    else -> PeriodSelection.CurrentPeriod // "current" or unknown defaults to CurrentPeriod
+                }
+                // Only update if it's the first load (avoid overwriting user changes)
+                if (_selectedPeriod.value is PeriodSelection.CurrentPeriod && 
+                    _selectedPeriod.value != savedPeriod) {
+                    _selectedPeriod.value = savedPeriod
+                }
+            }
+        }
+    }
+
     /** Last deleted transaction for undo functionality. */
     private val _lastDeletedTransaction = MutableStateFlow<Transaction?>(null)
     val lastDeletedTransaction: StateFlow<Transaction?> = _lastDeletedTransaction.asStateFlow()
@@ -70,13 +94,83 @@ class HomeViewModel @Inject constructor(
         userPreferencesRepository.getUserPreferences(),
         _selectedCurrencyFilter,
         _filterState,
-        _sortOption
-    ) { allTransactions, prefs, currencyFilter, filters, sortOption ->
+        _sortOption,
+        _selectedPeriod
+    ) { values ->
+        val allTransactions = values[0] as List<Transaction>
+        val prefs = values[1] as com.finly.app.domain.model.UserPreferences
+        val currencyFilter = values[2] as String?
+        val filters = values[3] as TransactionFilterState
+        val sortOption = values[4] as SortOption
+        val selectedPeriod = values[5] as PeriodSelection
 
         val defaultCurrency = CurrencyConstants.getCurrencyByCode(prefs.defaultCurrencyCode)
 
-        // Calculate balance summaries grouped by currency
-        val currencyBalances = allTransactions
+        // Parse period type from preferences
+        val periodType = when (prefs.periodType) {
+            "weekly" -> PeriodType.WEEKLY
+            "biweekly" -> PeriodType.BIWEEKLY
+            else -> PeriodType.MONTHLY
+        }
+
+        // Calculate period boundaries based on selection
+        val (periodBoundaries, periodLabel) = when (selectedPeriod) {
+            is PeriodSelection.CurrentPeriod -> {
+                val boundaries = PeriodUtils.calculatePeriodBoundaries(
+                    periodType = periodType,
+                    periodStartDayOfMonth = prefs.periodStartDayOfMonth,
+                    periodStartDayOfWeek = prefs.periodStartDayOfWeek,
+                    periodAnchorDate = prefs.periodAnchorDate,
+                    offset = 0
+                )
+                boundaries to PeriodUtils.getPeriodLabel(periodType, boundaries.first, boundaries.second)
+            }
+            is PeriodSelection.PreviousPeriod -> {
+                val boundaries = PeriodUtils.calculatePeriodBoundaries(
+                    periodType = periodType,
+                    periodStartDayOfMonth = prefs.periodStartDayOfMonth,
+                    periodStartDayOfWeek = prefs.periodStartDayOfWeek,
+                    periodAnchorDate = prefs.periodAnchorDate,
+                    offset = -1
+                )
+                boundaries to PeriodUtils.getPeriodLabel(periodType, boundaries.first, boundaries.second)
+            }
+            is PeriodSelection.AllTime -> {
+                null to ""
+            }
+            is PeriodSelection.CustomRange -> {
+                val boundaries = selectedPeriod.start to selectedPeriod.end
+                boundaries to PeriodUtils.formatPeriodRange(boundaries.first, boundaries.second)
+            }
+        }
+
+        // Always calculate current period boundaries for the selector UI display
+        val currentPeriodBoundaries = PeriodUtils.calculatePeriodBoundaries(
+            periodType = periodType,
+            periodStartDayOfMonth = prefs.periodStartDayOfMonth,
+            periodStartDayOfWeek = prefs.periodStartDayOfWeek,
+            periodAnchorDate = prefs.periodAnchorDate,
+            offset = 0
+        )
+
+        // Calculate previous period boundaries for the selector UI
+        val previousPeriodBoundaries = PeriodUtils.calculatePeriodBoundaries(
+            periodType = periodType,
+            periodStartDayOfMonth = prefs.periodStartDayOfMonth,
+            periodStartDayOfWeek = prefs.periodStartDayOfWeek,
+            periodAnchorDate = prefs.periodAnchorDate,
+            offset = -1
+        )
+
+        // Filter transactions by period first (for balance calculation)
+        val periodFilteredTransactions = if (periodBoundaries != null) {
+            allTransactions.filter { it.date >= periodBoundaries.first && it.date <= periodBoundaries.second }
+        } else {
+            allTransactions
+        }
+
+        // Calculate balance summaries grouped by currency (using period-filtered data)
+        val currencyBalances = periodFilteredTransactions
             .groupBy { it.currencyCode }
             .mapNotNull { (currencyCode, transactions) ->
                 val currency = CurrencyConstants.getCurrencyByCode(currencyCode) ?: return@mapNotNull null
@@ -98,8 +192,8 @@ class HomeViewModel @Inject constructor(
         // Collect unique categories for the filter sheet
         val allCategories = allTransactions.map { it.category }.distinct().sorted()
 
-        // Apply filter chain to transaction list
-        var filteredList = allTransactions
+        // Apply filter chain to transaction list (starting from period-filtered)
+        var filteredList = periodFilteredTransactions
 
         // Currency tab filter
         if (effectiveCurrencyFilter != null) {
@@ -124,11 +218,6 @@ class HomeViewModel @Inject constructor(
             filteredList = filteredList.filter { it.category in filters.categories }
         }
 
-        // Date range filter
-        val (start, end) = filters.dateRange
-        if (start != null) filteredList = filteredList.filter { it.date >= start }
-        if (end != null) filteredList = filteredList.filter { it.date <= end }
-
         // Apply sorting
         filteredList = when (sortOption) {
             SortOption.NEWEST -> filteredList.sortedByDescending { it.date }
@@ -145,13 +234,11 @@ class HomeViewModel @Inject constructor(
             .filter { it.type == TransactionType.EXPENSE }
             .sumOf { it.amount }
 
-        // Check if any filters are active
+        // Check if any filters are active (excluding period - that's always shown)
         val hasActiveFilters = currencyFilter != null ||
                 filters.query.isNotBlank() ||
                 filters.types.isNotEmpty() ||
-                filters.categories.isNotEmpty() ||
-                filters.dateRange.first != null ||
-                filters.dateRange.second != null
+                filters.categories.isNotEmpty()
 
         HomeState(
             transactions = filteredList,
@@ -165,7 +252,11 @@ class HomeViewModel @Inject constructor(
             filteredIncome = filteredIncome,
             filteredExpense = filteredExpense,
             hasActiveFilters = hasActiveFilters,
-            showSwipeDeleteHint = !prefs.hasShownSwipeDeleteHint && filteredList.isNotEmpty()
+            showSwipeDeleteHint = !prefs.hasShownSwipeDeleteHint && filteredList.isNotEmpty(),
+            selectedPeriod = selectedPeriod,
+            periodBoundaries = currentPeriodBoundaries,
+            previousPeriodBoundaries = previousPeriodBoundaries,
+            periodLabel = periodLabel
         )
     }.stateIn(
         scope = viewModelScope,
@@ -202,9 +293,19 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** Sets the date range filter. Pass null to clear. */
-    fun onDateRangeChanged(start: Long?, end: Long?) {
-        _filterState.update { it.copy(dateRange = start to end) }
+    /** Updates the selected period for viewing transactions. */
+    fun onPeriodSelected(period: PeriodSelection) {
+        _selectedPeriod.value = period
+        // Persist the selection (CustomRange is not persisted - will default to CurrentPeriod on restart)
+        viewModelScope.launch {
+            val selectionString = when (period) {
+                is PeriodSelection.CurrentPeriod -> "current"
+                is PeriodSelection.PreviousPeriod -> "previous"
+                is PeriodSelection.AllTime -> "all_time"
+                is PeriodSelection.CustomRange -> return@launch // Don't persist CustomRange
+            }
+            userPreferencesRepository.setSelectedPeriodSelection(selectionString)
+        }
     }
 
     /** Replaces the entire filter state. Used when applying from filter sheet. */
@@ -217,9 +318,6 @@ class HomeViewModel @Inject constructor(
     
     /** Convenience method to remove a category filter from chips. */
     fun removeCategoryFilter(cat: String) = onCategoryFilterChanged(cat)
-    
-    /** Clears the date range filter. */
-    fun clearDateFilter() = onDateRangeChanged(null, null)
 
     fun onSortOptionSelected(option: SortOption) {
         _sortOption.value = option

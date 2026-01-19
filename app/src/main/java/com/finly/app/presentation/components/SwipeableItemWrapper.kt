@@ -22,7 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,10 +78,12 @@ fun SwipeableItemWrapper(
         
         // Hint animation offset
         val hintOffset = remember { Animatable(0f) }
+        var isHintAnimating by remember { mutableStateOf(false) }
         
         // Run hint animation if requested
         LaunchedEffect(showSwipeHint) {
             if (showSwipeHint) {
+                isHintAnimating = true
                 delay(500) // Wait for list to settle
                 
                 val peekDistance = with(density) { 80.dp.toPx() }
@@ -115,6 +119,7 @@ fun SwipeableItemWrapper(
                 }
                 
                 onHintShown()
+                isHintAnimating = false
             }
         }
         
@@ -144,8 +149,8 @@ fun SwipeableItemWrapper(
         SwipeToDismissBox(
             state = dismissState,
             modifier = modifier,
-            enableDismissFromStartToEnd = rightAction != null,
-            enableDismissFromEndToStart = leftAction != null,
+            enableDismissFromStartToEnd = rightAction != null && !isHintAnimating,
+            enableDismissFromEndToStart = leftAction != null && !isHintAnimating,
             backgroundContent = {
                 val direction = dismissState.dismissDirection
 

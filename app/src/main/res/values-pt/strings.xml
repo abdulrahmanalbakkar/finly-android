@@ -201,4 +201,41 @@
     <string name="label_type">Tipo</string>
     <string name="label_date">Data</string>
     <string name="label_time">Hora</string>
+
+    <!-- Period Selector -->
+    <string name="period_balance">Saldo de %s</string>
+    <string name="select_period">Selecionar período</string>
+    <string name="current_period">Período atual</string>
+    <string name="previous_period">Período anterior</string>
+    <string name="all_time">Todo o tempo</string>
+    <string name="custom_range">Intervalo personalizado</string>
+
+    <!-- Pay Period Settings -->
+    <string name="pay_period_title">Período de pagamento</string>
+    <string name="period_type">Tipo de período</string>
+    <string name="period_type_weekly">Semanal</string>
+    <string name="period_type_monthly">Mensal</string>
+    <string name="period_type_custom">Personalizado</string>
+    <string name="period_start_day">Dia de início</string>
+    <string name="period_anchor_date">Data âncora</string>
+    <string name="current_period_preview">Período atual: %s</string>
+    <string name="select_start_day">Selecionar dia de início</string>
+    <string name="pay_period_help_title">O que é período de pagamento?</string>
+    <string name="pay_period_help_text">Seu saldo é reiniciado a cada ciclo de pagamento. Por exemplo, se você recebe no dia 1, verá os gastos do dia 1 até agora—não todo o tempo.</string>
+
+    <!-- Period Selection -->
+    <string name="period_start_date">Data de início</string>
+    <string name="period_length">Duração do período</string>
+    <string name="period_length_yearly">Anual</string>
+    <plurals name="period_length_days">
+        <item quantity="one">%d Dia</item>
+        <item quantity="other">%d Dias</item>
+    </plurals>
+    <plurals name="period_length_days_label">
+        <item quantity="one">Dia</item>
+        <item quantity="other">Dias</item>
+    </plurals>
+    <string name="select_number_of_days">Selecionar número de dias</string>
+    <string name="decrease_days">Diminuir dias</string>
+    <string name="increase_days">Aumentar dias</string>
 </resources>

@@ -200,4 +200,41 @@
     <string name="label_type">Tür</string>
     <string name="label_date">Tarih</string>
     <string name="label_time">Saat</string>
+
+    <!-- Period Selector -->
+    <string name="period_balance">%s Bakiye</string>
+    <string name="select_period">Dönem Seç</string>
+    <string name="current_period">Mevcut Dönem</string>
+    <string name="previous_period">Önceki Dönem</string>
+    <string name="all_time">Tüm Zamanlar</string>
+    <string name="custom_range">Özel Aralık</string>
+
+    <!-- Pay Period Settings -->
+    <string name="pay_period_title">Maaş Dönemi</string>
+    <string name="period_type">Dönem Türü</string>
+    <string name="period_type_weekly">Haftalık</string>
+    <string name="period_type_monthly">Aylık</string>
+    <string name="period_type_custom">Özel</string>
+    <string name="period_start_day">Başlangıç Günü</string>
+    <string name="period_anchor_date">Bağlantı Tarihi</string>
+    <string name="current_period_preview">Mevcut dönem: %s</string>
+    <string name="select_start_day">Başlangıç Gününü Seç</string>
+    <string name="pay_period_help_title">Maaş Dönemi Nedir?</string>
+    <string name="pay_period_help_text">Bakiyeniz her maaş döngüsünde sıfırlanır. Örneğin, ayın 1\'inde maaş alıyorsanız, 1\'inden bugüne kadar olan harcamaları görürsünüz—tüm zamanlar değil.</string>
+
+    <!-- Period Selection -->
+    <string name="period_start_date">Başlangıç Tarihi</string>
+    <string name="period_length">Dönem Uzunluğu</string>
+    <string name="period_length_yearly">Yıllık</string>
+    <plurals name="period_length_days">
+        <item quantity="one">%d Gün</item>
+        <item quantity="other">%d Gün</item>
+    </plurals>
+    <plurals name="period_length_days_label">
+        <item quantity="one">Gün</item>
+        <item quantity="other">Gün</item>
+    </plurals>
+    <string name="select_number_of_days">Gün Sayısını Seçin</string>
+    <string name="decrease_days">Günleri azalt</string>
+    <string name="increase_days">Günleri artır</string>
 </resources>

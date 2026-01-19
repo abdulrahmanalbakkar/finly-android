@@ -201,4 +201,41 @@
     <string name="label_type">प्रकार</string>
     <string name="label_date">तारीख</string>
     <string name="label_time">समय</string>
+
+    <!-- Period Selector -->
+    <string name="period_balance">%s शेष</string>
+    <string name="select_period">अवधि चुनें</string>
+    <string name="current_period">वर्तमान अवधि</string>
+    <string name="previous_period">पिछली अवधि</string>
+    <string name="all_time">सभी समय</string>
+    <string name="custom_range">कस्टम रेंज</string>
+
+    <!-- Pay Period Settings -->
+    <string name="pay_period_title">वेतन अवधि</string>
+    <string name="period_type">अवधि प्रकार</string>
+    <string name="period_type_weekly">साप्ताहिक</string>
+    <string name="period_type_monthly">मासिक</string>
+    <string name="period_type_custom">कस्टम</string>
+    <string name="period_start_day">प्रारंभ दिन</string>
+    <string name="period_anchor_date">एंकर तिथि</string>
+    <string name="current_period_preview">वर्तमान अवधि: %s</string>
+    <string name="select_start_day">प्रारंभ दिन चुनें</string>
+    <string name="pay_period_help_title">वेतन अवधि क्या है?</string>
+    <string name="pay_period_help_text">आपका शेष प्रत्येक वेतन चक्र में रीसेट होता है। उदाहरण के लिए, यदि आपको 1 तारीख को भुगतान मिलता है, तो आप 1 तारीख से अब तक का खर्च देखेंगे—सभी समय नहीं।</string>
+
+    <!-- Period Selection -->
+    <string name="period_start_date">प्रारंभ तिथि</string>
+    <string name="period_length">अवधि की लंबाई</string>
+    <string name="period_length_yearly">वार्षिक</string>
+    <plurals name="period_length_days">
+        <item quantity="one">%d दिन</item>
+        <item quantity="other">%d दिन</item>
+    </plurals>
+    <plurals name="period_length_days_label">
+        <item quantity="one">दिन</item>
+        <item quantity="other">दिन</item>
+    </plurals>
+    <string name="select_number_of_days">दिनों की संख्या चुनें</string>
+    <string name="decrease_days">दिन घटाएं</string>
+    <string name="increase_days">दिन बढ़ाएं</string>
 </resources>

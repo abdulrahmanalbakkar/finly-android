@@ -201,4 +201,40 @@
     <string name="label_type">Jenis</string>
     <string name="label_date">Tanggal</string>
     <string name="label_time">Waktu</string>
+
+    <!-- Period Selector -->
+    <string name="period_balance">Saldo %s</string>
+    <string name="select_period">Pilih Periode</string>
+    <string name="current_period">Periode Saat Ini</string>
+    <string name="previous_period">Periode Sebelumnya</string>
+    <string name="all_time">Sepanjang Waktu</string>
+    <string name="custom_range">Rentang Kustom</string>
+
+    <!-- Pay Period Settings -->
+    <string name="pay_period_title">Periode Gaji</string>
+    <string name="period_type">Tipe Periode</string>
+    <string name="period_type_weekly">Mingguan</string>
+    <string name="period_type_monthly">Bulanan</string>
+    <string name="period_type_custom">Kustom</string>
+    <string name="period_start_day">Hari Mulai</string>
+    <string name="period_anchor_date">Tanggal Jangkar</string>
+    <string name="current_period_preview">Periode saat ini: %s</string>
+    <string name="select_start_day">Pilih Hari Mulai</string>
+    <string name="pay_period_help_title">Apa itu Periode Gaji?</string>
+    <string name="pay_period_help_text">Saldo Anda direset setiap siklus gaji. Misalnya, jika Anda dibayar pada tanggal 1, Anda akan melihat pengeluaran dari tanggal 1 hingga sekarang—bukan sepanjang waktu.</string>
+
+    <!-- Period Selection -->
+    <string name="period_start_date">Tanggal Mulai</string>
+    <string name="period_length">Panjang Periode</string>
+    <string name="period_length_yearly">Tahunan</string>
+    <plurals name="period_length_days">
+        <item quantity="one">%d Hari</item>
+        <item quantity="other">%d Hari</item>
+    </plurals>
+    <plurals name="period_length_days_label">
+        <item quantity="other">Hari</item>
+    </plurals>
+    <string name="select_number_of_days">Pilih Jumlah Hari</string>
+    <string name="decrease_days">Kurangi hari</string>
+    <string name="increase_days">Tambah hari</string>
 </resources>

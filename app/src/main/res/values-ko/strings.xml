@@ -201,4 +201,39 @@
     <string name="label_type">유형</string>
     <string name="label_date">날짜</string>
     <string name="label_time">시간</string>
+
+    <!-- Period Selector -->
+    <string name="period_balance">%s 잔액</string>
+    <string name="select_period">기간 선택</string>
+    <string name="current_period">현재 기간</string>
+    <string name="previous_period">이전 기간</string>
+    <string name="all_time">전체 기간</string>
+    <string name="custom_range">사용자 지정 범위</string>
+
+    <!-- Pay Period Settings -->
+    <string name="pay_period_title">급여 기간</string>
+    <string name="period_type">기간 유형</string>
+    <string name="period_type_weekly">주간</string>
+    <string name="period_type_monthly">월간</string>
+    <string name="period_type_custom">사용자 지정</string>
+    <string name="period_start_day">시작 요일</string>
+    <string name="period_anchor_date">기준 날짜</string>
+    <string name="current_period_preview">현재 기간: %s</string>
+    <string name="select_start_day">시작 요일 선택</string>
+    <string name="pay_period_help_title">급여 기간이란?</string>
+    <string name="pay_period_help_text">잔액은 급여 주기마다 초기화됩니다. 예를 들어, 1일에 급여를 받는 경우 1일부터 현재까지의 지출을 확인하게 됩니다—전체 기간이 아닙니다.</string>
+
+    <!-- Period Selection -->
+    <string name="period_start_date">시작 날짜</string>
+    <string name="period_length">기간 길이</string>
+    <string name="period_length_yearly">연간</string>
+    <plurals name="period_length_days">
+        <item quantity="other">%d일</item>
+    </plurals>
+    <plurals name="period_length_days_label">
+        <item quantity="other">일</item>
+    </plurals>
+    <string name="select_number_of_days">일수 선택</string>
+    <string name="decrease_days">일수 감소</string>
+    <string name="increase_days">일수 증가</string>
 </resources>

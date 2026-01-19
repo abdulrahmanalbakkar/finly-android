@@ -202,4 +202,41 @@
     <string name="label_type">Typ</string>
     <string name="label_date">Datum</string>
     <string name="label_time">Uhrzeit</string>
+
+    <!-- Period Selector -->
+    <string name="period_balance">%s Saldo</string>
+    <string name="select_period">Zeitraum auswählen</string>
+    <string name="current_period">Aktueller Zeitraum</string>
+    <string name="previous_period">Vorheriger Zeitraum</string>
+    <string name="all_time">Gesamte Zeit</string>
+    <string name="custom_range">Benutzerdefinierter Bereich</string>
+
+    <!-- Pay Period Settings -->
+    <string name="pay_period_title">Gehaltsperiode</string>
+    <string name="period_type">Periodentyp</string>
+    <string name="period_type_weekly">Wöchentlich</string>
+    <string name="period_type_monthly">Monatlich</string>
+    <string name="period_type_custom">Benutzerdefiniert</string>
+    <string name="period_start_day">Starttag</string>
+    <string name="period_anchor_date">Ankerdatum</string>
+    <string name="current_period_preview">Aktueller Zeitraum: %s</string>
+    <string name="select_start_day">Starttag auswählen</string>
+    <string name="pay_period_help_title">Was ist eine Gehaltsperiode?</string>
+    <string name="pay_period_help_text">Ihr Saldo wird bei jedem Gehaltszyklus zurückgesetzt. Wenn Sie beispielsweise am 1. bezahlt werden, sehen Sie die Ausgaben vom 1. bis jetzt—nicht die gesamte Zeit.</string>
+
+    <!-- Period Selection -->
+    <string name="period_start_date">Startdatum</string>
+    <string name="period_length">Periodenlänge</string>
+    <string name="period_length_yearly">Jährlich</string>
+    <plurals name="period_length_days">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
+    </plurals>
+    <plurals name="period_length_days_label">
+        <item quantity="one">Tag</item>
+        <item quantity="other">Tage</item>
+    </plurals>
+    <string name="select_number_of_days">Anzahl der Tage auswählen</string>
+    <string name="decrease_days">Tage verringern</string>
+    <string name="increase_days">Tage erhöhen</string>
 </resources>

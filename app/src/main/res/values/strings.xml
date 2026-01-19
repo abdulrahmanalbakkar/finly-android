@@ -31,6 +31,20 @@
     <string name="select_start_day">Select Start Day</string>
     <string name="pay_period_help_title">What is Pay Period?</string>
     <string name="pay_period_help_text">Your balance resets each pay cycle. For example, if you get paid on the 1st, you\'ll see spending from the 1st until now—not all time.</string>
+    <string name="period_start_date">Start Date</string>
+    <string name="period_length">Period Length</string>
+    <string name="period_length_yearly">Yearly</string>
+    <plurals name="period_length_days">
+        <item quantity="one">%d Day</item>
+        <item quantity="other">%d Days</item>
+    </plurals>
+    <plurals name="period_length_days_label">
+        <item quantity="one">Day</item>
+        <item quantity="other">Days</item>
+    </plurals>
+    <string name="select_number_of_days">Select Number of Days</string>
+    <string name="decrease_days">Decrease days</string>
+    <string name="increase_days">Increase days</string>
 
     <string name="delete">Delete</string>
     <string name="no_transactions_title">No transactions yet</string>

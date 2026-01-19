@@ -75,6 +75,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -750,7 +751,7 @@ fun SettingsScreen(
 
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
-                                                    text = "Start Date",
+                                                    text = stringResource(R.string.period_start_date),
                                                     style = MaterialTheme.typography.labelLarge,
                                                     color = MaterialTheme.colorScheme.primary,
                                                     modifier = Modifier.padding(bottom = 8.dp)
@@ -811,7 +812,7 @@ fun SettingsScreen(
 
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
-                                                    text = "Period Length",
+                                                    text = stringResource(R.string.period_length),
                                                     style = MaterialTheme.typography.labelLarge,
                                                     color = MaterialTheme.colorScheme.primary,
                                                     modifier = Modifier.padding(bottom = 8.dp)
@@ -828,9 +829,9 @@ fun SettingsScreen(
                                                     ) {
                                                         Text(
                                                             text = if (state.userPreferences.periodLength == 365) 
-                                                                "Yearly" 
+                                                                stringResource(R.string.period_length_yearly) 
                                                             else 
-                                                                "${state.userPreferences.periodLength} Days",
+                                                                pluralStringResource(R.plurals.period_length_days, state.userPreferences.periodLength, state.userPreferences.periodLength),
                                                             style = MaterialTheme.typography.bodyLarge,
                                                             modifier = Modifier.weight(1f)
                                                         )

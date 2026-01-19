@@ -201,4 +201,41 @@
     <string name="label_type">Tipo</string>
     <string name="label_date">Fecha</string>
     <string name="label_time">Hora</string>
+
+    <!-- Period Selector -->
+    <string name="period_balance">Balance de %s</string>
+    <string name="select_period">Seleccionar período</string>
+    <string name="current_period">Período actual</string>
+    <string name="previous_period">Período anterior</string>
+    <string name="all_time">Todo el tiempo</string>
+    <string name="custom_range">Rango personalizado</string>
+
+    <!-- Pay Period Settings -->
+    <string name="pay_period_title">Período de pago</string>
+    <string name="period_type">Tipo de período</string>
+    <string name="period_type_weekly">Semanal</string>
+    <string name="period_type_monthly">Mensual</string>
+    <string name="period_type_custom">Personalizado</string>
+    <string name="period_start_day">Día de inicio</string>
+    <string name="period_anchor_date">Fecha ancla</string>
+    <string name="current_period_preview">Período actual: %s</string>
+    <string name="select_start_day">Seleccionar día de inicio</string>
+    <string name="pay_period_help_title">¿Qué es el período de pago?</string>
+    <string name="pay_period_help_text">Tu saldo se reinicia en cada ciclo de pago. Por ejemplo, si te pagan el día 1, verás los gastos desde el 1 hasta ahora, no todo el tiempo.</string>
+
+    <!-- Period Selection -->
+    <string name="period_start_date">Fecha de inicio</string>
+    <string name="period_length">Duración del período</string>
+    <string name="period_length_yearly">Anual</string>
+    <plurals name="period_length_days">
+        <item quantity="one">%d Día</item>
+        <item quantity="other">%d Días</item>
+    </plurals>
+    <plurals name="period_length_days_label">
+        <item quantity="one">Día</item>
+        <item quantity="other">Días</item>
+    </plurals>
+    <string name="select_number_of_days">Seleccionar número de días</string>
+    <string name="decrease_days">Disminuir días</string>
+    <string name="increase_days">Aumentar días</string>
 </resources>

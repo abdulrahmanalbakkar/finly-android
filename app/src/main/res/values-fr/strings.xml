@@ -201,4 +201,41 @@
     <string name="label_type">Type</string>
     <string name="label_date">Date</string>
     <string name="label_time">Heure</string>
+
+    <!-- Period Selector -->
+    <string name="period_balance">Solde %s</string>
+    <string name="select_period">Sélectionner la période</string>
+    <string name="current_period">Période actuelle</string>
+    <string name="previous_period">Période précédente</string>
+    <string name="all_time">Tout le temps</string>
+    <string name="custom_range">Plage personnalisée</string>
+
+    <!-- Pay Period Settings -->
+    <string name="pay_period_title">Période de paie</string>
+    <string name="period_type">Type de période</string>
+    <string name="period_type_weekly">Hebdomadaire</string>
+    <string name="period_type_monthly">Mensuel</string>
+    <string name="period_type_custom">Personnalisé</string>
+    <string name="period_start_day">Jour de début</string>
+    <string name="period_anchor_date">Date d\'ancrage</string>
+    <string name="current_period_preview">Période actuelle : %s</string>
+    <string name="select_start_day">Sélectionner le jour de début</string>
+    <string name="pay_period_help_title">Qu\'est-ce que la période de paie ?</string>
+    <string name="pay_period_help_text">Votre solde est réinitialisé à chaque cycle de paie. Par exemple, si vous êtes payé le 1er, vous verrez les dépenses du 1er jusqu\'à maintenant—pas tout le temps.</string>
+
+    <!-- Period Selection -->
+    <string name="period_start_date">Date de début</string>
+    <string name="period_length">Durée de la période</string>
+    <string name="period_length_yearly">Annuel</string>
+    <plurals name="period_length_days">
+        <item quantity="one">%d Jour</item>
+        <item quantity="other">%d Jours</item>
+    </plurals>
+    <plurals name="period_length_days_label">
+        <item quantity="one">Jour</item>
+        <item quantity="other">Jours</item>
+    </plurals>
+    <string name="select_number_of_days">Sélectionner le nombre de jours</string>
+    <string name="decrease_days">Diminuer les jours</string>
+    <string name="increase_days">Augmenter les jours</string>
 </resources>

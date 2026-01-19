@@ -201,4 +201,45 @@
     <string name="label_type">Тип</string>
     <string name="label_date">Дата</string>
     <string name="label_time">Время</string>
+
+    <!-- Period Selector -->
+    <string name="period_balance">Баланс %s</string>
+    <string name="select_period">Выбрать период</string>
+    <string name="current_period">Текущий период</string>
+    <string name="previous_period">Предыдущий период</string>
+    <string name="all_time">Всё время</string>
+    <string name="custom_range">Произвольный диапазон</string>
+
+    <!-- Pay Period Settings -->
+    <string name="pay_period_title">Период зарплаты</string>
+    <string name="period_type">Тип периода</string>
+    <string name="period_type_weekly">Еженедельно</string>
+    <string name="period_type_monthly">Ежемесячно</string>
+    <string name="period_type_custom">Произвольный</string>
+    <string name="period_start_day">День начала</string>
+    <string name="period_anchor_date">Опорная дата</string>
+    <string name="current_period_preview">Текущий период: %s</string>
+    <string name="select_start_day">Выбрать день начала</string>
+    <string name="pay_period_help_title">Что такое период зарплаты?</string>
+    <string name="pay_period_help_text">Ваш баланс сбрасывается каждый платёжный цикл. Например, если вам платят 1-го числа, вы увидите расходы с 1-го до сегодня—а не за всё время.</string>
+
+    <!-- Period Selection -->
+    <string name="period_start_date">Дата начала</string>
+    <string name="period_length">Длина периода</string>
+    <string name="period_length_yearly">Годовой</string>
+    <plurals name="period_length_days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дней</item>
+    </plurals>
+    <plurals name="period_length_days_label">
+        <item quantity="one">день</item>
+        <item quantity="few">дня</item>
+        <item quantity="many">дней</item>
+        <item quantity="other">дней</item>
+    </plurals>
+    <string name="select_number_of_days">Выберите количество дней</string>
+    <string name="decrease_days">Уменьшить дни</string>
+    <string name="increase_days">Увеличить дни</string>
 </resources>

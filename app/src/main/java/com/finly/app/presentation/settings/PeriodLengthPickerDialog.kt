@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -54,7 +55,7 @@ fun PeriodLengthPickerDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Select Number of Days",
+                text = stringResource(com.finly.app.R.string.select_number_of_days),
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
@@ -82,7 +83,7 @@ fun PeriodLengthPickerDialog(
                     ) {
                          Icon(
                              imageVector = Icons.Default.Remove,
-                             contentDescription = "Decrease days"
+                             contentDescription = stringResource(com.finly.app.R.string.decrease_days)
                          )
                     }
 
@@ -106,14 +107,14 @@ fun PeriodLengthPickerDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
-                            contentDescription = "Increase days"
+                            contentDescription = stringResource(com.finly.app.R.string.increase_days)
                         )
                     }
                 }
                 
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = if (selectedLength == 365) "Yearly" else "Days",
+                    text = if (selectedLength == 365) stringResource(com.finly.app.R.string.period_length_yearly) else pluralStringResource(com.finly.app.R.plurals.period_length_days_label, selectedLength),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -12,6 +12,7 @@
     <string name="recent_transactions">हाल के लेन-देन</string>
     <string name="delete">हटाएं</string>
     <string name="no_transactions_title">अभी तक कोई लेन-देन नहीं</string>
+    <string name="fab_spotlight_hint">अपना पहला लेन-देन जोड़ने के लिए यहां टैप करें</string>
     <string name="search_transactions_hint">लेन-देन खोजें</string>
     <string name="filter_transactions_title">लेन-देन फ़िल्टर करें</string>
     <string name="filter_type">प्रकार</string>
@@ -221,7 +222,7 @@
     <string name="current_period_preview">वर्तमान अवधि: %s</string>
     <string name="select_start_day">प्रारंभ दिन चुनें</string>
     <string name="pay_period_help_title">वेतन अवधि क्या है?</string>
-    <string name="pay_period_help_text">आपका शेष प्रत्येक वेतन चक्र में रीसेट होता है। उदाहरण के लिए, यदि आपको 1 तारीख को भुगतान मिलता है, तो आप 1 तारीख से अब तक का खर्च देखेंगे—सभी समय नहीं।</string>
+    <string name="pay_period_help_text">वेतन के बीच खर्च ट्रैक करें। आपका शेष केवल इस अवधि के लेन-देन दिखाता है, जिससे अगले वेतन तक बजट बनाना आसान हो जाता है।</string>
 
     <!-- Period Selection -->
     <string name="period_start_date">प्रारंभ तिथि</string>

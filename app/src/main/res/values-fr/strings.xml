@@ -12,6 +12,7 @@
     <string name="recent_transactions">Transactions récentes</string>
     <string name="delete">Supprimer</string>
     <string name="no_transactions_title">Aucune transaction pour le moment</string>
+    <string name="fab_spotlight_hint">Appuyez ici pour ajouter votre première transaction</string>
     <string name="search_transactions_hint">Rechercher des transactions</string>
     <string name="filter_transactions_title">Filtrer les transactions</string>
     <string name="filter_type">Type</string>
@@ -221,7 +222,7 @@
     <string name="current_period_preview">Période actuelle : %s</string>
     <string name="select_start_day">Sélectionner le jour de début</string>
     <string name="pay_period_help_title">Qu\'est-ce que la période de paie ?</string>
-    <string name="pay_period_help_text">Votre solde est réinitialisé à chaque cycle de paie. Par exemple, si vous êtes payé le 1er, vous verrez les dépenses du 1er jusqu\'à maintenant—pas tout le temps.</string>
+    <string name="pay_period_help_text">Suivez vos dépenses entre les paies. Votre solde affiche uniquement les transactions de cette période, facilitant la gestion de votre budget jusqu\'à votre prochaine paie.</string>
 
     <!-- Period Selection -->
     <string name="period_start_date">Date de début</string>

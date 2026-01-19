@@ -30,7 +30,7 @@
     <string name="current_period_preview">Current period: %s</string>
     <string name="select_start_day">Select Start Day</string>
     <string name="pay_period_help_title">What is Pay Period?</string>
-    <string name="pay_period_help_text">Your balance resets each pay cycle. For example, if you get paid on the 1st, you\'ll see spending from the 1st until now—not all time.</string>
+    <string name="pay_period_help_text">Track spending between paychecks. Your balance shows only this period\'s transactions, making it easy to budget until you get paid again.</string>
     <string name="period_start_date">Start Date</string>
     <string name="period_length">Period Length</string>
     <string name="period_length_yearly">Yearly</string>
@@ -48,6 +48,7 @@
 
     <string name="delete">Delete</string>
     <string name="no_transactions_title">No transactions yet</string>
+    <string name="fab_spotlight_hint">Tap here to add your first transaction</string>
     <string name="search_transactions_hint">Search transactions</string>
     <string name="filter_transactions_title">Filter Transactions</string>
     <string name="filter_type">Type</string>

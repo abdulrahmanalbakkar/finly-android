@@ -12,6 +12,7 @@
     <string name="recent_transactions">Недавние транзакции</string>
     <string name="delete">Удалить</string>
     <string name="no_transactions_title">Нет транзакций</string>
+    <string name="fab_spotlight_hint">Нажмите здесь, чтобы добавить первую транзакцию</string>
     <string name="search_transactions_hint">Поиск...</string>
     <string name="filter_transactions_title">Фильтр транзакций</string>
     <string name="filter_type">Тип</string>
@@ -221,7 +222,7 @@
     <string name="current_period_preview">Текущий период: %s</string>
     <string name="select_start_day">Выбрать день начала</string>
     <string name="pay_period_help_title">Что такое период зарплаты?</string>
-    <string name="pay_period_help_text">Ваш баланс сбрасывается каждый платёжный цикл. Например, если вам платят 1-го числа, вы увидите расходы с 1-го до сегодня—а не за всё время.</string>
+    <string name="pay_period_help_text">Отслеживайте расходы между зарплатами. Ваш баланс показывает только транзакции этого периода, что упрощает планирование бюджета до следующей зарплаты.</string>
 
     <!-- Period Selection -->
     <string name="period_start_date">Дата начала</string>

@@ -12,6 +12,7 @@
     <string name="recent_transactions">المعاملات الأخيرة</string>
     <string name="delete">حذف</string>
     <string name="no_transactions_title">لا توجد معاملات بعد</string>
+    <string name="fab_spotlight_hint">اضغط هنا لإضافة أول معاملة</string>
     <string name="search_transactions_hint">بحث في المعاملات</string>
     <string name="filter_transactions_title">فلترة المعاملات</string>
     <string name="filter_type">النوع</string>
@@ -220,7 +221,7 @@
     <string name="current_period_preview">الفترة الحالية: %s</string>
     <string name="select_start_day">اختر يوم البدء</string>
     <string name="pay_period_help_title">ما هي فترة الراتب؟</string>
-    <string name="pay_period_help_text">يتم إعادة تعيين رصيدك في كل دورة راتب. على سبيل المثال، إذا كنت تتقاضى راتبك في الأول من الشهر، سترى الإنفاق من الأول حتى الآن—وليس كل الوقت.</string>
+    <string name="pay_period_help_text">تتبع إنفاقك بين الرواتب. يعرض رصيدك معاملات هذه الفترة فقط، مما يسهل وضع ميزانية حتى موعد راتبك القادم.</string>
 
     <!-- Period Selection -->
     <string name="period_start_date">تاريخ البدء</string>

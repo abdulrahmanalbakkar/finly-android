@@ -35,6 +35,7 @@ data class UserPreferences(
     // Swipe hint flags
     val hasShownSwipeDeleteHint: Boolean = false,
     val hasShownSwipeRestoreHint: Boolean = false,
+    val hasShownFabSpotlight: Boolean = false,
     
     // Pay period settings
     val periodType: String = "monthly",      // "weekly", "biweekly", "monthly"

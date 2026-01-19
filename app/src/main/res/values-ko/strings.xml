@@ -12,6 +12,7 @@
     <string name="recent_transactions">최근 거래</string>
     <string name="delete">삭제</string>
     <string name="no_transactions_title">아직 거래가 없습니다</string>
+    <string name="fab_spotlight_hint">여기를 탭하여 첫 번째 거래를 추가하세요</string>
     <string name="search_transactions_hint">거래 검색</string>
     <string name="filter_transactions_title">거래 필터</string>
     <string name="filter_type">유형</string>
@@ -221,7 +222,7 @@
     <string name="current_period_preview">현재 기간: %s</string>
     <string name="select_start_day">시작 요일 선택</string>
     <string name="pay_period_help_title">급여 기간이란?</string>
-    <string name="pay_period_help_text">잔액은 급여 주기마다 초기화됩니다. 예를 들어, 1일에 급여를 받는 경우 1일부터 현재까지의 지출을 확인하게 됩니다—전체 기간이 아닙니다.</string>
+    <string name="pay_period_help_text">급여일 사이의 지출을 추적하세요. 잔액에는 이 기간의 거래만 표시되어 다음 급여일까지 예산을 쉽게 관리할 수 있습니다.</string>
 
     <!-- Period Selection -->
     <string name="period_start_date">시작 날짜</string>

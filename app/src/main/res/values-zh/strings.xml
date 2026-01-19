@@ -12,6 +12,7 @@
     <string name="recent_transactions">最近交易</string>
     <string name="delete">删除</string>
     <string name="no_transactions_title">暂无交易</string>
+    <string name="fab_spotlight_hint">点击这里添加第一笔交易</string>
     <string name="search_transactions_hint">搜索交易</string>
     <string name="filter_transactions_title">筛选交易</string>
     <string name="filter_type">类型</string>
@@ -221,7 +222,7 @@
     <string name="current_period_preview">当前周期: %s</string>
     <string name="select_start_day">选择起始日</string>
     <string name="pay_period_help_title">什么是工资周期？</string>
-    <string name="pay_period_help_text">您的余额在每个工资周期重置。例如，如果您在1号发工资，您将看到从1号到现在的支出—而不是全部时间。</string>
+    <string name="pay_period_help_text">追踪工资周期间的支出。余额仅显示本期交易，让您轻松规划到下次发薪前的预算。</string>
 
     <!-- Period Selection -->
     <string name="period_start_date">开始日期</string>

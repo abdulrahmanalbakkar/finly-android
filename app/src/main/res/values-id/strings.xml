@@ -12,6 +12,7 @@
     <string name="recent_transactions">Transaksi Terbaru</string>
     <string name="delete">Hapus</string>
     <string name="no_transactions_title">Belum ada transaksi</string>
+    <string name="fab_spotlight_hint">Ketuk di sini untuk menambahkan transaksi pertama Anda</string>
     <string name="search_transactions_hint">Cari transaksi</string>
     <string name="filter_transactions_title">Filter Transaksi</string>
     <string name="filter_type">Tipe</string>
@@ -221,7 +222,7 @@
     <string name="current_period_preview">Periode saat ini: %s</string>
     <string name="select_start_day">Pilih Hari Mulai</string>
     <string name="pay_period_help_title">Apa itu Periode Gaji?</string>
-    <string name="pay_period_help_text">Saldo Anda direset setiap siklus gaji. Misalnya, jika Anda dibayar pada tanggal 1, Anda akan melihat pengeluaran dari tanggal 1 hingga sekarang—bukan sepanjang waktu.</string>
+    <string name="pay_period_help_text">Lacak pengeluaran antar gaji. Saldo Anda hanya menampilkan transaksi periode ini, memudahkan mengatur anggaran hingga gaji berikutnya.</string>
 
     <!-- Period Selection -->
     <string name="period_start_date">Tanggal Mulai</string>

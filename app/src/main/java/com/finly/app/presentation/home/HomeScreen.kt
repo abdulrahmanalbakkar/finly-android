@@ -94,7 +94,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -115,10 +118,15 @@ import com.finly.app.domain.model.SortOption
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.domain.model.PeriodSelection
+import com.finly.app.domain.model.PeriodType
+import com.finly.app.common.PeriodUtils
 import com.finly.app.presentation.components.SwipeableItemWrapper
 import com.finly.app.presentation.components.SwipeActions
 import com.finly.app.presentation.components.SwipeHintDirection
 import com.finly.app.presentation.components.TransactionCard
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -260,6 +268,24 @@ fun HomeScreen(
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
+    // Compute period label in UI layer so it updates when locale changes
+    // We use configuration.locales as a key to force recomputation on language change
+    val periodBoundaries = state.periodBoundaries
+    val periodType = state.periodType
+    val selectedPeriod = state.selectedPeriod
+    val localePeriodLabel = remember(periodBoundaries, periodType, selectedPeriod, configuration.locales) {
+        when {
+            selectedPeriod is PeriodSelection.AllTime -> ""
+            periodBoundaries == null -> ""
+            selectedPeriod is PeriodSelection.CustomRange -> {
+                PeriodUtils.formatPeriodRange(periodBoundaries.first, periodBoundaries.second)
+            }
+            else -> {
+                PeriodUtils.getPeriodLabel(periodType, periodBoundaries.first, periodBoundaries.second)
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -295,7 +321,13 @@ fun HomeScreen(
                     )
 
                     FloatingActionButton(
-                        onClick = { onNavigateToAddTransaction(null) },
+                        onClick = {
+                            // Dismiss spotlight if showing before navigating
+                            if (state.showFabSpotlight) {
+                                viewModel.onFabSpotlightShown()
+                            }
+                            onNavigateToAddTransaction(null)
+                        },
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
@@ -403,10 +435,10 @@ fun HomeScreen(
                             .fillMaxHeight()
                     ) {
                         // Dynamic balance title - tappable for period selection
-                        val balanceTitleText = if (state.selectedPeriod is PeriodSelection.AllTime || state.periodLabel.isEmpty()) {
+                        val balanceTitleText = if (state.selectedPeriod is PeriodSelection.AllTime || localePeriodLabel.isEmpty()) {
                             stringResource(R.string.total_balance)
                         } else {
-                            stringResource(R.string.period_balance, state.periodLabel)
+                            stringResource(R.string.period_balance, localePeriodLabel)
                         }
                         Row(
                             modifier = Modifier
@@ -530,10 +562,10 @@ fun HomeScreen(
                                 .padding(top = 0.dp, bottom = 8.dp) // Removed top padding
                         ) {
                             // Dynamic balance title - tappable for period selection
-                            val balanceTitleText = if (state.selectedPeriod is PeriodSelection.AllTime || state.periodLabel.isEmpty()) {
+                            val balanceTitleText = if (state.selectedPeriod is PeriodSelection.AllTime || localePeriodLabel.isEmpty()) {
                                 stringResource(R.string.total_balance)
                             } else {
-                                stringResource(R.string.period_balance, state.periodLabel)
+                                stringResource(R.string.period_balance, localePeriodLabel)
                             }
                             Row(
                                 modifier = Modifier
@@ -646,6 +678,20 @@ fun HomeScreen(
                 }
             }
             } // End of loading state check
+
+            // FAB Spotlight Overlay for first-time users
+            if (state.showFabSpotlight) {
+                FabSpotlightOverlay(
+                    onDismiss = {
+                        viewModel.onFabSpotlightShown()
+                    },
+                    onFabClick = {
+                        viewModel.onFabSpotlightShown()
+                        onNavigateToAddTransaction(null)
+                    },
+                    isLandscape = isLandscape
+                )
+            }
         }
     }
 }
@@ -1035,6 +1081,103 @@ fun SortBottomSheet(
                 },
                 modifier = Modifier.clickable { onSortSelected(option) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+            )
+        }
+    }
+}
+
+/**
+ * A spotlight overlay that darkens the screen and highlights the FAB area.
+ * Used to draw attention to the "Add Transaction" button for first-time users.
+ */
+@Composable
+private fun FabSpotlightOverlay(
+    onDismiss: () -> Unit,
+    onFabClick: () -> Unit,
+    isLandscape: Boolean,
+    modifier: Modifier = Modifier
+) {
+    // FAB size and position constants (matches Material3 FAB defaults)
+    val fabSize = 56.dp
+    val fabMargin = 16.dp
+    val spotlightRadius = 40.dp // Slightly larger than FAB for breathing room
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .clickable(
+                indication = null,
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            ) { onDismiss() }
+    ) {
+        // Semi-transparent dark overlay with a cut-out circle for the FAB
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = 0.99f } // Required for BlendMode.Clear to work
+        ) {
+            // Calculate FAB center position (bottom-right corner)
+            val fabCenterX = size.width - fabMargin.toPx() - (fabSize.toPx() / 2)
+            val fabCenterY = size.height - fabMargin.toPx() - (fabSize.toPx() / 2)
+
+            // Draw dark overlay
+            drawRect(
+                color = Color.Black.copy(alpha = 0.7f),
+                size = size
+            )
+
+            // Cut out a circle where the FAB is
+            drawCircle(
+                color = Color.Transparent,
+                radius = spotlightRadius.toPx(),
+                center = Offset(fabCenterX, fabCenterY),
+                blendMode = BlendMode.Clear
+            )
+        }
+
+        // Tooltip card positioned above the FAB
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    end = fabMargin,
+                    bottom = fabMargin + fabSize + 16.dp
+                ),
+            contentAlignment = Alignment.BottomEnd
+        ) {
+            Card(
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.fab_spotlight_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                )
+            }
+        }
+
+        // Clickable FAB area (transparent but captures clicks)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    end = fabMargin,
+                    bottom = fabMargin
+                ),
+            contentAlignment = Alignment.BottomEnd
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(fabSize)
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                    ) { onFabClick() }
             )
         }
     }

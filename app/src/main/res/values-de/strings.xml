@@ -12,6 +12,7 @@
     <string name="recent_transactions">Letzte Transaktionen</string>
     <string name="delete">Löschen</string>
     <string name="no_transactions_title">Noch keine Transaktionen</string>
+    <string name="fab_spotlight_hint">Tippen Sie hier, um Ihre erste Transaktion hinzuzufügen</string>
     <string name="search_transactions_hint">Transaktionen suchen</string>
     <string name="filter_transactions_title">Transaktionen filtern</string>
     <string name="filter_type">Typ</string>
@@ -222,7 +223,7 @@
     <string name="current_period_preview">Aktueller Zeitraum: %s</string>
     <string name="select_start_day">Starttag auswählen</string>
     <string name="pay_period_help_title">Was ist eine Gehaltsperiode?</string>
-    <string name="pay_period_help_text">Ihr Saldo wird bei jedem Gehaltszyklus zurückgesetzt. Wenn Sie beispielsweise am 1. bezahlt werden, sehen Sie die Ausgaben vom 1. bis jetzt—nicht die gesamte Zeit.</string>
+    <string name="pay_period_help_text">Verfolgen Sie Ihre Ausgaben zwischen den Gehältern. Ihr Saldo zeigt nur die Transaktionen dieser Periode, sodass Sie bis zum nächsten Gehalt leicht budgetieren können.</string>
 
     <!-- Period Selection -->
     <string name="period_start_date">Startdatum</string>

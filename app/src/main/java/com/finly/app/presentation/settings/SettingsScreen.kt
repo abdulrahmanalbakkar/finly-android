@@ -118,9 +118,13 @@ fun SettingsScreen(
     val transparentColor = Color.Transparent
     val payPeriodBackgroundColor = remember { Animatable(transparentColor) }
 
-    // Scroll to Pay Period section if requested
+    // Track if we've already scrolled to pay period (survives activity recreation)
+    var hasScrolledToPayPeriod by rememberSaveable { mutableStateOf(false) }
+
+    // Scroll to Pay Period section if requested (only once)
     LaunchedEffect(scrollToPayPeriod) {
-        if (scrollToPayPeriod) {
+        if (scrollToPayPeriod && !hasScrolledToPayPeriod) {
+            hasScrolledToPayPeriod = true
             listState.animateScrollToItem(index = 4)
 
             // Flash animation to indicate the section

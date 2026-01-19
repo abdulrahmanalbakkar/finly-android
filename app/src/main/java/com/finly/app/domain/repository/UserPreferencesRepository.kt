@@ -143,6 +143,12 @@ interface UserPreferencesRepository {
      */
     suspend fun setSwipeRestoreHintShown()
 
+    /**
+     * Marks the FAB spotlight as shown.
+     * After calling this, the spotlight overlay won't show again on HomeScreen.
+     */
+    suspend fun setFabSpotlightShown()
+
     // ========== Pay Period Settings ==========
 
     /**

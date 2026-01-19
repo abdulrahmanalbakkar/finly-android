@@ -38,6 +38,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         // Swipe hint flags
         val HAS_SHOWN_SWIPE_DELETE_HINT_KEY = booleanPreferencesKey("has_shown_swipe_delete_hint")
         val HAS_SHOWN_SWIPE_RESTORE_HINT_KEY = booleanPreferencesKey("has_shown_swipe_restore_hint")
+        val HAS_SHOWN_FAB_SPOTLIGHT_KEY = booleanPreferencesKey("has_shown_fab_spotlight")
         
         // Pay period settings
         val PERIOD_TYPE_KEY = stringPreferencesKey("period_type")
@@ -65,6 +66,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 reminderDays = preferences[REMINDER_DAYS_KEY]?.map { it.toInt() }?.toSet() ?: setOf(1, 2, 3, 4, 5, 6, 7),
                 hasShownSwipeDeleteHint = preferences[HAS_SHOWN_SWIPE_DELETE_HINT_KEY] ?: false,
                 hasShownSwipeRestoreHint = preferences[HAS_SHOWN_SWIPE_RESTORE_HINT_KEY] ?: false,
+                hasShownFabSpotlight = preferences[HAS_SHOWN_FAB_SPOTLIGHT_KEY] ?: false,
                 periodType = preferences[PERIOD_TYPE_KEY] ?: "monthly",
                 periodStartDayOfMonth = preferences[PERIOD_START_DAY_OF_MONTH_KEY] ?: 1,
                 periodStartDayOfWeek = preferences[PERIOD_START_DAY_OF_WEEK_KEY] ?: 1,
@@ -199,6 +201,12 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun setSwipeRestoreHintShown() {
         dataStore.edit { preferences ->
             preferences[HAS_SHOWN_SWIPE_RESTORE_HINT_KEY] = true
+        }
+    }
+
+    override suspend fun setFabSpotlightShown() {
+        dataStore.edit { preferences ->
+            preferences[HAS_SHOWN_FAB_SPOTLIGHT_KEY] = true
         }
     }
 

@@ -12,6 +12,7 @@
     <string name="recent_transactions">最近の取引</string>
     <string name="delete">削除</string>
     <string name="no_transactions_title">取引はまだありません</string>
+    <string name="fab_spotlight_hint">ここをタップして最初の取引を追加</string>
     <string name="search_transactions_hint">取引を検索</string>
     <string name="filter_transactions_title">取引をフィルタリング</string>
     <string name="filter_type">タイプ</string>
@@ -221,7 +222,7 @@
     <string name="current_period_preview">現在の期間: %s</string>
     <string name="select_start_day">開始日を選択</string>
     <string name="pay_period_help_title">給与期間とは？</string>
-    <string name="pay_period_help_text">残高は給与サイクルごとにリセットされます。例えば、1日に給与を受け取る場合、1日から現在までの支出が表示されます—全期間ではありません。</string>
+    <string name="pay_period_help_text">給与日間の支出を追跡します。残高にはこの期間の取引のみが表示され、次の給料日までの予算管理が簡単になります。</string>
 
     <!-- Period Selection -->
     <string name="period_start_date">開始日</string>

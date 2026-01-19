@@ -12,6 +12,7 @@
     <string name="recent_transactions">Transações Recentes</string>
     <string name="delete">Excluir</string>
     <string name="no_transactions_title">Ainda sem transações</string>
+    <string name="fab_spotlight_hint">Toque aqui para adicionar sua primeira transação</string>
     <string name="search_transactions_hint">Pesquisar transações</string>
     <string name="filter_transactions_title">Filtrar Transações</string>
     <string name="filter_type">Tipo</string>
@@ -221,7 +222,7 @@
     <string name="current_period_preview">Período atual: %s</string>
     <string name="select_start_day">Selecionar dia de início</string>
     <string name="pay_period_help_title">O que é período de pagamento?</string>
-    <string name="pay_period_help_text">Seu saldo é reiniciado a cada ciclo de pagamento. Por exemplo, se você recebe no dia 1, verá os gastos do dia 1 até agora—não todo o tempo.</string>
+    <string name="pay_period_help_text">Acompanhe os gastos entre pagamentos. Seu saldo mostra apenas as transações deste período, facilitando o planejamento até o próximo pagamento.</string>
 
     <!-- Period Selection -->
     <string name="period_start_date">Data de início</string>

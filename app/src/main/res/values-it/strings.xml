@@ -12,6 +12,7 @@
     <string name="recent_transactions">Transazioni recenti</string>
     <string name="delete">Elimina</string>
     <string name="no_transactions_title">Nessuna transazione ancora</string>
+    <string name="fab_spotlight_hint">Tocca qui per aggiungere la tua prima transazione</string>
     <string name="search_transactions_hint">Cerca transazioni</string>
     <string name="filter_transactions_title">Filtra transazioni</string>
     <string name="filter_type">Tipo</string>
@@ -221,7 +222,7 @@
     <string name="current_period_preview">Periodo attuale: %s</string>
     <string name="select_start_day">Seleziona giorno di inizio</string>
     <string name="pay_period_help_title">Cos\'è il periodo di paga?</string>
-    <string name="pay_period_help_text">Il tuo saldo si azzera ad ogni ciclo di paga. Ad esempio, se vieni pagato il 1°, vedrai le spese dal 1° ad ora—non tutto il tempo.</string>
+    <string name="pay_period_help_text">Monitora le spese tra gli stipendi. Il tuo saldo mostra solo le transazioni di questo periodo, rendendo facile pianificare il budget fino al prossimo stipendio.</string>
 
     <!-- Period Selection -->
     <string name="period_start_date">Data di inizio</string>

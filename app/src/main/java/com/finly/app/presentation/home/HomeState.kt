@@ -2,6 +2,7 @@ package com.finly.app.presentation.home
 
 import com.finly.app.domain.model.Currency
 import com.finly.app.domain.model.PeriodSelection
+import com.finly.app.domain.model.PeriodType
 import com.finly.app.domain.model.SortOption
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
@@ -75,8 +76,10 @@ data class HomeState(
     val filteredExpense: Double = 0.0,
     val hasActiveFilters: Boolean = false,
     val showSwipeDeleteHint: Boolean = false,
+    val showFabSpotlight: Boolean = false,
     val selectedPeriod: PeriodSelection = PeriodSelection.CurrentPeriod,
     val periodBoundaries: Pair<Long, Long>? = null,
     val previousPeriodBoundaries: Pair<Long, Long>? = null,
+    val periodType: PeriodType = PeriodType.MONTHLY,
     val periodLabel: String = ""
 )

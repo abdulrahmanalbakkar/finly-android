@@ -12,6 +12,7 @@
     <string name="recent_transactions">Recente transacties</string>
     <string name="delete">Verwijderen</string>
     <string name="no_transactions_title">Nog geen transacties</string>
+    <string name="fab_spotlight_hint">Tik hier om je eerste transactie toe te voegen</string>
     <string name="search_transactions_hint">Transacties zoeken</string>
     <string name="filter_transactions_title">Transacties filteren</string>
     <string name="filter_type">Type</string>
@@ -221,7 +222,7 @@
     <string name="current_period_preview">Huidige periode: %s</string>
     <string name="select_start_day">Selecteer startdag</string>
     <string name="pay_period_help_title">Wat is een loonperiode?</string>
-    <string name="pay_period_help_text">Uw saldo wordt elke looncyclus gereset. Als u bijvoorbeeld op de 1e wordt betaald, ziet u uitgaven van de 1e tot nu—niet alle tijd.</string>
+    <string name="pay_period_help_text">Volg uitgaven tussen loonperiodes. Uw saldo toont alleen de transacties van deze periode, waardoor budgetteren tot uw volgende salaris eenvoudig wordt.</string>
 
     <!-- Period Selection -->
     <string name="period_start_date">Startdatum</string>

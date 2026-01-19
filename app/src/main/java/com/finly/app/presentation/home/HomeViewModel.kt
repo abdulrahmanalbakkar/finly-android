@@ -257,9 +257,11 @@ class HomeViewModel @Inject constructor(
             filteredExpense = filteredExpense,
             hasActiveFilters = hasActiveFilters,
             showSwipeDeleteHint = !prefs.hasShownSwipeDeleteHint && filteredList.isNotEmpty(),
+            showFabSpotlight = !prefs.hasShownFabSpotlight && currencyBalances.isEmpty(),
             selectedPeriod = selectedPeriod,
             periodBoundaries = currentPeriodBoundaries,
             previousPeriodBoundaries = previousPeriodBoundaries,
+            periodType = periodType,
             periodLabel = periodLabel
         )
     }.stateIn(
@@ -300,11 +302,11 @@ class HomeViewModel @Inject constructor(
     /** Updates the selected period for viewing transactions. */
     fun onPeriodSelected(period: PeriodSelection) {
         _selectedPeriod.value = period
-        // Persist the selection (CustomRange is not persisted - will default to CurrentPeriod on restart)
+        // Persist the selection (CustomRange and PreviousPeriod are not persisted - will default to CurrentPeriod on restart)
         viewModelScope.launch {
             val selectionString = when (period) {
                 is PeriodSelection.CurrentPeriod -> "current"
-                is PeriodSelection.PreviousPeriod -> "previous"
+                is PeriodSelection.PreviousPeriod -> return@launch // Don't persist PreviousPeriod
                 is PeriodSelection.AllTime -> "all_time"
                 is PeriodSelection.CustomRange -> return@launch // Don't persist CustomRange
             }
@@ -364,6 +366,16 @@ class HomeViewModel @Inject constructor(
     fun onSwipeDeleteHintShown() {
         viewModelScope.launch {
             userPreferencesRepository.setSwipeDeleteHintShown()
+        }
+    }
+
+    /**
+     * Marks the FAB spotlight as shown.
+     * Called when the user dismisses the spotlight overlay.
+     */
+    fun onFabSpotlightShown() {
+        viewModelScope.launch {
+            userPreferencesRepository.setFabSpotlightShown()
         }
     }
 

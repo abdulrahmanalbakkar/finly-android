@@ -15,6 +15,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
@@ -53,7 +54,7 @@ class MainActivity : AppCompatActivity() {
     lateinit var userPreferencesRepository: UserPreferencesRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen() // Install Splash Screen
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
@@ -70,7 +71,6 @@ class MainActivity : AppCompatActivity() {
             AppCompatDelegate.setDefaultNightMode(mode)
             
             // Language
-            // Language
             val currentAppLocales = AppCompatDelegate.getApplicationLocales()
             val desiredLocales = if (prefs.languageCode == "system") {
                 LocaleListCompat.getEmptyLocaleList()
@@ -82,18 +82,17 @@ class MainActivity : AppCompatActivity() {
                 AppCompatDelegate.setApplicationLocales(desiredLocales)
             }
             
-            // Initialize notification channel
             NotificationHelper.createNotificationChannel(this@MainActivity)
             
             // Schedule reminder if enabled (with permission check for Android 13+)
-            val hasNotificationPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                androidx.core.content.ContextCompat.checkSelfPermission(
-                    this@MainActivity,
-                    android.Manifest.permission.POST_NOTIFICATIONS
-                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            } else {
-                true // Pre-Android 13 doesn't require runtime permission
-            }
+            val hasNotificationPermission =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    ContextCompat.checkSelfPermission(
+                        this@MainActivity, android.Manifest.permission.POST_NOTIFICATIONS
+                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                } else {
+                    true // Pre-Android 13 doesn't require runtime permission
+                }
 
             if (prefs.reminderEnabled && hasNotificationPermission) {
                 ReminderScheduler.scheduleReminder(
@@ -117,7 +116,6 @@ class MainActivity : AppCompatActivity() {
             FinlyTheme(colorScheme = colorScheme) {
                 val configuration = LocalConfiguration.current
                 val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-                
                 val isDark = isSystemInDarkTheme()
                 
                 // Handle System UI (Status Bar & Cutout)

@@ -138,8 +138,8 @@ fun SettingsScreen(
     val languages = listOf(
         "system" to stringResource(R.string.system_default),
         "en" to "English",
-        "tr" to "Türkçe",
         "ar" to "العربية",
+        "tr" to "Türkçe",
         "de" to "Deutsch",
         "hi" to "हिन्दी",
         "fr" to "Français",

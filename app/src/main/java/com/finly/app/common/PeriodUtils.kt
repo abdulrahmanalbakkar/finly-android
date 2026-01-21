@@ -1,7 +1,10 @@
 package com.finly.app.common
 
+import android.text.format.DateFormat
 import com.finly.app.domain.model.PeriodType
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Locale
 import java.util.TimeZone
 
 /**
@@ -44,13 +47,15 @@ object PeriodUtils {
         start: Long,
         end: Long
     ): String {
+        val locale = Locale.getDefault()
         val startCal = Calendar.getInstance().apply { timeInMillis = start }
         val endCal = Calendar.getInstance().apply { timeInMillis = end }
 
         return when (periodType) {
             PeriodType.MONTHLY -> {
-                // For monthly periods, just use the month name
-                val monthFormat = java.text.SimpleDateFormat("MMMM", java.util.Locale.getDefault())
+                // For monthly periods, use full month name with ICU pattern
+                val pattern = DateFormat.getBestDateTimePattern(locale, "MMMM")
+                val monthFormat = SimpleDateFormat(pattern, locale)
                 monthFormat.format(startCal.time)
             }
             PeriodType.WEEKLY, PeriodType.CUSTOM -> {
@@ -60,13 +65,17 @@ object PeriodUtils {
                 val endDay = endCal.get(Calendar.DAY_OF_MONTH)
 
                 if (startMonth == endMonth) {
-                    // Same month: "Jan 1-14"
-                    val monthFormat = java.text.SimpleDateFormat("MMM", java.util.Locale.getDefault())
-                    "${monthFormat.format(startCal.time)} $startDay-$endDay"
+                    // Same month: Use ICU pattern for "MMM d"
+                    val pattern = DateFormat.getBestDateTimePattern(locale, "MMMd")
+                    val format = SimpleDateFormat(pattern, locale)
+                    val formattedStart = format.format(startCal.time)
+                    // Append end day manually to create range
+                    "$formattedStart-$endDay"
                 } else {
-                    // Different months: "Dec 15 - Jan 14"
-                    val monthFormat = java.text.SimpleDateFormat("MMM", java.util.Locale.getDefault())
-                    "${monthFormat.format(startCal.time)} $startDay - ${monthFormat.format(endCal.time)} $endDay"
+                    // Different months: Format each date separately
+                    val pattern = DateFormat.getBestDateTimePattern(locale, "MMMd")
+                    val format = SimpleDateFormat(pattern, locale)
+                    "${format.format(startCal.time)} - ${format.format(endCal.time)}"
                 }
             }
         }
@@ -75,28 +84,28 @@ object PeriodUtils {
     /**
      * Formats a period as a date range string.
      * e.g., "Jan 1 - Jan 31, 2026"
+     * Uses ICU patterns to ensure proper localization for regional Arabic variants.
      */
     fun formatPeriodRange(start: Long, end: Long): String {
+        val locale = Locale.getDefault()
         val startCal = Calendar.getInstance().apply { timeInMillis = start }
         val endCal = Calendar.getInstance().apply { timeInMillis = end }
 
-        val startMonth = startCal.get(Calendar.MONTH)
-        val endMonth = endCal.get(Calendar.MONTH)
         val startYear = startCal.get(Calendar.YEAR)
         val endYear = endCal.get(Calendar.YEAR)
-        val startDay = startCal.get(Calendar.DAY_OF_MONTH)
-        val endDay = endCal.get(Calendar.DAY_OF_MONTH)
 
-        val monthFormat = java.text.SimpleDateFormat("MMM", java.util.Locale.getDefault())
+        // Use ICU pattern for "MMM d, y" format
+        val pattern = DateFormat.getBestDateTimePattern(locale, "yMMMd")
+        val format = SimpleDateFormat(pattern, locale)
 
         return if (startYear == endYear) {
-            if (startMonth == endMonth) {
-                "${monthFormat.format(startCal.time)} $startDay-$endDay, $startYear"
-            } else {
-                "${monthFormat.format(startCal.time)} $startDay - ${monthFormat.format(endCal.time)} $endDay, $startYear"
-            }
+            // Same year: show range with year at the end
+            val startStr = format.format(startCal.time)
+            val endStr = format.format(endCal.time)
+            "$startStr - $endStr"
         } else {
-            "${monthFormat.format(startCal.time)} $startDay, $startYear - ${monthFormat.format(endCal.time)} $endDay, $endYear"
+            // Different years: show full dates
+            "${format.format(startCal.time)} - ${format.format(endCal.time)}"
         }
     }
 

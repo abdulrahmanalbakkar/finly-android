@@ -98,12 +98,30 @@ class MainActivity : AppCompatActivity() {
             }
             AppCompatDelegate.setDefaultNightMode(mode)
             
-            // Language
+            
+            // Language - with auto-detection for Arabic regional variants
             val currentAppLocales = AppCompatDelegate.getApplicationLocales()
             val desiredLocales = if (prefs.languageCode == "system") {
                 LocaleListCompat.getEmptyLocaleList()
             } else {
-                LocaleListCompat.forLanguageTags(prefs.languageCode)
+                // For Arabic, auto-detect regional variant from system locale
+                val localeTag = if (prefs.languageCode == "ar") {
+                    val systemLocale = java.util.Locale.getDefault()
+                    val systemCountry = systemLocale.country
+                    
+                    // Map system country to appropriate Arabic regional variant
+                    when (systemCountry) {
+                        "SY", "LB", "JO", "PS" -> "ar-SY"  // Levant → Syrian Arabic (Levantine calendar)
+                        "IQ" -> "ar-IQ"                      // Iraq → Iraqi Arabic (Levantine calendar)
+                        "SA", "AE", "KW", "BH", "QA", "OM", "YE" -> "ar-SA"  // Gulf → Saudi Arabic (Gregorian)
+                        "EG", "SD", "LY", "TN", "DZ", "MA", "MR" -> "ar-EG"  // North Africa → Egyptian Arabic (Gregorian)
+                        else -> "ar-EG"  // Default to Egyptian Arabic (most common)
+                    }
+                } else {
+                    prefs.languageCode
+                }
+                
+                LocaleListCompat.forLanguageTags(localeTag)
             }
 
             if (currentAppLocales.toLanguageTags() != desiredLocales.toLanguageTags()) {
@@ -211,7 +229,7 @@ class MainActivity : AppCompatActivity() {
                                     )
                                 },
                                 onNavigateToSettings = { scrollToPayPeriod ->
-                                    if (scrollToPayPeriod == true) {
+                                    if (scrollToPayPeriod) {
                                         navController.navigate("settings_screen?scrollToPayPeriod=true")
                                     } else {
                                         navController.navigate("settings_screen?scrollToPayPeriod=false")

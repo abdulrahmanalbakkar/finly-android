@@ -116,7 +116,10 @@ class SettingsViewModel @Inject constructor(
      * Updates both the stored preference and applies the change
      * immediately via AppCompat's locale configuration.
      *
-     * @param language Language code (e.g., "en", "tr") or "system" for device default.
+     * For Arabic, automatically detects the regional variant from the
+     * device's system locale to ensure correct month names are displayed.
+     *
+     * @param language Language code (e.g., "en", "tr", "ar") or "system" for device default.
      */
     fun setLanguage(language: String) {
         viewModelScope.launch {
@@ -125,7 +128,24 @@ class SettingsViewModel @Inject constructor(
             if (language == "system") {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
             } else {
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language))
+                // For Arabic, auto-detect regional variant from system locale
+                val localeTag = if (language == "ar") {
+                    val systemLocale = java.util.Locale.getDefault()
+                    val systemCountry = systemLocale.country
+                    
+                    // Map system country to appropriate Arabic regional variant
+                    when (systemCountry) {
+                        "SY", "LB", "JO", "PS" -> "ar-SY"  // Levant → Syrian Arabic (Levantine calendar)
+                        "IQ" -> "ar-IQ"                      // Iraq → Iraqi Arabic (Levantine calendar)
+                        "SA", "AE", "KW", "BH", "QA", "OM", "YE" -> "ar-SA"  // Gulf → Saudi Arabic (Gregorian)
+                        "EG", "SD", "LY", "TN", "DZ", "MA", "MR" -> "ar-EG"  // North Africa → Egyptian Arabic (Gregorian)
+                        else -> "ar-EG"  // Default to Egyptian Arabic (most common)
+                    }
+                } else {
+                    language
+                }
+                
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(localeTag))
             }
         }
     }

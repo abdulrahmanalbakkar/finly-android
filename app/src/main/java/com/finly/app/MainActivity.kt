@@ -8,13 +8,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.foundation.isSystemInDarkTheme
+
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -52,6 +52,34 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var userPreferencesRepository: UserPreferencesRepository
+
+
+
+    private fun configureSystemBars(isLandscape: Boolean, isDark: Boolean) {
+        val window = this.window
+        val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+
+        insetsController.isAppearanceLightStatusBars = !isDark
+
+        if (isLandscape) {
+            insetsController.hide(WindowInsetsCompat.Type.statusBars())
+            insetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val params = window.attributes
+                params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
+                window.attributes = params
+            }
+        } else {
+            insetsController.show(WindowInsetsCompat.Type.statusBars())
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val params = window.attributes
+                params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                window.attributes = params
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -109,49 +137,19 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Configure system bars immediately after theme setup
+        // We use the configuration from resources which should be updated with the correct night mode context
+        // because we called setDefaultNightMode above and super.onCreate.
+        val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val nightModeFlags = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val isDark = nightModeFlags == Configuration.UI_MODE_NIGHT_YES
+        configureSystemBars(isLandscape, isDark)
+
         setContent {
             val prefs = runBlocking { userPreferencesRepository.getUserPreferences().first() }
             val colorScheme = AppColorScheme.fromString(prefs.colorScheme)
             
             FinlyTheme(colorScheme = colorScheme) {
-                val configuration = LocalConfiguration.current
-                val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-                val isDark = isSystemInDarkTheme()
-                
-                // Handle System UI (Status Bar & Cutout)
-                LaunchedEffect(isLandscape, isDark) {
-                    val window = this@MainActivity.window
-                    val insetsController = WindowCompat.getInsetsController(window, window.decorView)
-
-                    // Control status bar icons color:
-                    // If in Dark Mode -> Light Icons (isAppearanceLightStatusBars = false)
-                    // If in Light Mode -> Dark Icons (isAppearanceLightStatusBars = true)
-                    insetsController.isAppearanceLightStatusBars = !isDark
-
-                    if (isLandscape) {
-                        // Hide Status Bar
-                        insetsController.hide(WindowInsetsCompat.Type.statusBars())
-                        insetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                        
-                        // Avoid Cutout (Don't let content flow into camera area in landscape)
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                            val params = window.attributes
-                            params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
-                            window.attributes = params
-                        }
-                    } else {
-                        // Show Status Bar
-                        insetsController.show(WindowInsetsCompat.Type.statusBars())
-                        
-                        // Allow Edge-to-Edge (Default)
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                            val params = window.attributes
-                            params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                            window.attributes = params
-                        }
-                    }
-                }
-
                 // Set default currency based on locale on first launch
                 LaunchedEffect(Unit) {
                     val prefs = userPreferencesRepository.getUserPreferences().first()

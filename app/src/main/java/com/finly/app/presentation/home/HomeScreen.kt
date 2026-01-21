@@ -72,6 +72,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -353,12 +354,12 @@ fun HomeScreen(
         },
         snackbarHost = {
             // Custom snackbar: tap message to view trash, action button to undo
-            androidx.compose.animation.AnimatedVisibility(
+            AnimatedVisibility(
                 visible = showDeletedSnackbar,
-                enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInVertically { it },
-                exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.slideOutVertically { it }
+                enter = fadeIn() + slideInVertically { it },
+                exit = fadeOut() + slideOutVertically { it }
             ) {
-                androidx.compose.material3.Snackbar(
+                Snackbar(
                     modifier = Modifier.padding(16.dp),
                     action = {
                         TextButton(onClick = {

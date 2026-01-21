@@ -688,12 +688,7 @@ fun SettingsScreen(
                                                 val currentDayRes = daysOfWeek.find { it.first == state.userPreferences.periodStartDayOfWeek }?.second
                                                 Text(
                                                     text = currentDayRes?.let { stringResource(it) } ?: "",
-                                                    style = MaterialTheme.typography.bodyLarge,
-                                                    modifier = Modifier.weight(1f)
-                                                )
-                                                Icon(
-                                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                                    contentDescription = null
+                                                    style = MaterialTheme.typography.bodyLarge
                                                 )
                                             }
                                         }
@@ -765,20 +760,11 @@ fun SettingsScreen(
                                                         .fillMaxWidth()
                                                         .clickable { showDatePicker = true }
                                                 ) {
-                                                    Row(
-                                                        modifier = Modifier.padding(16.dp),
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
-                                                        Text(
-                                                            text = dateString,
-                                                            style = MaterialTheme.typography.bodyLarge,
-                                                            modifier = Modifier.weight(1f)
-                                                        )
-                                                        Icon(
-                                                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                                            contentDescription = null
-                                                        )
-                                                    }
+                                                    Text(
+                                                        text = dateString,
+                                                        style = MaterialTheme.typography.bodyLarge,
+                                                        modifier = Modifier.padding(16.dp)
+                                                    )
                                                 }
                                             }
 
@@ -827,23 +813,14 @@ fun SettingsScreen(
                                                         .clickable { showLengthPicker = true },
                                                     colors = CardDefaults.outlinedCardColors()
                                                 ) {
-                                                    Row(
-                                                        modifier = Modifier.padding(16.dp),
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
-                                                        Text(
-                                                            text = if (state.userPreferences.periodLength == 365) 
-                                                                stringResource(R.string.period_length_yearly) 
-                                                            else 
-                                                                pluralStringResource(R.plurals.period_length_days, state.userPreferences.periodLength, state.userPreferences.periodLength),
-                                                            style = MaterialTheme.typography.bodyLarge,
-                                                            modifier = Modifier.weight(1f)
-                                                        )
-                                                        Icon(
-                                                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                                            contentDescription = null
-                                                        )
-                                                    }
+                                                    Text(
+                                                        text = if (state.userPreferences.periodLength == 365) 
+                                                            stringResource(R.string.period_length_yearly) 
+                                                        else 
+                                                            pluralStringResource(R.plurals.period_length_days, state.userPreferences.periodLength, state.userPreferences.periodLength),
+                                                        style = MaterialTheme.typography.bodyLarge,
+                                                        modifier = Modifier.padding(16.dp)
+                                                    )
                                                 }
                                             }
 
@@ -867,20 +844,11 @@ fun SettingsScreen(
                                                 .fillMaxWidth()
                                                 .clickable { showDayPicker = true }
                                         ) {
-                                            Row(
-                                                modifier = Modifier.padding(16.dp),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Text(
-                                                    text = state.userPreferences.periodStartDayOfMonth.toString(),
-                                                    style = MaterialTheme.typography.bodyLarge,
-                                                    modifier = Modifier.weight(1f)
-                                                )
-                                                Icon(
-                                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                                    contentDescription = null
-                                                )
-                                            }
+                                            Text(
+                                                text = state.userPreferences.periodStartDayOfMonth.toString(),
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                modifier = Modifier.padding(16.dp)
+                                            )
                                         }
                                         
                                         if (showDayPicker) {
@@ -1159,22 +1127,16 @@ fun SettingsScreen(
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                         ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            Row(
+                                modifier = Modifier
+                                    .padding(16.dp)
+                                    .fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                // Privacy Policy row
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.privacy_policy),
-                                        style = MaterialTheme.typography.bodyLarge
-                                    )
-                                }
+                                Text(
+                                    text = stringResource(R.string.privacy_policy),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
                             }
                         }
                     }

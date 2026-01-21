@@ -249,9 +249,14 @@ fun HomeScreen(
             ForceHideSystemBarsInLandscape()
             PeriodSelectorSheet(
                 currentSelection = state.selectedPeriod,
-                periodBoundaries = state.periodBoundaries,
-                previousPeriodBoundaries = state.previousPeriodBoundaries,
+                periodType = state.periodType,
+                periodStartDayOfMonth = state.periodStartDayOfMonth,
+                periodStartDayOfWeek = state.periodStartDayOfWeek,
+                periodLength = state.periodLength,
+                periodAnchorDate = state.periodAnchorDate,
                 onSelect = { viewModel.onPeriodSelected(it) },
+                onNavigatePrevious = { viewModel.onNavigateToPreviousPeriod() },
+                onNavigateNext = { viewModel.onNavigateToNextPeriod() },
                 onDismiss = { showPeriodSheet = false },
                 onNavigateToSettings = { onNavigateToSettings(true) }
             )

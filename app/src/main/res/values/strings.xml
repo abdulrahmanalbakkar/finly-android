@@ -14,10 +14,11 @@
 
     <!-- Period Selector -->
     <string name="select_period">Select Period</string>
-    <string name="current_period">Current Period</string>
-    <string name="previous_period">Previous Period</string>
     <string name="all_time">All Time</string>
     <string name="custom_range">Custom Range</string>
+    <string name="navigate_previous_period" translatable="false">Previous period</string>
+    <string name="navigate_next_period" translatable="false">Next period</string>
+    <string name="period_indicator_current" translatable="false">Current period</string>
 
     <!-- Pay Period Settings -->
     <string name="pay_period_title">Pay Period</string>

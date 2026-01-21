@@ -19,11 +19,11 @@ enum class PeriodType {
  * Used to filter what data is displayed on the home screen.
  */
 sealed class PeriodSelection {
-    /** Current pay period based on user's configured period type. */
-    object CurrentPeriod : PeriodSelection()
-    
-    /** The previous pay period (one cycle before current). */
-    object PreviousPeriod : PeriodSelection()
+    /** 
+     * A specific period with an offset from the current period.
+     * offset: 0 = current, -1 = previous, -2 = 2 periods ago, 1 = next period, etc.
+     */
+    data class SpecificPeriod(val offset: Int = 0) : PeriodSelection()
     
     /** Show all transactions regardless of date. */
     object AllTime : PeriodSelection()

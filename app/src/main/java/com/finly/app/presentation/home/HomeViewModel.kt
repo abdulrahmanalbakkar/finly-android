@@ -64,19 +64,19 @@ class HomeViewModel @Inject constructor(
     private val _selectedTransactionIds = MutableStateFlow<Set<Int>>(emptySet())
 
     /** Currently selected period for viewing transactions. */
-    private val _selectedPeriod = MutableStateFlow<PeriodSelection>(PeriodSelection.CurrentPeriod)
+    private val _selectedPeriod = MutableStateFlow<PeriodSelection>(PeriodSelection.SpecificPeriod(0))
 
     init {
         // Load saved period selection from preferences
         viewModelScope.launch {
             userPreferencesRepository.getUserPreferences().collect { prefs ->
                 val savedPeriod = when (prefs.selectedPeriodSelection) {
-                    "previous" -> PeriodSelection.PreviousPeriod
                     "all_time" -> PeriodSelection.AllTime
-                    else -> PeriodSelection.CurrentPeriod // "current" or unknown defaults to CurrentPeriod
+                    else -> PeriodSelection.SpecificPeriod(0) // Always default to current period
                 }
                 // Only update if it's the first load (avoid overwriting user changes)
-                if (_selectedPeriod.value is PeriodSelection.CurrentPeriod && 
+                if (_selectedPeriod.value is PeriodSelection.SpecificPeriod && 
+                    (_selectedPeriod.value as PeriodSelection.SpecificPeriod).offset == 0 &&
                     _selectedPeriod.value != savedPeriod) {
                     _selectedPeriod.value = savedPeriod
                 }
@@ -122,25 +122,14 @@ class HomeViewModel @Inject constructor(
 
         // Calculate period boundaries based on selection
         val (periodBoundaries, periodLabel) = when (selectedPeriod) {
-            is PeriodSelection.CurrentPeriod -> {
+            is PeriodSelection.SpecificPeriod -> {
                 val boundaries = PeriodUtils.calculatePeriodBoundaries(
                     periodType = periodType,
                     periodStartDayOfMonth = prefs.periodStartDayOfMonth,
                     periodStartDayOfWeek = prefs.periodStartDayOfWeek,
                     periodLength = prefs.periodLength,
                     periodAnchorDate = prefs.periodAnchorDate,
-                    offset = 0
-                )
-                boundaries to PeriodUtils.getPeriodLabel(periodType, boundaries.first, boundaries.second)
-            }
-            is PeriodSelection.PreviousPeriod -> {
-                val boundaries = PeriodUtils.calculatePeriodBoundaries(
-                    periodType = periodType,
-                    periodStartDayOfMonth = prefs.periodStartDayOfMonth,
-                    periodStartDayOfWeek = prefs.periodStartDayOfWeek,
-                    periodLength = prefs.periodLength,
-                    periodAnchorDate = prefs.periodAnchorDate,
-                    offset = -1
+                    offset = selectedPeriod.offset
                 )
                 boundaries to PeriodUtils.getPeriodLabel(periodType, boundaries.first, boundaries.second)
             }
@@ -269,6 +258,10 @@ class HomeViewModel @Inject constructor(
             periodBoundaries = currentPeriodBoundaries,
             previousPeriodBoundaries = previousPeriodBoundaries,
             periodType = periodType,
+            periodStartDayOfMonth = prefs.periodStartDayOfMonth,
+            periodStartDayOfWeek = prefs.periodStartDayOfWeek,
+            periodLength = prefs.periodLength,
+            periodAnchorDate = prefs.periodAnchorDate,
             periodLabel = periodLabel,
             isSelectionMode = selectedIds.isNotEmpty(),
             selectedTransactionIds = selectedIds
@@ -311,15 +304,32 @@ class HomeViewModel @Inject constructor(
     /** Updates the selected period for viewing transactions. */
     fun onPeriodSelected(period: PeriodSelection) {
         _selectedPeriod.value = period
-        // Persist the selection (CustomRange and PreviousPeriod are not persisted - will default to CurrentPeriod on restart)
+        // Persist AllTime and CurrentPeriod (offset 0); other offsets and CustomRange reset to current
         viewModelScope.launch {
             val selectionString = when (period) {
-                is PeriodSelection.CurrentPeriod -> "current"
-                is PeriodSelection.PreviousPeriod -> return@launch // Don't persist PreviousPeriod
+                is PeriodSelection.SpecificPeriod -> {
+                    if (period.offset == 0) "current" else return@launch // Only save current period
+                }
                 is PeriodSelection.AllTime -> "all_time"
                 is PeriodSelection.CustomRange -> return@launch // Don't persist CustomRange
             }
             userPreferencesRepository.setSelectedPeriodSelection(selectionString)
+        }
+    }
+
+    /** Navigate to the previous period. */
+    fun onNavigateToPreviousPeriod() {
+        val currentPeriod = _selectedPeriod.value
+        if (currentPeriod is PeriodSelection.SpecificPeriod) {
+            _selectedPeriod.value = PeriodSelection.SpecificPeriod(currentPeriod.offset - 1)
+        }
+    }
+
+    /** Navigate to the next period. */
+    fun onNavigateToNextPeriod() {
+        val currentPeriod = _selectedPeriod.value
+        if (currentPeriod is PeriodSelection.SpecificPeriod) {
+            _selectedPeriod.value = PeriodSelection.SpecificPeriod(currentPeriod.offset + 1)
         }
     }
 

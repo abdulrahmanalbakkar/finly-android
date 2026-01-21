@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
@@ -36,23 +37,34 @@ import com.finly.app.R
 import com.finly.app.common.MyDateUtils
 import com.finly.app.common.PeriodUtils
 import com.finly.app.domain.model.PeriodSelection
+import com.finly.app.domain.model.PeriodType
 
 /**
  * Bottom sheet for selecting the viewing period for transactions.
  *
  * @param currentSelection The currently selected period.
- * @param periodBoundaries Current period's start and end timestamps.
- * @param previousPeriodBoundaries Previous period's start and end timestamps.
+ * @param periodType The user's configured period type (for calculating boundaries).
+ * @param periodStartDayOfMonth For MONTHLY periods.
+ * @param periodStartDayOfWeek For WEEKLY periods.
+ * @param periodLength For CUSTOM periods.
+ * @param periodAnchorDate For CUSTOM periods.
  * @param onSelect Callback when a period is selected.
+ * @param onNavigatePrevious Callback to navigate to previous period.
+ * @param onNavigateNext Callback to navigate to next period.
  * @param onDismiss Callback to dismiss the sheet.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PeriodSelectorSheet(
     currentSelection: PeriodSelection,
-    periodBoundaries: Pair<Long, Long>?,
-    previousPeriodBoundaries: Pair<Long, Long>?,
+    periodType: PeriodType,
+    periodStartDayOfMonth: Int,
+    periodStartDayOfWeek: Int,
+    periodLength: Int,
+    periodAnchorDate: Long?,
     onSelect: (PeriodSelection) -> Unit,
+    onNavigatePrevious: () -> Unit,
+    onNavigateNext: () -> Unit,
     onDismiss: () -> Unit,
     onNavigateToSettings: () -> Unit = {}
 ) {
@@ -63,70 +75,182 @@ fun PeriodSelectorSheet(
             .fillMaxWidth()
             .padding(bottom = 32.dp)
     ) {
-        Row(
+        // Header
+        Text(
+            text = stringResource(R.string.select_period),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 16.dp)
+        )
+
+        // Option 1: Specific Period with navigation
+        val displayedSelection = when (currentSelection) {
+            is PeriodSelection.SpecificPeriod -> currentSelection
+            else -> PeriodSelection.SpecificPeriod(0) // Show current period when on All Time/Custom
+        }
+        
+        val boundaries = PeriodUtils.calculatePeriodBoundaries(
+            periodType = periodType,
+            periodStartDayOfMonth = periodStartDayOfMonth,
+            periodStartDayOfWeek = periodStartDayOfWeek,
+            periodLength = periodLength,
+            periodAnchorDate = periodAnchorDate,
+            offset = displayedSelection.offset
+        )
+        
+        val periodLabel = PeriodUtils.getPeriodLabel(periodType, boundaries.first, boundaries.second)
+        val dateRangeLabel = PeriodUtils.formatPeriodRange(boundaries.first, boundaries.second)
+
+        // Specific Period Option
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 12.dp, end = 4.dp, top = 12.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .clickable {
+                    if (currentSelection !is PeriodSelection.SpecificPeriod) {
+                        onSelect(PeriodSelection.SpecificPeriod(0))
+                    }
+                }
+                .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            Text(
-                text = stringResource(R.string.select_period),
-                style = MaterialTheme.typography.titleLarge
-            )
-            IconButton(onClick = {
-                onDismiss()
-                onNavigateToSettings()
-            }) {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = stringResource(R.string.settings_title),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Radio button
+                androidx.compose.material3.RadioButton(
+                    selected = currentSelection is PeriodSelection.SpecificPeriod,
+                    onClick = {
+                        if (currentSelection !is PeriodSelection.SpecificPeriod) {
+                            onSelect(PeriodSelection.SpecificPeriod(0))
+                        }
+                    }
                 )
+                
+                // Left arrow
+                IconButton(
+                    onClick = {
+                        if (currentSelection is PeriodSelection.SpecificPeriod) {
+                            onNavigatePrevious()
+                        } else {
+                            onSelect(PeriodSelection.SpecificPeriod(-1))
+                        }
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.navigate_previous_period),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                // Period name and date
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable {
+                            // Jump to current period
+                            if (currentSelection is PeriodSelection.SpecificPeriod && displayedSelection.offset != 0) {
+                                onSelect(PeriodSelection.SpecificPeriod(0))
+                            }
+                        }
+                ) {
+                    Text(
+                        text = periodLabel,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (currentSelection is PeriodSelection.SpecificPeriod)
+                            MaterialTheme.colorScheme.onSurface
+                        else
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = dateRangeLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                // Right arrow
+                IconButton(
+                    onClick = {
+                        if (currentSelection is PeriodSelection.SpecificPeriod) {
+                            onNavigateNext()
+                        } else {
+                            onSelect(PeriodSelection.SpecificPeriod(1))
+                        }
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = stringResource(R.string.navigate_next_period),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                // Settings gear
+                IconButton(
+                    onClick = {
+                        onDismiss()
+                        onNavigateToSettings()
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = stringResource(R.string.settings_title),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
 
-        // Current Period option
-        PeriodOptionItem(
-            title = stringResource(R.string.current_period),
-            subtitle = periodBoundaries?.let { PeriodUtils.formatPeriodRange(it.first, it.second) },
-            isSelected = currentSelection is PeriodSelection.CurrentPeriod,
-            onClick = {
-                onSelect(PeriodSelection.CurrentPeriod)
-                onDismiss()
-            }
-        )
-
-        // Previous Period option
-        PeriodOptionItem(
-            title = stringResource(R.string.previous_period),
-            subtitle = previousPeriodBoundaries?.let { PeriodUtils.formatPeriodRange(it.first, it.second) },
-            isSelected = currentSelection is PeriodSelection.PreviousPeriod,
-            onClick = {
-                onSelect(PeriodSelection.PreviousPeriod)
-                onDismiss()
-            }
-        )
-
         // All Time option
-        PeriodOptionItem(
-            title = stringResource(R.string.all_time),
-            subtitle = null,
-            isSelected = currentSelection is PeriodSelection.AllTime,
-            onClick = {
+        ListItem(
+            headlineContent = {
+                Text(
+                    text = stringResource(R.string.all_time),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            },
+            leadingContent = {
+                androidx.compose.material3.RadioButton(
+                    selected = currentSelection is PeriodSelection.AllTime,
+                    onClick = {
+                        onSelect(PeriodSelection.AllTime)
+                    }
+                )
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            modifier = Modifier.clickable {
                 onSelect(PeriodSelection.AllTime)
-                onDismiss()
             }
         )
 
         // Custom Range option
-        PeriodOptionItem(
-            title = stringResource(R.string.custom_range),
-            subtitle = if (currentSelection is PeriodSelection.CustomRange) {
-                PeriodUtils.formatPeriodRange(currentSelection.start, currentSelection.end)
+        ListItem(
+            headlineContent = {
+                Text(
+                    text = stringResource(R.string.custom_range),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            },
+            supportingContent = if (currentSelection is PeriodSelection.CustomRange) {
+                {
+                    Text(
+                        text = PeriodUtils.formatPeriodRange(currentSelection.start, currentSelection.end),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             } else null,
-            isSelected = currentSelection is PeriodSelection.CustomRange,
-            onClick = { showDateRangePicker = true }
+            leadingContent = {
+                androidx.compose.material3.RadioButton(
+                    selected = currentSelection is PeriodSelection.CustomRange,
+                    onClick = { showDateRangePicker = true }
+                )
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            modifier = Modifier.clickable { showDateRangePicker = true }
         )
     }
 
@@ -149,7 +273,6 @@ fun PeriodSelectorSheet(
                         val end = dateRangePickerState.selectedEndDateMillis
                         if (start != null && end != null) {
                             onSelect(PeriodSelection.CustomRange(start, end))
-                            onDismiss()
                         }
                         showDateRangePicker = false
                     },
@@ -220,43 +343,4 @@ fun PeriodSelectorSheet(
             }
         }
     }
-}
-
-@Composable
-private fun PeriodOptionItem(
-    title: String,
-    subtitle: String?,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    ListItem(
-        headlineContent = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-            )
-        },
-        supportingContent = subtitle?.let {
-            {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        trailingContent = if (isSelected) {
-            {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        } else null,
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(onClick = onClick)
-    )
 }

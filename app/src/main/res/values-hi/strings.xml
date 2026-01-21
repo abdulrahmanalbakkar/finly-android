@@ -210,6 +210,9 @@
     <string name="previous_period">पिछली अवधि</string>
     <string name="all_time">सभी समय</string>
     <string name="custom_range">कस्टम रेंज</string>
+    <string name="navigate_previous_period">पिछली अवधि</string>
+    <string name="navigate_next_period">अगली अवधि</string>
+    <string name="period_indicator_current">वर्तमान अवधि</string>
 
     <!-- Pay Period Settings -->
     <string name="pay_period_title">वेतन अवधि</string>

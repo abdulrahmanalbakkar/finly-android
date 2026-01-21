@@ -209,6 +209,9 @@
     <string name="previous_period">الفترة السابقة</string>
     <string name="all_time">كل الوقت</string>
     <string name="custom_range">نطاق مخصص</string>
+    <string name="navigate_previous_period">الفترة السابقة</string>
+    <string name="navigate_next_period">الفترة التالية</string>
+    <string name="period_indicator_current">الفترة الحالية</string>
 
     <!-- Pay Period Settings -->
     <string name="pay_period_title">فترة الراتب</string>

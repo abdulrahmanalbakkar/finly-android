@@ -210,6 +210,9 @@
     <string name="previous_period">Предыдущий период</string>
     <string name="all_time">Всё время</string>
     <string name="custom_range">Произвольный диапазон</string>
+    <string name="navigate_previous_period">Предыдущий период</string>
+    <string name="navigate_next_period">Следующий период</string>
+    <string name="period_indicator_current">Текущий период</string>
 
     <!-- Pay Period Settings -->
     <string name="pay_period_title">Период зарплаты</string>

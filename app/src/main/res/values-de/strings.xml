@@ -211,6 +211,9 @@
     <string name="previous_period">Vorheriger Zeitraum</string>
     <string name="all_time">Gesamte Zeit</string>
     <string name="custom_range">Benutzerdefinierter Bereich</string>
+    <string name="navigate_previous_period">Vorheriger Zeitraum</string>
+    <string name="navigate_next_period">Nächster Zeitraum</string>
+    <string name="period_indicator_current">Aktueller Zeitraum</string>
 
     <!-- Pay Period Settings -->
     <string name="pay_period_title">Gehaltsperiode</string>

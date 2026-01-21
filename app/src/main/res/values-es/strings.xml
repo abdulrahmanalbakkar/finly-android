@@ -210,6 +210,9 @@
     <string name="previous_period">Período anterior</string>
     <string name="all_time">Todo el tiempo</string>
     <string name="custom_range">Rango personalizado</string>
+    <string name="navigate_previous_period">Período anterior</string>
+    <string name="navigate_next_period">Período siguiente</string>
+    <string name="period_indicator_current">Período actual</string>
 
     <!-- Pay Period Settings -->
     <string name="pay_period_title">Período de pago</string>

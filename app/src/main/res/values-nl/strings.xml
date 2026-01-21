@@ -210,6 +210,9 @@
     <string name="previous_period">Vorige periode</string>
     <string name="all_time">Alle tijd</string>
     <string name="custom_range">Aangepast bereik</string>
+    <string name="navigate_previous_period">Vorige periode</string>
+    <string name="navigate_next_period">Volgende periode</string>
+    <string name="period_indicator_current">Huidige periode</string>
 
     <!-- Pay Period Settings -->
     <string name="pay_period_title">Loonperiode</string>

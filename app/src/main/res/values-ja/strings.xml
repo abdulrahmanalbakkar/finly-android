@@ -210,6 +210,9 @@
     <string name="previous_period">前の期間</string>
     <string name="all_time">全期間</string>
     <string name="custom_range">カスタム範囲</string>
+    <string name="navigate_previous_period">前の期間</string>
+    <string name="navigate_next_period">次の期間</string>
+    <string name="period_indicator_current">現在の期間</string>
 
     <!-- Pay Period Settings -->
     <string name="pay_period_title">給与期間</string>

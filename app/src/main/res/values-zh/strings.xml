@@ -210,6 +210,9 @@
     <string name="previous_period">上一周期</string>
     <string name="all_time">全部时间</string>
     <string name="custom_range">自定义范围</string>
+    <string name="navigate_previous_period">上一周期</string>
+    <string name="navigate_next_period">下一周期</string>
+    <string name="period_indicator_current">当前周期</string>
 
     <!-- Pay Period Settings -->
     <string name="pay_period_title">工资周期</string>

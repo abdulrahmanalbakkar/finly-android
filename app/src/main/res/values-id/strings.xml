@@ -210,6 +210,9 @@
     <string name="previous_period">Periode Sebelumnya</string>
     <string name="all_time">Sepanjang Waktu</string>
     <string name="custom_range">Rentang Kustom</string>
+    <string name="navigate_previous_period">Periode sebelumnya</string>
+    <string name="navigate_next_period">Periode berikutnya</string>
+    <string name="period_indicator_current">Periode saat ini</string>
 
     <!-- Pay Period Settings -->
     <string name="pay_period_title">Periode Gaji</string>

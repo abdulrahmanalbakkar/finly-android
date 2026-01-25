@@ -92,6 +92,14 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.finly.app.common.MyDateUtils
 import com.finly.app.presentation.components.TimePickerDialog
+import com.finly.app.presentation.settings.components.AboutCard
+import com.finly.app.presentation.settings.components.AppearanceCard
+import com.finly.app.presentation.settings.components.DataManagementCard
+import com.finly.app.presentation.settings.components.LanguageCard
+import com.finly.app.presentation.settings.components.LanguagePickerDialog
+import com.finly.app.presentation.settings.components.NotificationCard
+import com.finly.app.presentation.settings.components.PayPeriodCard
+import com.finly.app.presentation.settings.components.PrivacyPolicyDialog
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -134,25 +142,6 @@ fun SettingsScreen(
             payPeriodBackgroundColor.animateTo(transparentColor, animationSpec = tween(800))
         }
     }
-
-    val languages = listOf(
-        "system" to stringResource(R.string.system_default),
-        "en" to "English",
-        "ar" to "العربية",
-        "tr" to "Türkçe",
-        "de" to "Deutsch",
-        "hi" to "हिन्दी",
-        "fr" to "Français",
-        "es" to "Español",
-        "id" to "Bahasa Indonesia",
-        "it" to "Italiano",
-        "nl" to "Nederlands",
-        "pt" to "Português",
-        "ru" to "Русский",
-        "ja" to "日本語",
-        "zh" to "中文",
-        "ko" to "한국어"
-    )
 
     // Launcher for creating a backup file
     val backupLauncher = rememberLauncherForActivityResult(
@@ -281,119 +270,15 @@ fun SettingsScreen(
                     }
 
                     item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                // Theme sub-section with segmented buttons
-                                Text(
-                                    text = stringResource(R.string.theme_settings),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                
-                                val themes = listOf(
-                                    "system" to stringResource(R.string.system_default),
-                                    "light" to stringResource(R.string.theme_light),
-                                    "dark" to stringResource(R.string.theme_dark)
-                                )
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    themes.forEach { (code, name) ->
-                                        androidx.compose.material3.FilterChip(
-                                            selected = state.userPreferences.theme == code,
-                                            onClick = { viewModel.setTheme(code) },
-                                            label = {
-                                                Text(
-                                                    text = name,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    maxLines = 1
-                                                )
-                                            },
-                                            colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                            )
-                                        )
-                                    }
-                                }
-                                
-                                // Divider between Theme and Color Theme
-                                Spacer(modifier = Modifier.height(12.dp))
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-                                Spacer(modifier = Modifier.height(12.dp))
-                                
-                                // Color Theme sub-section with horizontal colored circles
-                                Text(
-                                    text = stringResource(R.string.color_theme_settings),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Spacer(modifier = Modifier.height(12.dp))
-                                
-                                val isDark = when (state.userPreferences.theme) {
-                                    "dark" -> true
-                                    "light" -> false
-                                    else -> isSystemInDarkTheme()
-                                }
-
-                                val colorThemes = listOf(
-                                    "green" to (if (isDark) GreenPrimaryDark else GreenPrimaryLight),
-                                    "blue" to (if (isDark) BluePrimaryDark else BluePrimaryLight),
-                                    "purple" to (if (isDark) PurplePrimaryDark else PurplePrimaryLight),
-                                    "orange" to (if (isDark) OrangePrimaryDark else OrangePrimaryLight),
-                                    "red" to (if (isDark) RedPrimaryDark else RedPrimaryLight),
-                                    "grey" to (if (isDark) GreyPrimaryDark else GreyPrimaryLight)
-                                )
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceEvenly,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    colorThemes.forEach { (code, color) ->
-                                        val isSelected = state.userPreferences.colorScheme == code
-                                        Box(
-                                            modifier = Modifier
-                                                .size(if (isSelected) 44.dp else 36.dp)
-                                                .background(
-                                                    color = color,
-                                                    shape = CircleShape
-                                                )
-                                                .then(
-                                                    if (isSelected) {
-                                                        Modifier.background(
-                                                            color = Color.Transparent,
-                                                            shape = CircleShape
-                                                        )
-                                                    } else Modifier
-                                                )
-                                                .clickable {
-                                                    viewModel.setColorScheme(code) {
-                                                        (context as? android.app.Activity)?.recreate()
-                                                    }
-                                                },
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            if (isSelected) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Check,
-                                                    contentDescription = null,
-                                                    tint = Color.White,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                            }
-                                        }
-                                    }
+                        AppearanceCard(
+                            userPreferences = state.userPreferences,
+                            onSetTheme = viewModel::setTheme,
+                            onSetColorScheme = { code ->
+                                viewModel.setColorScheme(code) {
+                                    (context as? android.app.Activity)?.recreate()
                                 }
                             }
-                        }
+                        )
                     }
 
                     // ==========================================
@@ -419,139 +304,34 @@ fun SettingsScreen(
                     }
 
                     item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                // Reminder Toggle
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.reminder_enabled),
-                                        style = MaterialTheme.typography.bodyLarge
-                                    )
-                                    androidx.compose.material3.Switch(
-                                        checked = state.userPreferences.reminderEnabled,
-                                        onCheckedChange = { enabled ->
-                                            if (enabled) {
-                                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                                    if (ContextCompat.checkSelfPermission(
-                                                            context,
-                                                            Manifest.permission.POST_NOTIFICATIONS
-                                                        ) == PackageManager.PERMISSION_GRANTED
-                                                    ) {
-                                                        viewModel.setReminderEnabled(true, context)
-                                                    } else {
-                                                        // Request permission
-                                                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                                    }
-                                                } else {
-                                                    viewModel.setReminderEnabled(true, context)
-                                                }
-                                            } else {
-                                                viewModel.setReminderEnabled(false, context)
-                                            }
+                        NotificationCard(
+                            userPreferences = state.userPreferences,
+                            onToggleReminder = { enabled ->
+                                if (enabled) {
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        if (ContextCompat.checkSelfPermission(
+                                                context,
+                                                Manifest.permission.POST_NOTIFICATIONS
+                                            ) == PackageManager.PERMISSION_GRANTED
+                                        ) {
+                                            viewModel.setReminderEnabled(true, context)
+                                        } else {
+                                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                         }
-                                    )
-                                }
-
-                                if (state.userPreferences.reminderEnabled) {
-                                    Spacer(modifier = Modifier.height(16.dp))
-
-                                    // Reminder Time
-                                    Text(
-                                        text = stringResource(R.string.reminder_time),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    OutlinedCard(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable { showTimePicker = true }
-                                    ) {
-                                        // Format time for display
-                                        val timeParts = state.userPreferences.reminderTime.split(":")
-                                        val hour = timeParts[0].toIntOrNull() ?: 20
-                                        val minute = timeParts[1].toIntOrNull() ?: 0
-                                        
-                                        val calendar = Calendar.getInstance().apply {
-                                            set(Calendar.HOUR_OF_DAY, hour)
-                                            set(Calendar.MINUTE, minute)
-                                        }
-                                        val formattedTime = DateFormat.getTimeFormat(context).format(calendar.time)
-
-                                        Text(
-                                            text = formattedTime,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            modifier = Modifier.padding(16.dp)
-                                        )
+                                    } else {
+                                        viewModel.setReminderEnabled(true, context)
                                     }
-
-                                    Spacer(modifier = Modifier.height(16.dp))
-
-                                    // Active Days
-                                    Text(
-                                        text = stringResource(R.string.reminder_days),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    
-                                    // Day chips
-                                    FlowRow(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        val days = listOf(
-                                            1 to R.string.day_monday,
-                                            2 to R.string.day_tuesday,
-                                            3 to R.string.day_wednesday,
-                                            4 to R.string.day_thursday,
-                                            5 to R.string.day_friday,
-                                            6 to R.string.day_saturday,
-                                            7 to R.string.day_sunday
-                                        )
-                                        
-                                        days.forEach { (dayNum, dayStringRes) ->
-                                            androidx.compose.material3.FilterChip(
-                                                selected = state.userPreferences.reminderDays.contains(dayNum),
-                                                onClick = {
-                                                    val newDays = if (state.userPreferences.reminderDays.contains(dayNum)) {
-                                                        state.userPreferences.reminderDays - dayNum
-                                                    } else {
-                                                        state.userPreferences.reminderDays + dayNum
-                                                    }
-                                                    if (newDays.isNotEmpty()) {
-                                                        viewModel.setReminderDays(newDays, context)
-                                                    }
-                                                },
-                                                colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                                ),
-                                                label = {
-                                                    Text(
-                                                        text = stringResource(dayStringRes),
-                                                        style = MaterialTheme.typography.labelSmall
-                                                    )
-                                                }
-                                            )
-                                        }
-                                    }
+                                } else {
+                                    viewModel.setReminderEnabled(false, context)
                                 }
-                            }
-                        }
+                            },
+                            onSetReminderDays = { days -> viewModel.setReminderDays(days, context) },
+                            onTimeClick = { showTimePicker = true }
+                        )
                     }
 
                     // ==========================================
-                    // PAY PERIOD SETTINGS
+                    // 3. PAY PERIOD SETTINGS
                     // ==========================================
                     item {
                         var showPayPeriodHelp by rememberSaveable { mutableStateOf(false) }
@@ -605,344 +385,27 @@ fun SettingsScreen(
 
                     item {
                         Box(modifier = Modifier.fillMaxWidth()) {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                            ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                // Period Type Selection
-                                Text(
-                                    text = stringResource(R.string.period_type),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-
-
-                                val periodTypes = listOf(
-                                    "weekly" to stringResource(R.string.period_type_weekly),
-                                    "monthly" to stringResource(R.string.period_type_monthly),
-                                    "custom" to stringResource(R.string.period_type_custom)
-                                )
-
-                                FlowRow(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    periodTypes.forEach { (code, name) ->
-                                        androidx.compose.material3.FilterChip(
-                                            selected = state.userPreferences.periodType == code,
-                                            onClick = { viewModel.setPeriodType(code) },
-                                            label = {
-                                                Text(
-                                                    text = name,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    maxLines = 1
-                                                )
-                                            },
-                                            colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                            )
-                                        )
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.height(12.dp))
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-                                Spacer(modifier = Modifier.height(12.dp))
-
-                                // Start Day Selection (varies by period type)
-                                if (state.userPreferences.periodType != "custom") {
-                                    Text(
-                                        text = stringResource(R.string.period_start_day),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                }
-
-                                when (state.userPreferences.periodType) {
-                                    "weekly" -> {
-                                        var showDayPicker by rememberSaveable { mutableStateOf(false) }
-                                        val daysOfWeek = listOf(
-                                            1 to R.string.day_monday,
-                                            2 to R.string.day_tuesday,
-                                            3 to R.string.day_wednesday,
-                                            4 to R.string.day_thursday,
-                                            5 to R.string.day_friday,
-                                            6 to R.string.day_saturday,
-                                            7 to R.string.day_sunday
-                                        )
-
-                                        OutlinedCard(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clickable { showDayPicker = true }
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.padding(16.dp),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                val currentDayRes = daysOfWeek.find { it.first == state.userPreferences.periodStartDayOfWeek }?.second
-                                                Text(
-                                                    text = currentDayRes?.let { stringResource(it) } ?: "",
-                                                    style = MaterialTheme.typography.bodyLarge
-                                                )
-                                            }
-                                        }
-
-                                        if (showDayPicker) {
-                                            androidx.compose.material3.AlertDialog(
-                                                onDismissRequest = { showDayPicker = false },
-                                                confirmButton = {
-                                                    TextButton(onClick = { showDayPicker = false }) {
-                                                        Text(stringResource(R.string.cancel))
-                                                    }
-                                                },
-                                                title = {
-                                                    Text(stringResource(R.string.select_start_day))
-                                                },
-                                                text = {
-                                                    FlowRow(
-                                                        modifier = Modifier
-                                                            .fillMaxWidth()
-                                                            .verticalScroll(rememberScrollState()),
-                                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                                    ) {
-                                                        daysOfWeek.forEach { (dayNum, dayStringRes) ->
-                                                            androidx.compose.material3.FilterChip(
-                                                                selected = state.userPreferences.periodStartDayOfWeek == dayNum,
-                                                                onClick = {
-                                                                    viewModel.setPeriodStartDayOfWeek(dayNum)
-                                                                    showDayPicker = false
-                                                                },
-                                                                label = {
-                                                                    Text(
-                                                                        text = stringResource(dayStringRes),
-                                                                        style = MaterialTheme.typography.labelMedium
-                                                                    )
-                                                                },
-                                                                colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                                                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                                                )
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            )
-                                        }
-                                    }
-                                    "custom" -> {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                                        ) {
-                                            // 1. Start Date Picker
-                                            var showDatePicker by rememberSaveable { mutableStateOf(false) }
-                                            
-                                            // Current anchor date or today if null
-                                            val currentAnchor = state.userPreferences.periodAnchorDate ?: System.currentTimeMillis()
-                                            val dateString = MyDateUtils.formatDatePickerDate(currentAnchor)
-
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = stringResource(R.string.period_start_date),
-                                                    style = MaterialTheme.typography.labelLarge,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.padding(bottom = 8.dp)
-                                                )
-                                                OutlinedCard(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .clickable { showDatePicker = true }
-                                                ) {
-                                                    Text(
-                                                        text = dateString,
-                                                        style = MaterialTheme.typography.bodyLarge,
-                                                        modifier = Modifier.padding(16.dp)
-                                                    )
-                                                }
-                                            }
-
-                                            if (showDatePicker) {
-                                                val datePickerState = rememberDatePickerState(
-                                                    initialSelectedDateMillis = currentAnchor
-                                                )
-                                                
-                                                DatePickerDialog(
-                                                    onDismissRequest = { showDatePicker = false },
-                                                    confirmButton = {
-                                                        TextButton(
-                                                            onClick = {
-                                                                datePickerState.selectedDateMillis?.let {
-                                                                    viewModel.setPeriodAnchorDate(it)
-                                                                }
-                                                                showDatePicker = false
-                                                            }
-                                                        ) {
-                                                            Text(stringResource(android.R.string.ok))
-                                                        }
-                                                    },
-                                                    dismissButton = {
-                                                        TextButton(onClick = { showDatePicker = false }) {
-                                                            Text(stringResource(R.string.cancel))
-                                                        }
-                                                    }
-                                                ) {
-                                                    DatePicker(state = datePickerState)
-                                                }
-                                            }
-
-                                            // 2. Amount of days input
-                                            var showLengthPicker by rememberSaveable { mutableStateOf(false) }
-
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = stringResource(R.string.period_length),
-                                                    style = MaterialTheme.typography.labelLarge,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.padding(bottom = 8.dp)
-                                                )
-                                                OutlinedCard(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .clickable { showLengthPicker = true },
-                                                    colors = CardDefaults.outlinedCardColors()
-                                                ) {
-                                                    Text(
-                                                        text = if (state.userPreferences.periodLength == 365) 
-                                                            stringResource(R.string.period_length_yearly) 
-                                                        else 
-                                                            pluralStringResource(R.plurals.period_length_days, state.userPreferences.periodLength, state.userPreferences.periodLength),
-                                                        style = MaterialTheme.typography.bodyLarge,
-                                                        modifier = Modifier.padding(16.dp)
-                                                    )
-                                                }
-                                            }
-
-                                            if (showLengthPicker) {
-                                                PeriodLengthPickerDialog(
-                                                    currentLength = state.userPreferences.periodLength,
-                                                    onDismiss = { showLengthPicker = false },
-                                                    onConfirm = { newLength ->
-                                                        viewModel.setPeriodLength(newLength)
-                                                        showLengthPicker = false
-                                                    }
-                                                )
-                                            }
-                                        }
-                                    }
-                                    "monthly" -> {
-                                        var showDayPicker by rememberSaveable { mutableStateOf(false) } // Renamed locally to avoid conflict if reused, but here it's inside when block
-                                        
-                                        OutlinedCard(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clickable { showDayPicker = true }
-                                        ) {
-                                            Text(
-                                                text = state.userPreferences.periodStartDayOfMonth.toString(),
-                                                style = MaterialTheme.typography.bodyLarge,
-                                                modifier = Modifier.padding(16.dp)
-                                            )
-                                        }
-                                        
-                                        if (showDayPicker) {
-                                            androidx.compose.material3.AlertDialog(
-                                                onDismissRequest = { showDayPicker = false },
-                                                confirmButton = {},
-                                                title = { 
-                                                    Text(
-                                                        stringResource(R.string.select_start_day),
-                                                        modifier = Modifier.fillMaxWidth()
-                                                    ) 
-                                                },
-                                                text = {
-                                                    // 7-column grid for days (like a calendar week)
-                                                    Column(
-                                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                                    ) {
-                                                        (1..28).chunked(7).forEach { week ->
-                                                            Row(
-                                                                modifier = Modifier.fillMaxWidth(),
-                                                                horizontalArrangement = Arrangement.SpaceEvenly
-                                                            ) {
-                                                                week.forEach { day ->
-                                                                    val isSelected = state.userPreferences.periodStartDayOfMonth == day
-                                                                    Box(
-                                                                        modifier = Modifier
-                                                                            .size(40.dp)
-                                                                            .background(
-                                                                                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                                                                shape = CircleShape
-                                                                            )
-                                                                            .clickable {
-                                                                                viewModel.setPeriodStartDayOfMonth(day)
-                                                                                showDayPicker = false
-                                                                            },
-                                                                        contentAlignment = Alignment.Center
-                                                                    ) {
-                                                                        Text(
-                                                                            text = day.toString(),
-                                                                            style = MaterialTheme.typography.bodyMedium,
-                                                                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-                                                                        )
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            )
-                                        }
-                                    }
-                                    // No additional UI for monthly (day selector managed above)
-                                }
-
-                                // Period Preview
-                                Spacer(modifier = Modifier.height(12.dp))
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-                                Spacer(modifier = Modifier.height(12.dp))
-                                
-                                val periodType = when (state.userPreferences.periodType) {
-                                    "weekly" -> com.finly.app.domain.model.PeriodType.WEEKLY
-                                    "custom" -> com.finly.app.domain.model.PeriodType.CUSTOM
-                                    else -> com.finly.app.domain.model.PeriodType.MONTHLY
-                                }
-                                val currentPeriod = com.finly.app.common.PeriodUtils.calculatePeriodBoundaries(
-                                    periodType = periodType,
-                                    periodStartDayOfMonth = state.userPreferences.periodStartDayOfMonth,
-                                    periodStartDayOfWeek = state.userPreferences.periodStartDayOfWeek,
-                                    periodLength = state.userPreferences.periodLength,
-                                    periodAnchorDate = state.userPreferences.periodAnchorDate
-                                )
-                                val periodRangeText = com.finly.app.common.PeriodUtils.formatPeriodRange(
-                                    currentPeriod.first, currentPeriod.second
-                                )
-                                
-                                Text(
-                                    text = stringResource(R.string.current_period_preview, periodRangeText),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
+                            PayPeriodCard(
+                                userPreferences = state.userPreferences,
+                                onSetPeriodType = viewModel::setPeriodType,
+                                onSetPeriodStartDayOfWeek = viewModel::setPeriodStartDayOfWeek,
+                                onSetPeriodStartDayOfMonth = viewModel::setPeriodStartDayOfMonth,
+                                onSetPeriodAnchorDate = viewModel::setPeriodAnchorDate,
+                                onSetPeriodLength = viewModel::setPeriodLength,
+                                onHelpClick = {}
+                            )
                         
-                        // Highlight overlay
-                        Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .background(payPeriodBackgroundColor.value, CardDefaults.shape)
-                        )
+                            // Highlight overlay
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .background(payPeriodBackgroundColor.value, CardDefaults.shape)
+                            )
+                        }
                     }
-                }
 
                     // ==========================================
-                    // 3. DATA MANAGEMENT (with Deleted Items inside)
+                    // 4. DATA MANAGEMENT
                     // ==========================================
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
@@ -964,87 +427,20 @@ fun SettingsScreen(
                     }
 
                     item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                // Deleted Items row
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(
-                                            color = MaterialTheme.colorScheme.surface,
-                                            shape = MaterialTheme.shapes.medium
-                                        )
-                                        .clickable { onNavigateToDeletedItems() }
-                                        .padding(horizontal = 12.dp, vertical = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.deleted_items_title),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Box(
-                                        modifier = Modifier
-                                            .background(
-                                                color = if (deletedItemsCount > 0) 
-                                                    MaterialTheme.colorScheme.primary 
-                                                else 
-                                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                                                shape = CircleShape
-                                            )
-                                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = deletedItemsCount.toString(),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = if (deletedItemsCount > 0) 
-                                                MaterialTheme.colorScheme.onPrimary 
-                                            else 
-                                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(24.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-                                
-                                Button(
-                                    onClick = {
-                                        backupLauncher.launch("finly_backup_${MyDateUtils.getBackupDate()}.json")
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(text = stringResource(R.string.backup_data))
-                                }
-
-                                OutlinedButton(
-                                    onClick = {
-                                        restoreLauncher.launch(arrayOf("application/json"))
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(text = stringResource(R.string.restore_data))
-                                }
+                        DataManagementCard(
+                            deletedItemsCount = deletedItemsCount,
+                            onNavigateToDeletedItems = onNavigateToDeletedItems,
+                            onBackupClick = {
+                                backupLauncher.launch("finly_backup_${MyDateUtils.getBackupDate()}.json")
+                            },
+                            onRestoreClick = {
+                                restoreLauncher.launch(arrayOf("application/json"))
                             }
-                        }
+                        )
                     }
 
                     // ==========================================
-                    // 4. LANGUAGE SETTINGS (First - one-time setup)
+                    // 5. LANGUAGE SETTINGS
                     // ==========================================
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
@@ -1066,39 +462,14 @@ fun SettingsScreen(
                     }
 
                     item {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { showLanguageDialog = true },
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .padding(16.dp)
-                                    .fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.language_settings),
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-
-                                val currentLanguageName = languages.find { it.first == state.userPreferences.languageCode }?.second
-                                    ?: stringResource(R.string.system_default)
-
-                                Text(
-                                    text = currentLanguageName,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
+                        LanguageCard(
+                            currentLanguageCode = state.userPreferences.languageCode,
+                            onClick = { showLanguageDialog = true }
+                        )
                     }
 
                     // ==========================================
-                    // 5. ABOUT SECTION
+                    // 6. ABOUT SECTION
                     // ==========================================
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
@@ -1120,25 +491,9 @@ fun SettingsScreen(
                     }
 
                     item {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { showPrivacyDialog = true },
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .padding(16.dp)
-                                    .fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.privacy_policy),
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                            }
-                        }
+                        AboutCard(
+                            onPrivacyClick = { showPrivacyDialog = true }
+                        )
                     }
 
                     item {
@@ -1162,48 +517,12 @@ fun SettingsScreen(
     
     // Language Selection Dialog
     if (showLanguageDialog) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showLanguageDialog = false },
-            confirmButton = {
-                TextButton(onClick = { showLanguageDialog = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
+        LanguagePickerDialog(
+            currentLanguageCode = state.userPreferences.languageCode,
+            onLanguageSelected = { code -> 
+                viewModel.setLanguage(code)
             },
-            title = { Text(stringResource(R.string.language_settings)) },
-            text = {
-                Column(
-                    modifier = Modifier
-                        .heightIn(max = 400.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    languages.forEach { (code, name) ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .selectable(
-                                    selected = state.userPreferences.languageCode == code,
-                                    onClick = {
-                                        viewModel.setLanguage(code)
-                                        showLanguageDialog = false
-                                    },
-                                    role = Role.RadioButton
-                                )
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = state.userPreferences.languageCode == code,
-                                onClick = null
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = name,
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                        }
-                    }
-                }
-            }
+            onDismiss = { showLanguageDialog = false }
         )
     }
 
@@ -1229,24 +548,8 @@ fun SettingsScreen(
 
     // Privacy Policy Dialog
     if (showPrivacyDialog) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showPrivacyDialog = false },
-            confirmButton = {
-                TextButton(onClick = { showPrivacyDialog = false }) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
-            title = { Text(stringResource(R.string.privacy_policy)) },
-            text = {
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState())
-                ) {
-                    Text(
-                        text = stringResource(R.string.privacy_policy_content),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            }
+        PrivacyPolicyDialog(
+            onDismiss = { showPrivacyDialog = false }
         )
     }
 }

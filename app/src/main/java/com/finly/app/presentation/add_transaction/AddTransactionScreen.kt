@@ -1,3 +1,5 @@
+@file:Suppress("COMPOSE_APPLIER_CALL_MISMATCH")
+
 package com.finly.app.presentation.add_transaction
 
 import android.content.res.Configuration
@@ -81,6 +83,7 @@ import com.finly.app.common.CurrencyConstants
 import com.finly.app.common.MyDateUtils
 import com.finly.app.common.ForceHideSystemBarsInLandscape
 import com.finly.app.presentation.components.TimePickerDialog
+import com.finly.app.presentation.components.MyDatePickerDialog
 import com.finly.app.common.clearFocusOnTap
 import com.finly.app.common.getLocalizedCategoryName
 import com.finly.app.domain.model.Category
@@ -160,38 +163,13 @@ fun AddTransactionScreen(
     }
 
     if (showDatePicker) {
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = state.selectedDate
-        )
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        datePickerState.selectedDateMillis?.let { selectedMillis ->
-                            viewModel.onEvent(AddTransactionEvent.SelectDate(selectedMillis))
-                        }
-                        showDatePicker = false
-                    }
-                ) {
-                    Text(stringResource(android.R.string.ok))
-                }
+        MyDatePickerDialog(
+            initialSelectedDateMillis = state.selectedDate,
+            onConfirm = { selectedMillis ->
+                viewModel.onEvent(AddTransactionEvent.SelectDate(selectedMillis))
             },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            }
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 500.dp)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                DatePicker(state = datePickerState)
-            }
-        }
+            onDismiss = { showDatePicker = false }
+        )
     }
 
     // Time Picker Dialog

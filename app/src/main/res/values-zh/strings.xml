@@ -240,4 +240,5 @@
     <string name="select_number_of_days">选择天数</string>
     <string name="decrease_days">减少天数</string>
     <string name="increase_days">增加天数</string>
+    <string name="clear_search">清除搜索</string>
 </resources>

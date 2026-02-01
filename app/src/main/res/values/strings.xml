@@ -53,6 +53,7 @@
     <string name="no_transactions_title">No transactions yet</string>
     <string name="fab_spotlight_hint">Tap here to add your first transaction</string>
     <string name="search_transactions_hint">Search transactions</string>
+    <string name="clear_search">Clear search</string>
     <string name="filter_transactions_title">Filter Transactions</string>
     <string name="filter_type">Type</string>
     <string name="filter_categories">Categories</string>

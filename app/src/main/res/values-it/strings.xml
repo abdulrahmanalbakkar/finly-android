@@ -242,4 +242,5 @@
     <string name="select_number_of_days">Seleziona numero di giorni</string>
     <string name="decrease_days">Diminuisci giorni</string>
     <string name="increase_days">Aumenta giorni</string>
+    <string name="clear_search">Cancella ricerca</string>
 </resources>

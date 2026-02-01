@@ -241,4 +241,5 @@
     <string name="select_number_of_days">Pilih Jumlah Hari</string>
     <string name="decrease_days">Kurangi hari</string>
     <string name="increase_days">Tambah hari</string>
+    <string name="clear_search">Hapus pencarian</string>
 </resources>

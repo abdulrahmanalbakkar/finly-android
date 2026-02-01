@@ -247,5 +247,6 @@
     <string name="select_number_of_days">اختر عدد الأيام</string>
     <string name="decrease_days">تقليل الأيام</string>
     <string name="increase_days">زيادة الأيام</string>
+    <string name="clear_search">مسح البحث</string>
 </resources>
 

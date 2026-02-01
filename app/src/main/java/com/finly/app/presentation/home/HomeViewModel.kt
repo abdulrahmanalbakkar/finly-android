@@ -255,7 +255,7 @@ class HomeViewModel @Inject constructor(
             showSwipeDeleteHint = !prefs.hasShownSwipeDeleteHint && filteredList.isNotEmpty(),
             showFabSpotlight = !prefs.hasShownFabSpotlight && currencyBalances.isEmpty(),
             selectedPeriod = selectedPeriod,
-            periodBoundaries = currentPeriodBoundaries,
+            periodBoundaries = periodBoundaries,
             previousPeriodBoundaries = previousPeriodBoundaries,
             periodType = periodType,
             periodStartDayOfMonth = prefs.periodStartDayOfMonth,

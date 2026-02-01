@@ -9,6 +9,7 @@ import com.finly.app.domain.model.PeriodType
 import com.finly.app.domain.model.SortOption
 import com.finly.app.domain.model.Transaction
 import com.finly.app.domain.model.TransactionType
+import com.finly.app.domain.repository.CategoryRepository
 import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.domain.usecase.DeleteTransactionUseCase
 import com.finly.app.domain.usecase.GetTransactionUseCase
@@ -49,7 +50,8 @@ class HomeViewModel @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
     private val restoreTransactionUseCase: RestoreTransactionUseCase,
-    private val getTransactionUseCase: GetTransactionUseCase
+    private val getTransactionUseCase: GetTransactionUseCase,
+    private val categoryRepository: CategoryRepository
 ) : ViewModel() {
 
     /** Currently selected currency tab filter. Null means show all currencies. */
@@ -101,8 +103,12 @@ class HomeViewModel @Inject constructor(
             _sortOption,
             _selectedPeriod
         ) { values -> values },
-        _selectedTransactionIds
-    ) { values, selectedIds ->
+        _selectedTransactionIds,
+        combine(
+            categoryRepository.getCategories(TransactionType.INCOME),
+            categoryRepository.getCategories(TransactionType.EXPENSE)
+        ) { income, expense -> income + expense }
+    ) { values, selectedIds, allCategoryObjects ->
         val innerValues = values
         val allTransactions = innerValues[0] as List<Transaction>
         val prefs = innerValues[1] as com.finly.app.domain.model.UserPreferences
@@ -189,8 +195,8 @@ class HomeViewModel @Inject constructor(
             currencyFilter
         }
 
-        // Collect unique categories for the filter sheet
-        val allCategories = allTransactions.map { it.category }.distinct().sorted()
+        // Categories are now passed from repository (with type info)
+        // allCategoryObjects is already combined from INCOME and EXPENSE flows
 
         // Apply filter chain to transaction list (starting from period-filtered)
         var filteredList = periodFilteredTransactions
@@ -218,6 +224,16 @@ class HomeViewModel @Inject constructor(
             filteredList = filteredList.filter { it.category in filters.categories }
         }
 
+        // Amount range filter
+        filters.amountRange.let { (min, max) ->
+            if (min != null) {
+                filteredList = filteredList.filter { it.amount >= min }
+            }
+            if (max != null) {
+                filteredList = filteredList.filter { it.amount <= max }
+            }
+        }
+
         // Apply sorting
         filteredList = when (sortOption) {
             SortOption.NEWEST -> filteredList.sortedByDescending { it.date }
@@ -238,7 +254,9 @@ class HomeViewModel @Inject constructor(
         val hasActiveFilters = currencyFilter != null ||
                 filters.query.isNotBlank() ||
                 filters.types.isNotEmpty() ||
-                filters.categories.isNotEmpty()
+                filters.categories.isNotEmpty() ||
+                filters.amountRange.first != null ||
+                filters.amountRange.second != null
 
         HomeState(
             transactions = filteredList,
@@ -246,7 +264,7 @@ class HomeViewModel @Inject constructor(
             defaultCurrency = defaultCurrency,
             selectedCurrencyFilter = effectiveCurrencyFilter,
             filterState = filters,
-            availableCategories = allCategories,
+            availableCategories = allCategoryObjects,
             sortOption = sortOption,
             isLoading = false,
             filteredIncome = filteredIncome,
@@ -367,6 +385,41 @@ class HomeViewModel @Inject constructor(
     
     /** Convenience method to remove a category filter from chips. */
     fun removeCategoryFilter(cat: String) = onCategoryFilterChanged(cat)
+
+    /** Clears the amount range filter. */
+    fun clearAmountRangeFilter() {
+        _filterState.update { it.copy(amountRange = null to null) }
+    }
+
+    /**
+     * Calculates the number of transactions that would match
+     * the given filter state. Used for live preview in filter sheet.
+     */
+    fun getFilteredTransactionCount(proposedFilter: TransactionFilterState): Int {
+        val currentState = state.value
+        var filtered = currentState.transactions
+
+        // Re-apply filters from current state that are NOT in the proposed filter
+        // (like currency filter which is separate from the filter sheet)
+        
+        // Apply proposed type filter
+        if (proposedFilter.types.isNotEmpty()) {
+            filtered = filtered.filter { it.type in proposedFilter.types }
+        }
+        
+        // Apply proposed category filter
+        if (proposedFilter.categories.isNotEmpty()) {
+            filtered = filtered.filter { it.category in proposedFilter.categories }
+        }
+        
+        // Apply proposed amount range filter
+        proposedFilter.amountRange.let { (min, max) ->
+            if (min != null) filtered = filtered.filter { it.amount >= min }
+            if (max != null) filtered = filtered.filter { it.amount <= max }
+        }
+        
+        return filtered.size
+    }
 
     fun onSortOptionSelected(option: SortOption) {
         _sortOption.value = option

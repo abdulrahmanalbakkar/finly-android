@@ -35,6 +35,7 @@ fun ActiveFilterChips(
     filterState: TransactionFilterState,
     onRemoveType: (TransactionType) -> Unit,
     onRemoveCategory: (String) -> Unit,
+    onClearAmountRange: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     LazyRow(
@@ -59,5 +60,40 @@ fun ActiveFilterChips(
                 trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
             )
         }
+
+        // Amount range chip
+        val (min, max) = filterState.amountRange
+        if (min != null || max != null) {
+            item {
+                val minFormatted = min?.let { formatAmount(it) }
+                val maxFormatted = max?.let { formatAmount(it) }
+                InputChip(
+                    selected = true,
+                    onClick = { onClearAmountRange() },
+                    label = {
+                        Text(
+                            when {
+                                minFormatted != null && maxFormatted != null -> "$minFormatted - $maxFormatted"
+                                minFormatted != null -> "≥ $minFormatted"
+                                maxFormatted != null -> "≤ $maxFormatted"
+                                else -> ""
+                            }
+                        )
+                    },
+                    trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Format amount without trailing .0 for whole numbers.
+ */
+private fun formatAmount(value: Double): String {
+    return if (value == value.toLong().toDouble()) {
+        value.toLong().toString()
+    } else {
+        value.toString()
     }
 }

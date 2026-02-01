@@ -1,5 +1,6 @@
 package com.finly.app.presentation.home
 
+import com.finly.app.domain.model.Category
 import com.finly.app.domain.model.Currency
 import com.finly.app.domain.model.PeriodSelection
 import com.finly.app.domain.model.PeriodType
@@ -54,7 +55,7 @@ data class TransactionFilterState(
  * @property defaultCurrency User's primary currency (shown first).
  * @property selectedCurrencyFilter Currently selected currency tab, or null for all.
  * @property filterState Current filter criteria applied to transactions.
- * @property availableCategories All unique categories for the filter sheet.
+ * @property availableCategories All categories with type info for the filter sheet.
  * @property isLoading True while initial data is being loaded from database.
  * @property filteredIncome Total income of filtered transactions.
  * @property filteredExpense Total expense of filtered transactions.
@@ -69,7 +70,7 @@ data class HomeState(
     val defaultCurrency: Currency? = null,
     val selectedCurrencyFilter: String? = null,
     val filterState: TransactionFilterState = TransactionFilterState(),
-    val availableCategories: List<String> = emptyList(),
+    val availableCategories: List<Category> = emptyList(),
     val sortOption: SortOption = SortOption.NEWEST,
     val isLoading: Boolean = true,
     val filteredIncome: Double = 0.0,

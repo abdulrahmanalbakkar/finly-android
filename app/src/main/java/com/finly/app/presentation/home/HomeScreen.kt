@@ -188,6 +188,7 @@ fun HomeScreen(
             FilterBottomSheet(
                 currentFilter = state.filterState,
                 allCategories = state.availableCategories,
+                onGetFilteredCount = viewModel::getFilteredTransactionCount,
                 onApply = { newFilters ->
                     viewModel.updateFilters(newFilters)
                 },
@@ -521,13 +522,14 @@ fun HomeScreen(
                                         )
                                     }
 
-                                    if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty()) {
+                                    if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.amountRange.first != null || state.filterState.amountRange.second != null) {
                                         item {
                                             Spacer(modifier = Modifier.height(8.dp))
                                             ActiveFilterChips(
                                                 filterState = state.filterState,
                                                 onRemoveType = viewModel::removeTypeFilter,
-                                                onRemoveCategory = viewModel::removeCategoryFilter
+                                                onRemoveCategory = viewModel::removeCategoryFilter,
+                                                onClearAmountRange = viewModel::clearAmountRangeFilter
                                             )
                                         }
                                     }
@@ -678,11 +680,12 @@ fun HomeScreen(
 
                             item {
                                 Column {
-                                    if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty()) {
+                                    if (state.filterState.types.isNotEmpty() || state.filterState.categories.isNotEmpty() || state.filterState.amountRange.first != null || state.filterState.amountRange.second != null) {
                                         ActiveFilterChips(
                                             filterState = state.filterState,
                                             onRemoveType = viewModel::removeTypeFilter,
-                                            onRemoveCategory = viewModel::removeCategoryFilter
+                                            onRemoveCategory = viewModel::removeCategoryFilter,
+                                            onClearAmountRange = viewModel::clearAmountRangeFilter
                                         )
                                     }
                                     Spacer(modifier = Modifier.height(8.dp)) // Spacer moved outside if check

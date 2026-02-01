@@ -13,7 +13,7 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("Untitled.jks")
+            storeFile = file("release-key.jks")
             storePassword = "Fusion*1997"
             keyAlias = "key0"
             keyPassword = "Fusion*1997"

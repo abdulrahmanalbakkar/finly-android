@@ -48,7 +48,6 @@
     <string name="select_number_of_days">Select Number of Days</string>
     <string name="decrease_days">Decrease days</string>
     <string name="increase_days">Increase days</string>
-
     <string name="delete">Delete</string>
     <string name="no_transactions_title">No transactions yet</string>
     <string name="fab_spotlight_hint">Tap here to add your first transaction</string>

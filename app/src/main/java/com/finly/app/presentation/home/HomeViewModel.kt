@@ -488,4 +488,36 @@ class HomeViewModel @Inject constructor(
         val allIds = state.value.transactions.map { it.id }.toSet()
         _selectedTransactionIds.value = allIds
     }
+
+    // Period settings methods (for inline period settings popup)
+
+    fun setPeriodType(type: String) {
+        viewModelScope.launch {
+            userPreferencesRepository.setPeriodType(type)
+        }
+    }
+
+    fun setPeriodStartDayOfMonth(day: Int) {
+        viewModelScope.launch {
+            userPreferencesRepository.setPeriodStartDayOfMonth(day)
+        }
+    }
+
+    fun setPeriodStartDayOfWeek(day: Int) {
+        viewModelScope.launch {
+            userPreferencesRepository.setPeriodStartDayOfWeek(day)
+        }
+    }
+
+    fun setPeriodAnchorDate(date: Long) {
+        viewModelScope.launch {
+            userPreferencesRepository.setPeriodAnchorDate(date)
+        }
+    }
+
+    fun setPeriodLength(length: Int) {
+        viewModelScope.launch {
+            userPreferencesRepository.setPeriodLength(length)
+        }
+    }
 }

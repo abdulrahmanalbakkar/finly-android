@@ -229,7 +229,11 @@ fun HomeScreen(
                 onNavigatePrevious = { viewModel.onNavigateToPreviousPeriod() },
                 onNavigateNext = { viewModel.onNavigateToNextPeriod() },
                 onDismiss = { showPeriodSheet = false },
-                onNavigateToSettings = { onNavigateToSettings(true) }
+                onSetPeriodType = { viewModel.setPeriodType(it) },
+                onSetPeriodStartDayOfWeek = { viewModel.setPeriodStartDayOfWeek(it) },
+                onSetPeriodStartDayOfMonth = { viewModel.setPeriodStartDayOfMonth(it) },
+                onSetPeriodAnchorDate = { viewModel.setPeriodAnchorDate(it) },
+                onSetPeriodLength = { viewModel.setPeriodLength(it) }
             )
         }
     }

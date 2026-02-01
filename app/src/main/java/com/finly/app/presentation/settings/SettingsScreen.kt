@@ -37,7 +37,6 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -60,6 +59,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -100,6 +101,8 @@ import com.finly.app.presentation.settings.components.LanguagePickerDialog
 import com.finly.app.presentation.settings.components.NotificationCard
 import com.finly.app.presentation.settings.components.PayPeriodCard
 import com.finly.app.presentation.settings.components.PrivacyPolicyDialog
+import com.finly.app.presentation.manage_categories.ManageCategoriesSheet
+import androidx.compose.material.icons.filled.Category
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -118,6 +121,8 @@ fun SettingsScreen(
     var showTimePicker by rememberSaveable { mutableStateOf(false) }
     var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
     var showPrivacyDialog by rememberSaveable { mutableStateOf(false) }
+    var showManageCategoriesSheet by rememberSaveable { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState()
 
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     
@@ -405,7 +410,57 @@ fun SettingsScreen(
                     }
 
                     // ==========================================
-                    // 4. DATA MANAGEMENT
+                    // 4. CATEGORIES
+                    // ==========================================
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Category,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.manage_categories),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                    }
+
+                    item {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showManageCategoriesSheet = true },
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.manage_categories_title),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
+                    // ==========================================
+                    // 5. DATA MANAGEMENT
                     // ==========================================
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
@@ -440,7 +495,7 @@ fun SettingsScreen(
                     }
 
                     // ==========================================
-                    // 5. LANGUAGE SETTINGS
+                    // 6. LANGUAGE SETTINGS
                     // ==========================================
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
@@ -469,7 +524,7 @@ fun SettingsScreen(
                     }
 
                     // ==========================================
-                    // 6. ABOUT SECTION
+                    // 7. ABOUT SECTION
                     // ==========================================
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
@@ -551,5 +606,15 @@ fun SettingsScreen(
         PrivacyPolicyDialog(
             onDismiss = { showPrivacyDialog = false }
         )
+    }
+
+    // Manage Categories Sheet
+    if (showManageCategoriesSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showManageCategoriesSheet = false },
+            sheetState = sheetState
+        ) {
+            ManageCategoriesSheet()
+        }
     }
 }

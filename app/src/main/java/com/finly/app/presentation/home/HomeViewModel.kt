@@ -84,9 +84,9 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** Last deleted transaction for undo functionality. */
-    private val _lastDeletedTransaction = MutableStateFlow<Transaction?>(null)
-    val lastDeletedTransaction: StateFlow<Transaction?> = _lastDeletedTransaction.asStateFlow()
+    /** Last deleted transactions for undo functionality. */
+    private val _lastDeletedTransactions = MutableStateFlow<List<Transaction>>(emptyList())
+    val lastDeletedTransactions: StateFlow<List<Transaction>> = _lastDeletedTransactions.asStateFlow()
 
     /**
      * Combined UI state that reacts to changes in transactions,
@@ -278,11 +278,19 @@ class HomeViewModel @Inject constructor(
      */
     fun onToggleCurrencyFilter(currencyCode: String) {
         _selectedCurrencyFilter.value = if (_selectedCurrencyFilter.value == currencyCode) null else currencyCode
+        // Clear selection when filter changes to avoid confusion
+        if (_selectedTransactionIds.value.isNotEmpty()) {
+            clearSelection()
+        }
     }
 
     /** Updates the search query filter. */
     fun onSearchQueryChanged(query: String) {
         _filterState.update { it.copy(query = query) }
+        // Clear selection when search changes to avoid confusion
+        if (_selectedTransactionIds.value.isNotEmpty()) {
+            clearSelection()
+        }
     }
 
     /** Toggles a transaction type in the filter. */
@@ -290,6 +298,10 @@ class HomeViewModel @Inject constructor(
         _filterState.update {
             val newTypes = if (it.types.contains(type)) it.types - type else it.types + type
             it.copy(types = newTypes)
+        }
+        // Clear selection when type filter changes to avoid confusion
+        if (_selectedTransactionIds.value.isNotEmpty()) {
+            clearSelection()
         }
     }
 
@@ -299,11 +311,19 @@ class HomeViewModel @Inject constructor(
             val newCats = if (it.categories.contains(category)) it.categories - category else it.categories + category
             it.copy(categories = newCats)
         }
+        // Clear selection when category filter changes to avoid confusion
+        if (_selectedTransactionIds.value.isNotEmpty()) {
+            clearSelection()
+        }
     }
 
     /** Updates the selected period for viewing transactions. */
     fun onPeriodSelected(period: PeriodSelection) {
         _selectedPeriod.value = period
+        // Clear selection when period changes to avoid confusion
+        if (_selectedTransactionIds.value.isNotEmpty()) {
+            clearSelection()
+        }
         // Persist AllTime and CurrentPeriod (offset 0); other offsets and CustomRange reset to current
         viewModelScope.launch {
             val selectionString = when (period) {
@@ -336,6 +356,10 @@ class HomeViewModel @Inject constructor(
     /** Replaces the entire filter state. Used when applying from filter sheet. */
     fun updateFilters(newState: TransactionFilterState) {
         _filterState.value = newState
+        // Clear selection when filters are updated to avoid confusion
+        if (_selectedTransactionIds.value.isNotEmpty()) {
+            clearSelection()
+        }
     }
 
     /** Convenience method to remove a type filter from chips. */
@@ -349,24 +373,42 @@ class HomeViewModel @Inject constructor(
     }
 
     /** 
-     * Soft deletes a transaction and stores it for undo.
-     * Shows snackbar with undo option.
+     * Soft deletes a single transaction and stores it for undo.
      */
     fun deleteTransaction(transaction: Transaction) {
         viewModelScope.launch {
             deleteTransactionUseCase(transaction)
-            _lastDeletedTransaction.value = transaction
+            _lastDeletedTransactions.value = listOf(transaction)
         }
     }
 
     /**
-     * Restores the last deleted transaction (undo action).
+     * Soft deletes all currently selected transactions.
+     */
+    fun deleteSelectedTransactions() {
+        val selectedIds = _selectedTransactionIds.value
+        if (selectedIds.isEmpty()) return
+
+        val allTransactions = state.value.transactions
+        val selectedTransactions = allTransactions.filter { it.id in selectedIds }
+
+        viewModelScope.launch {
+            selectedTransactions.forEach { deleteTransactionUseCase(it) }
+            _lastDeletedTransactions.value = selectedTransactions
+            clearSelection()
+        }
+    }
+
+    /**
+     * Restores the last deleted transaction(s) (undo action).
      */
     fun undoDelete() {
-        val transaction = _lastDeletedTransaction.value ?: return
+        val transactionsToRestore = _lastDeletedTransactions.value
+        if (transactionsToRestore.isEmpty()) return
+
         viewModelScope.launch {
-            restoreTransactionUseCase(transaction)
-            _lastDeletedTransaction.value = null
+            transactionsToRestore.forEach { restoreTransactionUseCase(it) }
+            _lastDeletedTransactions.value = emptyList()
         }
     }
 
@@ -375,7 +417,7 @@ class HomeViewModel @Inject constructor(
      * Called when snackbar is dismissed without undo.
      */
     fun clearLastDeleted() {
-        _lastDeletedTransaction.value = null
+        _lastDeletedTransactions.value = emptyList()
     }
 
     /**
@@ -406,7 +448,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             val transaction = getTransactionUseCase(id)
             if (transaction != null) {
-                _lastDeletedTransaction.value = transaction
+                _lastDeletedTransactions.value = listOf(transaction)
             }
         }
     }
@@ -437,5 +479,13 @@ class HomeViewModel @Inject constructor(
      */
     fun clearSelection() {
         _selectedTransactionIds.value = emptySet()
+    }
+
+    /**
+     * Selects all visible transactions.
+     */
+    fun selectAllTransactions() {
+        val allIds = state.value.transactions.map { it.id }.toSet()
+        _selectedTransactionIds.value = allIds
     }
 }

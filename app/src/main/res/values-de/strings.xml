@@ -244,4 +244,9 @@
     <string name="decrease_days">Tage verringern</string>
     <string name="increase_days">Tage erhöhen</string>
     <string name="clear_search">Suche löschen</string>
+    <string name="move_to_trash_title">In den Papierkorb verschieben?</string>
+    <string name="move_to_trash_message">Möchten Sie die ausgewählten Elemente wirklich in den Papierkorb verschieben?</string>
+    <string name="move_to_trash_confirm">In den Papierkorb</string>
+    <string name="clear_selection">Auswahl aufheben</string>
+    <string name="share">Teilen</string>
 </resources>

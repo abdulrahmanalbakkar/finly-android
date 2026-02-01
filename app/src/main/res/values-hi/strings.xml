@@ -243,4 +243,9 @@
     <string name="decrease_days">दिन घटाएं</string>
     <string name="increase_days">दिन बढ़ाएं</string>
     <string name="clear_search">खोज साफ़ करें</string>
+    <string name="move_to_trash_title">कूड़ेदान में डालें?</string>
+    <string name="move_to_trash_message">क्या आप वाकई चयनित वस्तुओं को कूड़ेदान में भेजना चाहते हैं?</string>
+    <string name="move_to_trash_confirm">कूड़ेदान में डालें</string>
+    <string name="clear_selection">चयन हटाएँ</string>
+    <string name="share">साझा करें</string>
 </resources>

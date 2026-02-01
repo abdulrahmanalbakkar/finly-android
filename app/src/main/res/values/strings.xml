@@ -241,4 +241,10 @@
     <string name="label_type">Type</string>
     <string name="label_date">Date</string>
     <string name="label_time">Time</string>
+    <!-- Selection Mode -->
+    <string name="move_to_trash_title">Move to Trash?</string>
+    <string name="move_to_trash_message">Are you sure you want to move the selected items to the trash bin?</string>
+    <string name="move_to_trash_confirm">Move to Trash</string>
+    <string name="clear_selection">Clear Selection</string>
+    <string name="share">Share</string>
 </resources>

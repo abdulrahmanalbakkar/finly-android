@@ -243,4 +243,9 @@
     <string name="decrease_days">Dagen verminderen</string>
     <string name="increase_days">Dagen verhogen</string>
     <string name="clear_search">Zoekopdracht wissen</string>
+    <string name="move_to_trash_title">Verplaatsen naar prullenbak?</string>
+    <string name="move_to_trash_message">Weet u zeker dat u de geselecteerde items naar de prullenbak wilt verplaatsen?</string>
+    <string name="move_to_trash_confirm">Verplaatsen</string>
+    <string name="clear_selection">Selectie wissen</string>
+    <string name="share">Delen</string>
 </resources>

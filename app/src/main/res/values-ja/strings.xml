@@ -241,4 +241,9 @@
     <string name="decrease_days">日数を減らす</string>
     <string name="increase_days">日数を増やす</string>
     <string name="clear_search">検索を消去</string>
+    <string name="move_to_trash_title">ゴミ箱に移動しますか？</string>
+    <string name="move_to_trash_message">選択した項目をゴミ箱に移動してもよろしいですか？</string>
+    <string name="move_to_trash_confirm">ゴミ箱に移動</string>
+    <string name="clear_selection">選択を解除</string>
+    <string name="share">共有</string>
 </resources>

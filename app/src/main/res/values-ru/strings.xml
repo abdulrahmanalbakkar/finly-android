@@ -247,4 +247,9 @@
     <string name="decrease_days">Уменьшить дни</string>
     <string name="increase_days">Увеличить дни</string>
     <string name="clear_search">Очистить поиск</string>
+    <string name="move_to_trash_title">Переместить в корзину?</string>
+    <string name="move_to_trash_message">Вы уверены, что хотите переместить выбранные элементы в корзину?</string>
+    <string name="move_to_trash_confirm">Переместить</string>
+    <string name="clear_selection">Очистить выбор</string>
+    <string name="share">Поделиться</string>
 </resources>

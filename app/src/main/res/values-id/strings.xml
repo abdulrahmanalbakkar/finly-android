@@ -242,4 +242,9 @@
     <string name="decrease_days">Kurangi hari</string>
     <string name="increase_days">Tambah hari</string>
     <string name="clear_search">Hapus pencarian</string>
+    <string name="move_to_trash_title">Pindahkan ke Sampah?</string>
+    <string name="move_to_trash_message">Apakah Anda yakin ingin memindahkan item yang dipilih ke tempat sampah?</string>
+    <string name="move_to_trash_confirm">Pindahkan ke Sampah</string>
+    <string name="clear_selection">Hapus Pilihan</string>
+    <string name="share">Bagikan</string>
 </resources>

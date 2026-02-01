@@ -242,4 +242,9 @@
     <string name="decrease_days">Günleri azalt</string>
     <string name="increase_days">Günleri artır</string>
     <string name="clear_search">Aramayı temizle</string>
+    <string name="move_to_trash_title">Çöp Kutusuna Taşı?</string>
+    <string name="move_to_trash_message">Seçilen öğeleri çöp kutusuna taşımak istediğinizden emin misiniz?</string>
+    <string name="move_to_trash_confirm">Çöp Kutusuna Taşı</string>
+    <string name="clear_selection">Seçimi Temizle</string>
+    <string name="share">Paylaş</string>
 </resources>

@@ -241,4 +241,9 @@
     <string name="decrease_days">일수 감소</string>
     <string name="increase_days">일수 증가</string>
     <string name="clear_search">검색 지우기</string>
+    <string name="move_to_trash_title">휴지통으로 이동하시겠습니까?</string>
+    <string name="move_to_trash_message">선택한 항목을 휴지통으로 이동하시겠습니까?</string>
+    <string name="move_to_trash_confirm">휴지통으로 이동</string>
+    <string name="clear_selection">선택 해제</string>
+    <string name="share">공유</string>
 </resources>

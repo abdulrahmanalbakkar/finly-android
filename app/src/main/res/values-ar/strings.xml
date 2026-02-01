@@ -248,5 +248,10 @@
     <string name="decrease_days">تقليل الأيام</string>
     <string name="increase_days">زيادة الأيام</string>
     <string name="clear_search">مسح البحث</string>
+    <string name="move_to_trash_title">نقل إلى المهملات؟</string>
+    <string name="move_to_trash_message">هل أنت متأكد أنك تريد نقل العناصر المحددة إلى سلة المهملات؟</string>
+    <string name="move_to_trash_confirm">نقل إلى المهملات</string>
+    <string name="clear_selection">مسح التحديد</string>
+    <string name="share">مشاركة</string>
 </resources>
 

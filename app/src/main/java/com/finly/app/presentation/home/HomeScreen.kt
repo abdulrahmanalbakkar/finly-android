@@ -3,6 +3,7 @@ package com.finly.app.presentation.home
 import android.app.Activity
 import android.content.res.Configuration
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -10,6 +11,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import android.content.Intent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -37,6 +39,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -116,7 +119,7 @@ fun HomeScreen(
     var doubleBackToExitPressedOnce by remember { mutableStateOf(false) }
 
     // Snackbar for deleted transaction notification
-    val lastDeletedTransaction by viewModel.lastDeletedTransaction.collectAsState()
+    val lastDeletedTransactions by viewModel.lastDeletedTransactions.collectAsState()
     val deletedMessage = stringResource(R.string.transaction_moved_to_trash)
     val undoLabel = stringResource(R.string.undo)
     var showDeletedSnackbar by remember { mutableStateOf(false) }
@@ -136,8 +139,8 @@ fun HomeScreen(
     }
 
     // Show snackbar when transaction is deleted
-    LaunchedEffect(lastDeletedTransaction) {
-        showDeletedSnackbar = lastDeletedTransaction != null
+    LaunchedEffect(lastDeletedTransactions) {
+        showDeletedSnackbar = lastDeletedTransactions.isNotEmpty()
     }
 
     // Auto-dismiss snackbar after delay
@@ -155,7 +158,7 @@ fun HomeScreen(
         }
     }
 
-    androidx.activity.compose.BackHandler(enabled = AppConfig.enableDoubleBackToExit) {
+    BackHandler(enabled = AppConfig.enableDoubleBackToExit) {
         if (doubleBackToExitPressedOnce) {
             (context as? Activity)?.finish()
         } else {
@@ -166,6 +169,11 @@ fun HomeScreen(
                 doubleBackToExitPressedOnce = false
             }
         }
+    }
+
+    // Handle back press to exit selection mode (takes precedence over double-back-to-exit)
+    BackHandler(enabled = state.isSelectionMode) {
+        viewModel.clearSelection()
     }
 
     if (showFilterSheet) {
@@ -251,122 +259,123 @@ fun HomeScreen(
             }
         }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.dashboard_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                },
-                actions = {
-                    IconButton(onClick = { onNavigateToSettings(false) }) {
-                        Icon(
-                            Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.settings_title)
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            stringResource(R.string.dashboard_title),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
                         )
-                    }
-                }
-            )
-        },
-        floatingActionButton = {
-            // Hide FAB while loading
-            if (!state.isLoading) {
-                if (isEmptyState) {
-                    // Pulsing FAB for Empty State
-                    val infiniteTransition = rememberInfiniteTransition(label = "fabPulse")
-                    val scale by infiniteTransition.animateFloat(
-                        initialValue = 1f,
-                        targetValue = 1.15f,
-                        animationSpec = infiniteRepeatable(
-                            animation = tween(1000, easing = LinearEasing),
-                            repeatMode = RepeatMode.Reverse
-                        ),
-                        label = "fabScale"
-                    )
-
-                    FloatingActionButton(
-                        onClick = {
-                            // Dismiss spotlight if showing before navigating
-                            if (state.showFabSpotlight) {
-                                viewModel.onFabSpotlightShown()
-                            }
-                            onNavigateToAddTransaction(null)
-                        },
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier
-                            .scale(scale)
-                            .then(if (isLandscape) Modifier.navigationBarsPadding() else Modifier)
-                    ) {
-                        Icon(
-                            Icons.Default.Add,
-                            contentDescription = stringResource(R.string.add_transaction)
-                        )
-                    }
-                } else {
-                    // Standard FAB
-                    FloatingActionButton(
-                        onClick = { onNavigateToAddTransaction(null) },
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        modifier = if (isLandscape) Modifier.navigationBarsPadding() else Modifier
-                    ) {
-                        Icon(
-                            Icons.Default.Add,
-                            contentDescription = stringResource(R.string.add_transaction)
-                        )
-                    }
-                }
-            }
-        },
-        snackbarHost = {
-            // Custom snackbar: tap message to view trash, action button to undo
-            AnimatedVisibility(
-                visible = showDeletedSnackbar,
-                enter = fadeIn() + slideInVertically { it },
-                exit = fadeOut() + slideOutVertically { it }
-            ) {
-                Snackbar(
-                    modifier = Modifier.padding(16.dp),
-                    action = {
-                        TextButton(onClick = {
-                            showDeletedSnackbar = false
-                            viewModel.undoDelete()
-                        }) {
-                            Text(undoLabel)
+                    },
+                    actions = {
+                        IconButton(onClick = { onNavigateToSettings(false) }) {
+                            Icon(
+                                Icons.Default.Settings,
+                                contentDescription = stringResource(R.string.settings_title)
+                            )
                         }
                     }
-                ) {
-                    Row(
-                        modifier = Modifier.clickable {
-                            showDeletedSnackbar = false
-                            viewModel.clearLastDeleted()
-                            onNavigateToDeletedItems()
-                        },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(text = deletedMessage)
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                )
+            },
+            floatingActionButton = {
+                // Hide FAB while loading or in selection mode
+                if (!state.isLoading && !state.isSelectionMode) {
+                    if (isEmptyState) {
+                        // Pulsing FAB for Empty State
+                        val infiniteTransition = rememberInfiniteTransition(label = "fabPulse")
+                        val scale by infiniteTransition.animateFloat(
+                            initialValue = 1f,
+                            targetValue = 1.15f,
+                            animationSpec = infiniteRepeatable(
+                                animation = tween(1000, easing = LinearEasing),
+                                repeatMode = RepeatMode.Reverse
+                            ),
+                            label = "fabScale"
                         )
+
+                        FloatingActionButton(
+                            onClick = {
+                                // Dismiss spotlight if showing before navigating
+                                if (state.showFabSpotlight) {
+                                    viewModel.onFabSpotlightShown()
+                                }
+                                onNavigateToAddTransaction(null)
+                            },
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier
+                                .scale(scale)
+                                .then(if (isLandscape) Modifier.navigationBarsPadding() else Modifier)
+                        ) {
+                            Icon(
+                                Icons.Default.Add,
+                                contentDescription = stringResource(R.string.add_transaction)
+                            )
+                        }
+                    } else {
+                        // Standard FAB
+                        FloatingActionButton(
+                            onClick = { onNavigateToAddTransaction(null) },
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            modifier = if (isLandscape) Modifier.navigationBarsPadding() else Modifier
+                        ) {
+                            Icon(
+                                Icons.Default.Add,
+                                contentDescription = stringResource(R.string.add_transaction)
+                            )
+                        }
+                    }
+                }
+            },
+            snackbarHost = {
+                // Custom snackbar: tap message to view trash, action button to undo
+                AnimatedVisibility(
+                    visible = showDeletedSnackbar,
+                    enter = fadeIn() + slideInVertically { it },
+                    exit = fadeOut() + slideOutVertically { it }
+                ) {
+                    Snackbar(
+                        modifier = Modifier.padding(16.dp),
+                        action = {
+                            TextButton(onClick = {
+                                showDeletedSnackbar = false
+                                viewModel.undoDelete()
+                            }) {
+                                Text(undoLabel)
+                            }
+                        }
+                    ) {
+                        Row(
+                            modifier = Modifier.clickable {
+                                showDeletedSnackbar = false
+                                viewModel.clearLastDeleted()
+                                onNavigateToDeletedItems()
+                            },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(text = deletedMessage)
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                     }
                 }
             }
-        }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .clearFocusOnTap(focusManager)
-        ) {
+        ) { paddingValues ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .clearFocusOnTap(focusManager)
+            ) {
             // Show loading indicator while data is being fetched
             if (state.isLoading) {
                 CircularProgressIndicator(
@@ -701,35 +710,78 @@ fun HomeScreen(
                     }
                 }
             } // End of loading state check
+        }
+    }
 
-            // FAB Spotlight Overlay for first-time users
-            if (state.showFabSpotlight) {
-                FabSpotlightOverlay(
-                    onDismiss = {
-                        viewModel.onFabSpotlightShown()
-                    },
-                    onFabClick = {
-                        viewModel.onFabSpotlightShown()
-                        onNavigateToAddTransaction(null)
-                    },
-                    isLandscape = isLandscape
-                )
-            }
+        // FAB Spotlight Overlay for first-time users - placed outside Scaffold to cover entire screen
+        if (state.showFabSpotlight) {
+            FabSpotlightOverlay(
+                onDismiss = {
+                    viewModel.onFabSpotlightShown()
+                },
+                onFabClick = {
+                    viewModel.onFabSpotlightShown()
+                    onNavigateToAddTransaction(null)
+                },
+                isLandscape = isLandscape
+            )
+        }
 
-            AnimatedVisibility(
-                visible = state.isSelectionMode,
-                enter = slideInVertically { it } + fadeIn(),
-                exit = slideOutVertically { it } + fadeOut(),
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(16.dp)
-            ) {
-                SelectionSummaryBar(
-                    transactions = state.transactions,
-                    selectedIds = state.selectedTransactionIds,
-                    onClear = viewModel::clearSelection
-                )
-            }
+        var showDeleteDialog by remember { mutableStateOf(false) }
+
+        if (showDeleteDialog) {
+            AlertDialog(
+                onDismissRequest = { showDeleteDialog = false },
+                title = { Text(stringResource(R.string.move_to_trash_title)) },
+                text = { Text(stringResource(R.string.move_to_trash_message)) },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            viewModel.deleteSelectedTransactions()
+                            showDeleteDialog = false
+                        }
+                    ) {
+                        Text(stringResource(R.string.move_to_trash_confirm), color = MaterialTheme.colorScheme.error)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteDialog = false }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                }
+            )
+        }
+
+        AnimatedVisibility(
+            visible = state.isSelectionMode,
+            enter = slideInVertically { it } + fadeIn(),
+            exit = slideOutVertically { it } + fadeOut(),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(16.dp)
+        ) {
+            SelectionSummaryBar(
+                transactions = state.transactions,
+                selectedIds = state.selectedTransactionIds,
+                onClear = viewModel::clearSelection,
+                onSelectAll = viewModel::selectAllTransactions,
+                onDelete = { showDeleteDialog = true },
+                onShare = {
+                    val selectedTransactions = state.transactions.filter { it.id in state.selectedTransactionIds }
+                    val summary = selectedTransactions.joinToString("\n") { transaction ->
+                        val amount = CurrencyFormatter.formatAmount(transaction.amount)
+                        "${transaction.title}: $amount ${transaction.currencyCode}"
+                    }
+                    
+                    val sendIntent = Intent().apply {
+                        action = Intent.ACTION_SEND
+                        putExtra(Intent.EXTRA_TEXT, summary)
+                        type = "text/plain"
+                    }
+                    val shareIntent = Intent.createChooser(sendIntent, null)
+                    context.startActivity(shareIntent)
+                }
+            )
         }
     }
 }

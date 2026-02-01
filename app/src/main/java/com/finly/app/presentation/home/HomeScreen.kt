@@ -18,6 +18,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
@@ -106,6 +108,7 @@ fun HomeScreen(
     savedStateHandle: androidx.lifecycle.SavedStateHandle? = null
 ) {
     val state by viewModel.state.collectAsState()
+    val transactionListState = rememberLazyListState()
     val isEmptyState = state.currencyBalances.isEmpty()
 
     // Sheet State
@@ -268,7 +271,15 @@ fun HomeScreen(
                             stringResource(R.string.dashboard_title),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) {
+                                scope.launch {
+                                    transactionListState.animateScrollToItem(0)
+                                }
+                            }
                         )
                     },
                     actions = {
@@ -346,7 +357,7 @@ fun HomeScreen(
                                 showDeletedSnackbar = false
                                 viewModel.undoDelete()
                             }) {
-                                Text(undoLabel)
+                                Text(undoLabel, fontWeight = FontWeight.Bold ,color = MaterialTheme.colorScheme.inverseOnSurface)
                             }
                         }
                     ) {
@@ -492,6 +503,7 @@ fun HomeScreen(
                             }
 
                             LazyColumn(
+                                state = transactionListState,
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(end = 16.dp, bottom = 96.dp)
                             ) {
@@ -558,6 +570,7 @@ fun HomeScreen(
                 } else {
                     // Portrait Layout
                     LazyColumn(
+                        state = transactionListState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(bottom = 80.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp)

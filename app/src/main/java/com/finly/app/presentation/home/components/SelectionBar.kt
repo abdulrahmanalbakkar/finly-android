@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -83,10 +84,14 @@ fun SelectionSummaryBar(
     // Get status bar height for proper top padding
     val statusBarHeightPx = WindowInsets.statusBars.getTop(density)
     
+    // Get navigation bar height for proper bottom padding
+    val navBarHeightPx = WindowInsets.navigationBars.getBottom(density)
+    
     // The offset to move bar from bottom to top (negative value moves up)
     // Accounts for bar height and padding (32dp base + status bar)
     val topPaddingPx = with(density) { 32.dp.toPx() } + statusBarHeightPx
-    val topPositionOffset = -(screenHeightPx - cardHeightPx - topPaddingPx)
+    val bottomPaddingPx = with(density) { 16.dp.toPx() } + navBarHeightPx
+    val topPositionOffset = -(screenHeightPx - cardHeightPx - topPaddingPx - bottomPaddingPx)
     
     // Animated offset for smooth transitions
     val offsetY = remember { Animatable(0f) }

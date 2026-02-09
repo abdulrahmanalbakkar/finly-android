@@ -4,7 +4,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,6 +22,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.finly.app.R
@@ -39,6 +42,13 @@ fun FabSpotlightOverlay(
     val fabSize = 56.dp
     val fabMargin = 16.dp
     val spotlightRadius = 40.dp // Slightly larger than FAB for breathing room
+    
+    // Get navigation bar insets for three-key navigation support
+    // In portrait mode, nav bar is at bottom; in landscape, it's on the right
+    val density = LocalDensity.current
+    val navBarInsets = WindowInsets.navigationBars
+    val navBarHeight = with(density) { navBarInsets.getBottom(density).toDp() }
+    val navBarWidth = with(density) { navBarInsets.getRight(density, androidx.compose.ui.unit.LayoutDirection.Ltr).toDp() }
 
     Box(
         modifier = modifier
@@ -54,9 +64,14 @@ fun FabSpotlightOverlay(
                 .fillMaxSize()
                 .graphicsLayer { alpha = 0.99f } // Required for BlendMode.Clear to work
         ) {
-            // Calculate FAB center position (bottom-right corner)
-            val fabCenterX = size.width - fabMargin.toPx() - (fabSize.toPx() / 2)
-            val fabCenterY = size.height - fabMargin.toPx() - (fabSize.toPx() / 2)
+            // Calculate navigation bar dimensions in pixels
+            val navBarHeightPx = with(density) { navBarHeight.toPx() }
+            val navBarWidthPx = with(density) { navBarWidth.toPx() }
+            
+            // Calculate FAB center position (bottom-right corner, accounting for nav bar)
+            // In portrait: nav bar is at bottom. In landscape: nav bar is on the right.
+            val fabCenterX = size.width - fabMargin.toPx() - (fabSize.toPx() / 2) - navBarWidthPx
+            val fabCenterY = size.height - fabMargin.toPx() - (fabSize.toPx() / 2) - navBarHeightPx
 
             // Draw dark overlay
             drawRect(
@@ -78,8 +93,8 @@ fun FabSpotlightOverlay(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(
-                    end = fabMargin,
-                    bottom = fabMargin + fabSize + 16.dp
+                    end = fabMargin + navBarWidth,
+                    bottom = fabMargin + fabSize + 16.dp + navBarHeight
                 ),
             contentAlignment = Alignment.BottomEnd
         ) {
@@ -104,8 +119,8 @@ fun FabSpotlightOverlay(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(
-                    end = fabMargin,
-                    bottom = fabMargin
+                    end = fabMargin + navBarWidth,
+                    bottom = fabMargin + navBarHeight
                 ),
             contentAlignment = Alignment.BottomEnd
         ) {

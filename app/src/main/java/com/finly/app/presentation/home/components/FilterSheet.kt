@@ -18,8 +18,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
+
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -66,7 +65,8 @@ fun FilterBottomSheet(
     onDismiss: () -> Unit
 ) {
     var tempFilter by remember { mutableStateOf(currentFilter) }
-    var categorySearch by remember { mutableStateOf("") }
+    
+
     
     // Separate text state for amount fields to handle decimals properly
     // Format without trailing .0 for whole numbers
@@ -92,19 +92,7 @@ fun FilterBottomSheet(
         allCategories.filter { it.type == TransactionType.EXPENSE }.reversed()
     }
 
-    // Filter categories by search
-    val filteredIncomeCategories by remember(incomeCategories, categorySearch) {
-        derivedStateOf {
-            if (categorySearch.isBlank()) incomeCategories
-            else incomeCategories.filter { it.name.contains(categorySearch, ignoreCase = true) }
-        }
-    }
-    val filteredExpenseCategories by remember(expenseCategories, categorySearch) {
-        derivedStateOf {
-            if (categorySearch.isBlank()) expenseCategories
-            else expenseCategories.filter { it.name.contains(categorySearch, ignoreCase = true) }
-        }
-    }
+
 
     // Check if any filter is active for reset button visibility
     val hasAnyFilter = tempFilter.types.isNotEmpty() ||
@@ -149,7 +137,7 @@ fun FilterBottomSheet(
             TextButton(
                 onClick = {
                     tempFilter = TransactionFilterState()
-                    categorySearch = ""
+
                     minAmountText = ""
                     maxAmountText = ""
                 },
@@ -190,7 +178,7 @@ fun FilterBottomSheet(
                                 )
                             }
                         },
-                        placeholder = { Text(stringResource(R.string.filter_amount_min)) },
+                        label = { Text(stringResource(R.string.filter_amount_min)) },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Decimal,
                             imeAction = ImeAction.Next
@@ -212,7 +200,7 @@ fun FilterBottomSheet(
                                 )
                             }
                         },
-                        placeholder = { Text(stringResource(R.string.filter_amount_max)) },
+                        label = { Text(stringResource(R.string.filter_amount_max)) },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Decimal,
                             imeAction = ImeAction.Done
@@ -255,42 +243,11 @@ fun FilterBottomSheet(
             // Categories Section
             FilterSection(title = stringResource(R.string.filter_categories)) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // Category search - only show if there are many categories
-                    if (allCategories.size > 8) {
-                        OutlinedTextField(
-                            value = categorySearch,
-                            onValueChange = { categorySearch = it },
-                            placeholder = { Text(stringResource(R.string.filter_search_categories)) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Search,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            },
-                            trailingIcon = if (categorySearch.isNotEmpty()) {
-                                {
-                                    IconButton(onClick = { categorySearch = "" }) {
-                                        Icon(
-                                            imageVector = Icons.Default.Close,
-                                            contentDescription = stringResource(R.string.clear_search),
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                }
-                            } else null,
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() })
-                        )
-                    }
-
                     // Income Categories
-                    if (filteredIncomeCategories.isNotEmpty()) {
+                    if (incomeCategories.isNotEmpty()) {
                         CategorySection(
                             title = stringResource(R.string.filter_income_categories),
-                            categories = filteredIncomeCategories,
+                            categories = incomeCategories,
                             selectedCategories = tempFilter.categories,
                             onCategoryToggle = { categoryName ->
                                 val newCats = if (tempFilter.categories.contains(categoryName))
@@ -300,21 +257,21 @@ fun FilterBottomSheet(
                                 tempFilter = tempFilter.copy(categories = newCats)
                             },
                             onSelectAll = {
-                                val allNames = filteredIncomeCategories.map { it.name }.toSet()
+                                val allNames = incomeCategories.map { it.name }.toSet()
                                 tempFilter = tempFilter.copy(categories = tempFilter.categories + allNames)
                             },
                             onDeselectAll = {
-                                val allNames = filteredIncomeCategories.map { it.name }.toSet()
+                                val allNames = incomeCategories.map { it.name }.toSet()
                                 tempFilter = tempFilter.copy(categories = tempFilter.categories - allNames)
                             }
                         )
                     }
 
                     // Expense Categories
-                    if (filteredExpenseCategories.isNotEmpty()) {
+                    if (expenseCategories.isNotEmpty()) {
                         CategorySection(
                             title = stringResource(R.string.filter_expense_categories),
-                            categories = filteredExpenseCategories,
+                            categories = expenseCategories,
                             selectedCategories = tempFilter.categories,
                             onCategoryToggle = { categoryName ->
                                 val newCats = if (tempFilter.categories.contains(categoryName))
@@ -324,30 +281,14 @@ fun FilterBottomSheet(
                                 tempFilter = tempFilter.copy(categories = newCats)
                             },
                             onSelectAll = {
-                                val allNames = filteredExpenseCategories.map { it.name }.toSet()
+                                val allNames = expenseCategories.map { it.name }.toSet()
                                 tempFilter = tempFilter.copy(categories = tempFilter.categories + allNames)
                             },
                             onDeselectAll = {
-                                val allNames = filteredExpenseCategories.map { it.name }.toSet()
+                                val allNames = expenseCategories.map { it.name }.toSet()
                                 tempFilter = tempFilter.copy(categories = tempFilter.categories - allNames)
                             }
                         )
-                    }
-
-                    // No categories match message
-                    if (filteredIncomeCategories.isEmpty() && filteredExpenseCategories.isEmpty() && categorySearch.isNotEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 8.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.filter_no_categories_match),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                     }
                 }
             }

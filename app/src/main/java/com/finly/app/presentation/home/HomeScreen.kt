@@ -192,7 +192,14 @@ fun HomeScreen(
                 onApply = { newFilters ->
                     viewModel.updateFilters(newFilters)
                 },
-                onDismiss = { showFilterSheet = false }
+                onDismiss = {
+                    scope.launch {
+                        sheetState.hide()
+                        if (!sheetState.isVisible) {
+                            showFilterSheet = false
+                        }
+                    }
+                }
             )
         }
     }

@@ -15,7 +15,10 @@ import android.content.Intent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideOutVertically
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -32,6 +35,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -70,6 +76,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -108,6 +115,9 @@ fun HomeScreen(
     savedStateHandle: androidx.lifecycle.SavedStateHandle? = null
 ) {
     val state by viewModel.state.collectAsState()
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     val transactionListState = rememberLazyListState()
     val isEmptyState = state.currencyBalances.isEmpty()
 
@@ -180,9 +190,16 @@ fun HomeScreen(
     }
 
     if (showFilterSheet) {
+        val topPadding = if (!isLandscape) {
+            WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp
+        } else {
+            0.dp
+        }
+
         ModalBottomSheet(
             onDismissRequest = { showFilterSheet = false },
-            sheetState = sheetState
+            sheetState = sheetState,
+            modifier = Modifier.padding(top = topPadding)
         ) {
             ForceHideSystemBarsInLandscape()
             FilterBottomSheet(
@@ -247,8 +264,7 @@ fun HomeScreen(
     }
 
     // Determine orientation for conditional FAB padding
-    val configuration = LocalConfiguration.current
-    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
 
     // Compute period label in UI layer so it updates when locale changes
     // We use configuration.locales as a key to force recomputation on language change
@@ -274,7 +290,11 @@ fun HomeScreen(
             }
         }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    var containerHeightPx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+
+    Box(modifier = Modifier.fillMaxSize()
+        .onGloballyPositioned { containerHeightPx = it.size.height.toFloat() }
+    ) {
         Scaffold(
             topBar = {
                 TopAppBar(
@@ -306,7 +326,11 @@ fun HomeScreen(
             },
             floatingActionButton = {
                 // Hide FAB while loading or in selection mode
-                if (!state.isLoading && !state.isSelectionMode) {
+                AnimatedVisibility(
+                    visible = !state.isLoading && !state.isSelectionMode,
+                    enter = scaleIn() + fadeIn(),
+                    exit = scaleOut() + fadeOut()
+                ) {
                     if (isEmptyState) {
                         // Pulsing FAB for Empty State
                         val infiniteTransition = rememberInfiniteTransition(label = "fabPulse")
@@ -808,7 +832,8 @@ fun HomeScreen(
                     }
                     val shareIntent = Intent.createChooser(sendIntent, null)
                     context.startActivity(shareIntent)
-                }
+                },
+                containerHeightPx = containerHeightPx
             )
         }
     }

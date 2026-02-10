@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,6 +56,8 @@ import com.finly.app.common.getLocalizedCategoryName
 import com.finly.app.domain.model.Category
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.presentation.home.TransactionFilterState
+
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -188,7 +192,11 @@ fun FilterBottomSheet(
                         singleLine = true,
                         isError = isAmountRangeInvalid
                     )
-                    Text("–", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = "–",
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
                     OutlinedTextField(
                         value = maxAmountText,
                         onValueChange = { value ->
@@ -296,11 +304,24 @@ fun FilterBottomSheet(
             Spacer(modifier = Modifier.height(4.dp))
         }
 
+        val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        val isKeyboardOpen = androidx.compose.foundation.layout.WindowInsets.isImeVisible
+
         // Apply Button
         Button(
             onClick = {
-                onApply(tempFilter)
-                onDismiss()
+                if (isKeyboardOpen) {
+                    keyboardController?.hide()
+                    scope.launch {
+                        kotlinx.coroutines.delay(200) // Wait for keyboard animation
+                        onApply(tempFilter)
+                        onDismiss()
+                    }
+                } else {
+                    onApply(tempFilter)
+                    onDismiss()
+                }
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -327,7 +348,7 @@ private fun FilterSection(
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = title,
@@ -351,7 +372,7 @@ private fun CategorySection(
 ) {
     val allSelected = categories.all { it.name in selectedCategories }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -362,7 +383,11 @@ private fun CategorySection(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
-            TextButton(onClick = if (allSelected) onDeselectAll else onSelectAll) {
+            TextButton(
+                onClick = if (allSelected) onDeselectAll else onSelectAll,
+                modifier = Modifier.height(32.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)
+            ) {
                 Text(
                     text = if (allSelected)
                         stringResource(R.string.filter_deselect_all)

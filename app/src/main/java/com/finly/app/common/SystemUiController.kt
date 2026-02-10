@@ -35,28 +35,8 @@ fun ForceHideSystemBarsInLandscape() {
             // Hide Status Bar
             insetsController.hide(WindowInsetsCompat.Type.statusBars())
             insetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            
-            // Handle Cutout
-            val originalCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                window.attributes.layoutInDisplayCutoutMode
-            } else {
-                0
-            }
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                val params = window.attributes
-                params.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
-                window.attributes = params
-            }
-            
             onDispose {
-                // Restore original cutout mode
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    val params = window.attributes
-                    params.layoutInDisplayCutoutMode = originalCutoutMode
-                    window.attributes = params
-                }
-                // We typically don't "show" the status bar on dispose here because 
+                // We typically don't "show" the status bar on dispose here because
                 // returning to the main screen needs to respect the main screen's state.
                 // The main screen's LaunchedEffect will re-run if needed, or simply
                 // the window focus change handles it.

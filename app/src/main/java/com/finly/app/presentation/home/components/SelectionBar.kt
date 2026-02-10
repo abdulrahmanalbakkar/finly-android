@@ -44,7 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalConfiguration
+
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -67,15 +67,12 @@ fun SelectionSummaryBar(
     onSelectAll: () -> Unit,
     onDelete: () -> Unit,
     onShare: () -> Unit,
+    containerHeightPx: Float,
     modifier: Modifier = Modifier
 ) {
     val selectedCount = selectedIds.size
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val configuration = LocalConfiguration.current
-    
-    // Calculate screen height and positions
-    val screenHeightPx = with(density) { configuration.screenHeightDp.dp.toPx() }
     var cardHeightPx by remember { mutableFloatStateOf(0f) }
     
     // Position state: false = bottom, true = top (survives configuration changes)
@@ -88,10 +85,10 @@ fun SelectionSummaryBar(
     val navBarHeightPx = WindowInsets.navigationBars.getBottom(density)
     
     // The offset to move bar from bottom to top (negative value moves up)
-    // Accounts for bar height and padding (32dp base + status bar)
-    val topPaddingPx = with(density) { 32.dp.toPx() } + statusBarHeightPx
+    // Accounts for bar height and padding (16dp base + status bar)
+    val topPaddingPx = with(density) { 16.dp.toPx() } + statusBarHeightPx
     val bottomPaddingPx = with(density) { 16.dp.toPx() } + navBarHeightPx
-    val topPositionOffset = -(screenHeightPx - cardHeightPx - topPaddingPx - bottomPaddingPx)
+    val topPositionOffset = -(containerHeightPx - cardHeightPx - topPaddingPx - bottomPaddingPx)
     
     // Animated offset for smooth transitions
     val offsetY = remember { Animatable(0f) }

@@ -260,4 +260,7 @@
     <string name="move_to_trash_confirm">Sposta nel cestino</string>
     <string name="clear_selection">Cancella selezione</string>
     <string name="share">Condividi</string>
+    <string name="restore_selected_confirm_message">Gli elementi selezionati verranno ripristinati.</string>
+    <string name="delete_selected_confirm_message">Gli elementi selezionati verranno eliminati definitivamente. Questa azione non può essere annullata.</string>
+    <string name="close">Chiudi</string>
 </resources>

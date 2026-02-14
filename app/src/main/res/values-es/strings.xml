@@ -260,4 +260,7 @@
     <string name="move_to_trash_confirm">Mover a la papelera</string>
     <string name="clear_selection">Borrar selección</string>
     <string name="share">Compartir</string>
+    <string name="restore_selected_confirm_message">Se restaurarán los elementos seleccionados.</string>
+    <string name="delete_selected_confirm_message">Los elementos seleccionados se eliminarán permanentemente. Esta acción no se puede deshacer.</string>
+    <string name="close">Cerrar</string>
 </resources>

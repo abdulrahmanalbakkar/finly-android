@@ -264,4 +264,7 @@
     <string name="move_to_trash_confirm">Переместить</string>
     <string name="clear_selection">Очистить выбор</string>
     <string name="share">Поделиться</string>
+    <string name="restore_selected_confirm_message">Выбранные элементы будут восстановлены.</string>
+    <string name="delete_selected_confirm_message">Выбранные элементы будут удалены безвозвратно. Это действие нельзя отменить.</string>
+    <string name="close">Закрыть</string>
 </resources>

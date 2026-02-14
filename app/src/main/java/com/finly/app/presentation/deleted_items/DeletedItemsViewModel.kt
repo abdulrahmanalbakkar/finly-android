@@ -61,6 +61,69 @@ class DeletedItemsViewModel @Inject constructor(
     private val _actionMessage = MutableStateFlow<String?>(null)
     val actionMessage: StateFlow<String?> = _actionMessage
 
+    private val _selectedTransactionIds = MutableStateFlow<Set<Int>>(emptySet())
+    val selectedTransactionIds: StateFlow<Set<Int>> = _selectedTransactionIds
+
+    /**
+     * Toggles selection for a specific transaction ID.
+     */
+    fun toggleSelection(transactionId: Int) {
+        val currentSelection = _selectedTransactionIds.value
+        if (currentSelection.contains(transactionId)) {
+            _selectedTransactionIds.value = currentSelection - transactionId
+        } else {
+            _selectedTransactionIds.value = currentSelection + transactionId
+        }
+    }
+
+    /**
+     * Clears all selected transactions.
+     */
+    fun clearSelection() {
+        _selectedTransactionIds.value = emptySet()
+    }
+
+    /**
+     * Selects all visible deleted transactions.
+     */
+    fun selectAll() {
+        _selectedTransactionIds.value = deletedTransactions.value.map { it.id }.toSet()
+    }
+
+    /**
+     * Restores all selected transactions.
+     */
+    fun restoreSelected() {
+        val selectedIds = _selectedTransactionIds.value
+        if (selectedIds.isEmpty()) return
+
+        viewModelScope.launch {
+            val transactionsToRestore = deletedTransactions.value.filter { it.id in selectedIds }
+            transactionsToRestore.forEach { transaction ->
+                restoreTransactionUseCase(transaction)
+            }
+            _actionMessage.value = "transaction_restored" // Or a plural message if available
+            clearSelection()
+        }
+    }
+
+    /**
+     * Permanently deletes all selected transactions.
+     */
+    fun deleteSelectedPermanently() {
+        val selectedIds = _selectedTransactionIds.value
+        if (selectedIds.isEmpty()) return
+
+        viewModelScope.launch {
+            val transactionsToDelete = deletedTransactions.value.filter { it.id in selectedIds }
+            transactionsToDelete.forEach { transaction ->
+                permanentlyDeleteTransactionUseCase(transaction)
+            }
+            _actionMessage.value = "transaction_deleted_permanently" // Or a plural message if available
+            clearSelection()
+        }
+    }
+
     /**
      * Restores a single transaction to active state.
      */

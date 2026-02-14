@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
@@ -59,12 +61,21 @@ fun DeletedItemsScreen(
     val deletedTransactions by viewModel.deletedTransactions.collectAsState()
     val actionMessage by viewModel.actionMessage.collectAsState()
     val showSwipeRestoreHint by viewModel.showSwipeRestoreHint.collectAsState()
+    val selectedTransactionIds by viewModel.selectedTransactionIds.collectAsState()
     val context = LocalContext.current
 
     var showEmptyTrashDialog by rememberSaveable { mutableStateOf(false) }
     var showRestoreAllDialog by rememberSaveable { mutableStateOf(false) }
     var transactionToDelete by remember { mutableStateOf<Transaction?>(null) }
     var revealedTransactionId by rememberSaveable { mutableStateOf<Int?>(null) }
+    
+    // Derived state for selection mode
+    val isSelectionMode = selectedTransactionIds.isNotEmpty()
+
+    // Handle back press to clear selection
+    androidx.activity.compose.BackHandler(enabled = isSelectionMode) {
+        viewModel.clearSelection()
+    }
 
     // Show toast for action messages
     LaunchedEffect(actionMessage) {
@@ -84,13 +95,24 @@ fun DeletedItemsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.deleted_items_title)) },
+                title = { 
+                     Text(
+                        if (isSelectionMode) "${selectedTransactionIds.size}" 
+                        else stringResource(R.string.deleted_items_title)
+                     ) 
+                },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateUp) {
+                    IconButton(onClick = {
+                        if (isSelectionMode) {
+                            viewModel.clearSelection()
+                        } else {
+                            onNavigateUp()
+                        }
+                    }) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            modifier = Modifier.scale(
+                            imageVector = if (isSelectionMode) Icons.Default.Close else Icons.Default.ArrowBack,
+                            contentDescription = stringResource(if (isSelectionMode) R.string.close else R.string.back),
+                            modifier = if (isSelectionMode) Modifier else Modifier.scale(
                                 if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f,
                                 1f
                             )
@@ -98,7 +120,22 @@ fun DeletedItemsScreen(
                     }
                 },
                 actions = {
-                    if (deletedTransactions.isNotEmpty()) {
+                    if (isSelectionMode) {
+                        // Restore Selected button
+                        IconButton(onClick = { showRestoreAllDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = stringResource(R.string.restore)
+                            )
+                        }
+                        // Delete Selected button
+                        IconButton(onClick = { showEmptyTrashDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = stringResource(R.string.delete_permanently)
+                            )
+                        }
+                    } else if (deletedTransactions.isNotEmpty()) {
                         // Restore All button
                         IconButton(onClick = { showRestoreAllDialog = true }) {
                             Icon(
@@ -161,6 +198,7 @@ fun DeletedItemsScreen(
                         key = { _, transaction -> transaction.id }
                     ) { index, transaction ->
                         val isFirstItem = index == 0
+                        val isSelected = selectedTransactionIds.contains(transaction.id)
 
                         SwipeableItemWrapper(
                             modifier = Modifier.animateItem().padding(vertical = 4.dp),
@@ -171,7 +209,7 @@ fun DeletedItemsScreen(
                                 onDelete = { transactionToDelete = transaction },
                                 confirmDismiss = false // Show dialog first
                             ),
-                            showSwipeHint = showSwipeRestoreHint && isFirstItem,
+                            showSwipeHint = showSwipeRestoreHint && isFirstItem && !isSelectionMode,
                             hintDirection = SwipeHintDirection.BOTH,
                             onHintShown = viewModel::onSwipeRestoreHintShown,
                             onRevealStateChanged = { state ->
@@ -181,9 +219,21 @@ fun DeletedItemsScreen(
                                      revealedTransactionId = null
                                 }
                             },
-                            forceClose = revealedTransactionId != null && revealedTransactionId != transaction.id
+                            forceClose = (revealedTransactionId != null && revealedTransactionId != transaction.id) || isSelectionMode,
+                            enabled = !isSelectionMode
                         ) {
-                            TransactionCard(transaction = transaction)
+                            TransactionCard(
+                                transaction = transaction,
+                                isSelected = isSelected,
+                                onClick = {
+                                    if (isSelectionMode) {
+                                        viewModel.toggleSelection(transaction.id)
+                                    }
+                                },
+                                onLongClick = {
+                                    viewModel.toggleSelection(transaction.id)
+                                }
+                            )
                         }
                     }
 
@@ -193,21 +243,28 @@ fun DeletedItemsScreen(
         }
     }
 
-    // Empty Trash Confirmation Dialog
+    // Confirmation Dialogs
+    
+    // Empty Trash / Delete Selected Dialog
     if (showEmptyTrashDialog) {
+        val isMultiSelect = selectedTransactionIds.isNotEmpty()
         AlertDialog(
             onDismissRequest = { showEmptyTrashDialog = false },
-            title = { Text(stringResource(R.string.empty_trash_confirm_title)) },
-            text = { Text(stringResource(R.string.empty_trash_confirm_message)) },
+            title = { Text(stringResource(if (isMultiSelect) R.string.delete_permanently else R.string.empty_trash_confirm_title)) },
+            text = { Text(stringResource(if (isMultiSelect) R.string.delete_selected_confirm_message else R.string.empty_trash_confirm_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        viewModel.emptyTrash()
+                        if (isMultiSelect) {
+                            viewModel.deleteSelectedPermanently()
+                        } else {
+                            viewModel.emptyTrash()
+                        }
                         showEmptyTrashDialog = false
                     }
                 ) {
                     Text(
-                        stringResource(R.string.empty_trash),
+                        stringResource(if (isMultiSelect) R.string.delete_permanently else R.string.empty_trash),
                         color = MaterialTheme.colorScheme.error
                     )
                 }
@@ -220,20 +277,25 @@ fun DeletedItemsScreen(
         )
     }
 
-    // Restore All Confirmation Dialog
+    // Restore All / Restore Selected Confirmation Dialog
     if (showRestoreAllDialog) {
+        val isMultiSelect = selectedTransactionIds.isNotEmpty()
         AlertDialog(
             onDismissRequest = { showRestoreAllDialog = false },
-            title = { Text(stringResource(R.string.restore_all)) },
-            text = { Text(stringResource(R.string.restore_all_confirm_message)) },
+            title = { Text(stringResource(if (isMultiSelect) R.string.restore else R.string.restore_all)) },
+            text = { Text(stringResource(if (isMultiSelect) R.string.restore_selected_confirm_message else R.string.restore_all_confirm_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        viewModel.restoreAll()
+                        if (isMultiSelect) {
+                            viewModel.restoreSelected()
+                        } else {
+                            viewModel.restoreAll()
+                        }
                         showRestoreAllDialog = false
                     }
                 ) {
-                    Text(stringResource(R.string.restore_all))
+                    Text(stringResource(if (isMultiSelect) R.string.restore else R.string.restore_all))
                 }
             },
             dismissButton = {
@@ -244,7 +306,7 @@ fun DeletedItemsScreen(
         )
     }
 
-    // Delete Permanently Confirmation Dialog
+    // Delete Permanently Confirmation Dialog (Single Item Swipe)
     transactionToDelete?.let { transaction ->
         AlertDialog(
             onDismissRequest = { transactionToDelete = null },

@@ -258,4 +258,7 @@
     <string name="move_to_trash_confirm">ゴミ箱に移動</string>
     <string name="clear_selection">選択を解除</string>
     <string name="share">共有</string>
+    <string name="restore_selected_confirm_message">選択した項目が復元されます。</string>
+    <string name="delete_selected_confirm_message">選択した項目は完全に削除されます。この操作は取り消せません。</string>
+    <string name="close">閉じる</string>
 </resources>

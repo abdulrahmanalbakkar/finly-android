@@ -259,4 +259,7 @@
     <string name="move_to_trash_confirm">Çöp Kutusuna Taşı</string>
     <string name="clear_selection">Seçimi Temizle</string>
     <string name="share">Paylaş</string>
+    <string name="restore_selected_confirm_message">Seçilen öğeler geri yüklenecek.</string>
+    <string name="delete_selected_confirm_message">Seçilen öğeler kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="close">Kapat</string>
 </resources>

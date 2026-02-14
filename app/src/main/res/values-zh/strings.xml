@@ -258,4 +258,7 @@
     <string name="move_to_trash_confirm">移至废纸篓</string>
     <string name="clear_selection">清除选择</string>
     <string name="share">分享</string>
+    <string name="restore_selected_confirm_message">所选项目将被还原。</string>
+    <string name="delete_selected_confirm_message">所选项目将被永久删除。此操作无法撤销。</string>
+    <string name="close">关闭</string>
 </resources>

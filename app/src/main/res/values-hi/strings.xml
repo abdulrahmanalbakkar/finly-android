@@ -260,4 +260,7 @@
     <string name="move_to_trash_confirm">कूड़ेदान में डालें</string>
     <string name="clear_selection">चयन हटाएँ</string>
     <string name="share">साझा करें</string>
+    <string name="restore_selected_confirm_message">चयनित आइटम पुनर्स्थापित किए जाएंगे।</string>
+    <string name="delete_selected_confirm_message">चयनित आइटम स्थायी रूप से हटा दिए जाएंगे। इस कार्रवाई को पूर्ववत नहीं किया जा सकता है।</string>
+    <string name="close">बंद करें</string>
 </resources>

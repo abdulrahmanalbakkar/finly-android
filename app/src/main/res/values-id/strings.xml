@@ -259,4 +259,7 @@
     <string name="move_to_trash_confirm">Pindahkan ke Sampah</string>
     <string name="clear_selection">Hapus Pilihan</string>
     <string name="share">Bagikan</string>
+    <string name="restore_selected_confirm_message">Item yang dipilih akan dipulihkan.</string>
+    <string name="delete_selected_confirm_message">Item yang dipilih akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="close">Tutup</string>
 </resources>

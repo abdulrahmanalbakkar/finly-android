@@ -261,4 +261,7 @@
     <string name="move_to_trash_confirm">In den Papierkorb</string>
     <string name="clear_selection">Auswahl aufheben</string>
     <string name="share">Teilen</string>
+    <string name="restore_selected_confirm_message">Ausgewählte Elemente werden wiederhergestellt.</string>
+    <string name="delete_selected_confirm_message">Ausgewählte Elemente werden dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</string>
+    <string name="close">Schließen</string>
 </resources>

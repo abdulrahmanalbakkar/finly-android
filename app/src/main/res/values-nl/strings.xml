@@ -260,4 +260,7 @@
     <string name="move_to_trash_confirm">Verplaatsen</string>
     <string name="clear_selection">Selectie wissen</string>
     <string name="share">Delen</string>
+    <string name="restore_selected_confirm_message">Geselecteerde items worden hersteld.</string>
+    <string name="delete_selected_confirm_message">Geselecteerde items worden permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.</string>
+    <string name="close">Sluiten</string>
 </resources>

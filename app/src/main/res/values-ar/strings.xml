@@ -265,5 +265,8 @@
     <string name="move_to_trash_confirm">نقل إلى المهملات</string>
     <string name="clear_selection">مسح التحديد</string>
     <string name="share">مشاركة</string>
+    <string name="restore_selected_confirm_message">سيتم استعادة العناصر المحددة.</string>
+    <string name="delete_selected_confirm_message">سيتم حذف العناصر المحددة نهائيًا. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="close">إغلاق</string>
 </resources>
 

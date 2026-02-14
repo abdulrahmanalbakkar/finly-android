@@ -260,4 +260,7 @@
     <string name="move_to_trash_confirm">Déplacer</string>
     <string name="clear_selection">Effacer la sélection</string>
     <string name="share">Partager</string>
+    <string name="restore_selected_confirm_message">Les éléments sélectionnés seront restaurés.</string>
+    <string name="delete_selected_confirm_message">Les éléments sélectionnés seront définitivement supprimés. Cette action est irréversible.</string>
+    <string name="close">Fermer</string>
 </resources>

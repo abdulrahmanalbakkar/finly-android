@@ -44,9 +44,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
 import com.finly.app.domain.model.Transaction
-import com.finly.app.presentation.components.SwipeableItemWrapper
+import com.finly.app.presentation.components.DragValue
 import com.finly.app.presentation.components.SwipeActions
 import com.finly.app.presentation.components.SwipeHintDirection
+import com.finly.app.presentation.components.SwipeableItemWrapper
 import com.finly.app.presentation.components.TransactionCard
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,6 +64,7 @@ fun DeletedItemsScreen(
     var showEmptyTrashDialog by rememberSaveable { mutableStateOf(false) }
     var showRestoreAllDialog by rememberSaveable { mutableStateOf(false) }
     var transactionToDelete by remember { mutableStateOf<Transaction?>(null) }
+    var revealedTransactionId by rememberSaveable { mutableStateOf<Int?>(null) }
 
     // Show toast for action messages
     LaunchedEffect(actionMessage) {
@@ -161,7 +163,7 @@ fun DeletedItemsScreen(
                         val isFirstItem = index == 0
 
                         SwipeableItemWrapper(
-                            modifier = Modifier.animateItem(),
+                            modifier = Modifier.animateItem().padding(vertical = 4.dp),
                             rightAction = SwipeActions.restore(
                                 onRestore = { viewModel.restoreTransaction(transaction) }
                             ),
@@ -171,7 +173,15 @@ fun DeletedItemsScreen(
                             ),
                             showSwipeHint = showSwipeRestoreHint && isFirstItem,
                             hintDirection = SwipeHintDirection.BOTH,
-                            onHintShown = viewModel::onSwipeRestoreHintShown
+                            onHintShown = viewModel::onSwipeRestoreHintShown,
+                            onRevealStateChanged = { state ->
+                                if (state == DragValue.Start || state == DragValue.End) {
+                                     revealedTransactionId = transaction.id
+                                } else if (state == DragValue.Center && revealedTransactionId == transaction.id) {
+                                     revealedTransactionId = null
+                                }
+                            },
+                            forceClose = revealedTransactionId != null && revealedTransactionId != transaction.id
                         ) {
                             TransactionCard(transaction = transaction)
                         }

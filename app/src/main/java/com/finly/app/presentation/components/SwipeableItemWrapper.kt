@@ -1,43 +1,47 @@
 package com.finly.app.presentation.components
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.rememberSplineBasedDecay
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.AnchoredDraggableState
+import androidx.compose.foundation.gestures.DraggableAnchors
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.anchoredDraggable
+import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import androidx.compose.ui.graphics.graphicsLayer
-import kotlin.math.abs
+import kotlinx.coroutines.launch
+import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 
 /**
@@ -47,21 +51,29 @@ data class SwipeAction(
     val onSwipe: () -> Unit,
     val backgroundColor: Color,
     val icon: ImageVector,
-    val confirmDismiss: Boolean = true // If false, resets position after action (e.g., for confirmation dialogs)
+    val confirmDismiss: Boolean = true // determines if the item should check confirm after click (mostly unused now, kept for compat)
 )
 
+enum class DragValue { Start, Center, End }
+
 /**
- * Reusable swipe-to-dismiss wrapper supporting configurable actions in both directions.
- * Includes optional swipe hint animation for first-time user guidance.
- *
- * @param leftAction Action for EndToStart swipe (swipe left in LTR). Usually delete.
- * @param rightAction Action for StartToEnd swipe (swipe right in LTR). Usually restore.
- * @param showSwipeHint If true, animates a hint on first render to show swipe is available.
- * @param hintDirection Which direction to hint (left, right, or both)
- * @param onHintShown Callback when hint animation completes
- * @param content The content to wrap
+ * Corner radius for swipe background - must match TransactionCard corner radius
  */
-@OptIn(ExperimentalMaterial3Api::class)
+private val SWIPE_BACKGROUND_CORNER_RADIUS = 8.dp
+
+/**
+ * Reusable swipe-to-reveal wrapper.
+ *
+ * @param leftAction Action for EndToStart swipe (swipe left). Reveals on the RIGHT side.
+ * @param rightAction Action for StartToEnd swipe (swipe right). Reveals on the LEFT side.
+ * @param showSwipeHint If true, animates a hint on first render.
+ * @param hintDirection Which direction to hint.
+ * @param onHintShown Callback when hint animation completes.
+ * @param isRevealed Whether this item should currently be revealed (controlled by parent).
+ * @param onRevealStateChanged Callback when the reveal state changes (to DragValue.Start/End or DragValue.Center).
+ * @param content The content to wrap.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SwipeableItemWrapper(
     modifier: Modifier = Modifier,
@@ -70,174 +82,197 @@ fun SwipeableItemWrapper(
     showSwipeHint: Boolean = false,
     hintDirection: SwipeHintDirection = SwipeHintDirection.LEFT,
     onHintShown: () -> Unit = {},
-    content: @Composable () -> Unit
+    onRevealStateChanged: (DragValue) -> Unit = {}, 
+    forceClose: Boolean = false,
+    enabled: Boolean = true,
+    initialState: DragValue = DragValue.Center,
+    content: @Composable BoxScope.() -> Unit
 ) {
-    val originalLayoutDirection = LocalLayoutDirection.current
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        val density = LocalDensity.current
-        
-        // Hint animation offset
-        val hintOffset = remember { Animatable(0f) }
-        var isHintAnimating by remember { mutableStateOf(false) }
-        
-        // Run hint animation if requested
-        LaunchedEffect(showSwipeHint) {
-            if (showSwipeHint) {
-                isHintAnimating = true
-                delay(500) // Wait for list to settle
-                
-                val peekDistance = with(density) { 80.dp.toPx() }
-                val targetOffset = when (hintDirection) {
-                    SwipeHintDirection.LEFT -> -peekDistance
-                    SwipeHintDirection.RIGHT -> peekDistance
-                    SwipeHintDirection.BOTH -> -peekDistance // Default to left first
-                }
-                
-                // Animate peek
-                hintOffset.animateTo(
-                    targetValue = targetOffset,
-                    animationSpec = tween(durationMillis = 400)
-                )
-                delay(600) // Hold position
-                hintOffset.animateTo(
-                    targetValue = 0f,
-                    animationSpec = tween(durationMillis = 300)
-                )
-                
-                // If both directions, also show right
-                if (hintDirection == SwipeHintDirection.BOTH) {
-                    delay(200)
-                    hintOffset.animateTo(
-                        targetValue = peekDistance,
-                        animationSpec = tween(durationMillis = 400)
-                    )
-                    delay(600)
-                    hintOffset.animateTo(
-                        targetValue = 0f,
-                        animationSpec = tween(durationMillis = 300)
-                    )
-                }
-                
-                onHintShown()
-                isHintAnimating = false
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val actionWidthDp = 80.dp
+    val actionWidth = with(density) { actionWidthDp.toPx() }
+    
+    // Configure anchors
+    // Center: 0
+    // Start (Swipe Right / rightAction): +width
+    // End (Swipe Left / leftAction): -width
+    // Remember anchors to avoid unnecessary updates during recomposition (e.g. ripple effect)
+    // We only rely on availability of actions, not the action data itself to avoid recreation on lambda changes
+    val hasLeftAction = leftAction != null
+    val hasRightAction = rightAction != null
+    
+    val anchors = remember(actionWidth, hasLeftAction, hasRightAction) {
+        DraggableAnchors {
+            DragValue.Center at 0f
+            if (hasRightAction) {
+                DragValue.Start at actionWidth
+            }
+            if (hasLeftAction) {
+                DragValue.End at -actionWidth
             }
         }
-        
-        val dismissState = rememberSwipeToDismissBoxState(
-            positionalThreshold = { with(density) { 72.dp.toPx() } },
-            confirmValueChange = { dismissValue ->
-                when (dismissValue) {
-                    SwipeToDismissBoxValue.StartToEnd -> {
-                        rightAction?.let {
-                            it.onSwipe()
-                            it.confirmDismiss
-                        } ?: false
+    }
+
+    val decayAnimationSpec = rememberSplineBasedDecay<Float>()
+    val anchoredDraggableState = remember {
+        AnchoredDraggableState(
+            initialValue = initialState,
+            anchors = anchors,
+            positionalThreshold = { distance -> distance * 0.5f },
+            velocityThreshold = { with(density) { 100.dp.toPx() } },
+            snapAnimationSpec = spring(),
+            decayAnimationSpec = decayAnimationSpec
+        )
+    }
+    
+    // Update anchors if actions change
+    SideEffect {
+        anchoredDraggableState.updateAnchors(anchors)
+    }
+    
+    // Remember updated callback to avoid stale captures in LaunchedEffect
+    val currentOnRevealStateChanged by rememberUpdatedState(onRevealStateChanged)
+    
+    // Notify parent of state changes
+    LaunchedEffect(anchoredDraggableState) {
+        snapshotFlow { anchoredDraggableState.currentValue }
+            .collect { value ->
+                currentOnRevealStateChanged(value)
+            }
+    }
+
+    // Handle force close (when another item opens)
+    LaunchedEffect(forceClose) {
+        if (forceClose) {
+            anchoredDraggableState.animateTo(DragValue.Center)
+        }
+    }
+
+    // Handle enabled state change (e.g. entering selection mode)
+    LaunchedEffect(enabled) {
+        if (!enabled) {
+            anchoredDraggableState.animateTo(DragValue.Center)
+        }
+    }
+
+    // Hint Animation Logic
+    LaunchedEffect(showSwipeHint) {
+        if (showSwipeHint) {
+            delay(500)
+            
+            // Logic to animate hint depending on direction
+            // Note: AnchoredDraggableState animation API is suspendable
+            val peek = actionWidth
+            
+            suspend fun peekLeft() { // Reveal Right (End)
+                anchoredDraggableState.animateTo(DragValue.End)
+                delay(600)
+                anchoredDraggableState.animateTo(DragValue.Center)
+            }
+            
+            suspend fun peekRight() { // Reveal Left (Start)
+                anchoredDraggableState.animateTo(DragValue.Start)
+                delay(600)
+                anchoredDraggableState.animateTo(DragValue.Center)
+            }
+
+            when (hintDirection) {
+                SwipeHintDirection.LEFT -> if (leftAction != null) peekLeft()
+                SwipeHintDirection.RIGHT -> if (rightAction != null) peekRight()
+                SwipeHintDirection.BOTH -> {
+                    if (leftAction != null) peekLeft()
+                    if (rightAction != null) {
+                        delay(200)
+                        peekRight()
                     }
-                    SwipeToDismissBoxValue.EndToStart -> {
-                        leftAction?.let {
-                            it.onSwipe()
-                            it.confirmDismiss
-                        } ?: false
-                    }
-                    else -> false
                 }
             }
-        )
+            onHintShown()
+        }
+    }
+    
+    Box(modifier = modifier) {
+        val offset by remember { derivedStateOf { anchoredDraggableState.requireOffset() } }
+        val progress by remember { derivedStateOf { (offset.absoluteValue / actionWidth).coerceIn(0f, 1f) } }
+        val scale by remember { derivedStateOf { (0.5f + (progress * 0.5f)).coerceAtMost(1.0f) } }
 
+        val backgroundColor by remember { derivedStateOf {
+            when {
+                offset > 0 && rightAction != null -> rightAction.backgroundColor
+                offset < 0 && leftAction != null -> leftAction.backgroundColor
+                else -> Color.Transparent
+            }
+        }}
 
-        
-        SwipeToDismissBox(
-            state = dismissState,
-            modifier = modifier,
-            enableDismissFromStartToEnd = rightAction != null && !isHintAnimating,
-            enableDismissFromEndToStart = leftAction != null && !isHintAnimating,
-            backgroundContent = {
-                val direction = dismissState.dismissDirection
-
-                val currentOffset = if (hintOffset.value != 0f) {
-                    hintOffset.value
-                } else {
-                     try { dismissState.requireOffset() } catch (e: Exception) { 0f }
-                }
-
-                val scale = (1.2f * (abs(currentOffset) / with(density) { 72.dp.toPx() })).coerceIn(0.0f, 1.2f)
-                
-                val color by animateColorAsState(
-                    targetValue = when (direction) {
-                        SwipeToDismissBoxValue.StartToEnd -> rightAction?.backgroundColor ?: Color.Transparent
-                        SwipeToDismissBoxValue.EndToStart -> leftAction?.backgroundColor ?: Color.Transparent
-                        else -> {
-                            // Show background during hint animation
-                            when {
-                                hintOffset.value < 0 -> leftAction?.backgroundColor ?: Color.Transparent
-                                hintOffset.value > 0 -> rightAction?.backgroundColor ?: Color.Transparent
-                                else -> Color.Transparent
-                            }
-                        }
-                    },
-                    label = "swipe_background_color"
-                )
-                
-                val icon = when (direction) {
-                    SwipeToDismissBoxValue.StartToEnd -> rightAction?.icon
-                    SwipeToDismissBoxValue.EndToStart -> leftAction?.icon
-                    else -> {
-                        // Show icon during hint animation
-                        when {
-                            hintOffset.value < 0 -> leftAction?.icon
-                            hintOffset.value > 0 -> rightAction?.icon
-                            else -> null
-                        }
-                    }
-                }
-                
-                val alignment = when (direction) {
-                    SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
-                    SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
-                    else -> {
-                        // During hint animation
-                        when {
-                            hintOffset.value < 0 -> Alignment.CenterEnd
-                            hintOffset.value > 0 -> Alignment.CenterStart
-                            else -> Alignment.CenterEnd
-                        }
-                    }
-                }
-                
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clip(RoundedCornerShape(SWIPE_BACKGROUND_CORNER_RADIUS))
+                .background(backgroundColor)
+        ) {
+            // Right Action Icon (Revealed on Left when swiping Right)
+            if (rightAction != null && offset > 0) {
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(vertical = 4.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(color)
-                        .padding(horizontal = 20.dp),
-                    contentAlignment = alignment
+                        .fillMaxHeight()
+                        .width(actionWidthDp)
+                        .align(Alignment.CenterStart)
+                        .clickable(enabled = enabled) {
+                            rightAction.onSwipe()
+                            scope.launch { anchoredDraggableState.animateTo(DragValue.Center) }
+                        },
+                    contentAlignment = Alignment.Center
                 ) {
-                    icon?.let {
-                        Icon(
-                            imageVector = it,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                            }
-                        )
-                    }
-                }
-            },
-            content = {
-                Box(
-                    modifier = Modifier.offset {
-                        IntOffset(hintOffset.value.roundToInt(), 0)
-                    }
-                ) {
-                    CompositionLocalProvider(LocalLayoutDirection provides originalLayoutDirection) {
-                        content()
-                    }
+                    Icon(
+                        imageVector = rightAction.icon,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.scale(scale)
+                    )
                 }
             }
-        )
+
+            // Left Action Icon (Revealed on Right when swiping Left)
+            if (leftAction != null && offset < 0) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(actionWidthDp)
+                        .align(Alignment.CenterEnd)
+                        .clickable(enabled = enabled) {
+                            leftAction.onSwipe()
+                            scope.launch { anchoredDraggableState.animateTo(DragValue.Center) }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = leftAction.icon,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.scale(scale)
+                    )
+                }
+            }
+        }
+
+        // Foreground (Content)
+        Box(
+            modifier = Modifier
+                .offset {
+                    IntOffset(
+                        x = anchoredDraggableState.requireOffset().roundToInt(),
+                        y = 0
+                    )
+                }
+                .anchoredDraggable(
+                    state = anchoredDraggableState,
+                    orientation = Orientation.Horizontal,
+                    enabled = enabled
+                )
+        ) {
+             content()
+        }
     }
 }
 

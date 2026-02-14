@@ -130,6 +130,8 @@ fun HomeScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var doubleBackToExitPressedOnce by remember { mutableStateOf(false) }
+    var revealedTransactionId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var revealedTransactionDirection by rememberSaveable { mutableStateOf<com.finly.app.presentation.components.DragValue?>(null) }
 
     // Snackbar for deleted transaction notification
     val lastDeletedTransactions by viewModel.lastDeletedTransactions.collectAsState()
@@ -576,14 +578,26 @@ fun HomeScreen(
                                                 onNavigateToTransactionDetails(id)
                                             }
                                         },
-                                        onDeleteTransaction = viewModel::deleteTransaction,
+                                        onDeleteTransaction = { transaction ->
+                                            viewModel.deleteTransaction(transaction)
+                                            if (revealedTransactionId == transaction.id) {
+                                                revealedTransactionId = null
+                                                revealedTransactionDirection = null
+                                            }
+                                        },
                                         onEditTransaction = onNavigateToAddTransaction,
                                         showSwipeHint = state.showSwipeDeleteHint,
                                         onSwipeHintShown = viewModel::onSwipeDeleteHintShown,
                                         isSelectionMode = state.isSelectionMode,
                                         selectedIds = state.selectedTransactionIds,
                                         onLongClick = viewModel::onTransactionLongPress,
-                                        onSelectionToggle = viewModel::onTransactionSelectionToggle
+                                        onSelectionToggle = viewModel::onTransactionSelectionToggle,
+                                        revealedTransactionId = revealedTransactionId,
+                                        revealedTransactionDirection = revealedTransactionDirection,
+                                        onRevealTransaction = { id, direction -> 
+                                            revealedTransactionId = id
+                                            revealedTransactionDirection = direction
+                                        }
                                     )
                                 } else {
                                     item {
@@ -732,7 +746,13 @@ fun HomeScreen(
                                         onNavigateToTransactionDetails(id)
                                     }
                                 },
-                                onDeleteTransaction = viewModel::deleteTransaction,
+                                onDeleteTransaction = { transaction ->
+                                    viewModel.deleteTransaction(transaction)
+                                    if (revealedTransactionId == transaction.id) {
+                                        revealedTransactionId = null
+                                        revealedTransactionDirection = null
+                                    }
+                                },
                                 onEditTransaction = onNavigateToAddTransaction,
                                 itemModifier = Modifier.padding(horizontal = 16.dp),
                                 showSwipeHint = state.showSwipeDeleteHint,
@@ -740,7 +760,13 @@ fun HomeScreen(
                                 isSelectionMode = state.isSelectionMode,
                                 selectedIds = state.selectedTransactionIds,
                                 onLongClick = viewModel::onTransactionLongPress,
-                                onSelectionToggle = viewModel::onTransactionSelectionToggle
+                                onSelectionToggle = viewModel::onTransactionSelectionToggle,
+                                revealedTransactionId = revealedTransactionId,
+                                revealedTransactionDirection = revealedTransactionDirection,
+                                onRevealTransaction = { id, direction -> 
+                                    revealedTransactionId = id
+                                    revealedTransactionDirection = direction
+                                }
                             )
                         } else {
                             item {

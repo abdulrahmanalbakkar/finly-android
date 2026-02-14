@@ -57,7 +57,6 @@ fun TransactionCard(
 
     val cardModifier = modifier
         .fillMaxWidth()
-        .padding(vertical = 4.dp)
         .let { mod ->
             if (onClick != null || onLongClick != null) {
                 mod.combinedClickable(

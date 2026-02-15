@@ -18,6 +18,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.gestures.detectTapGestures
+
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -37,6 +39,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -76,7 +79,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
+
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -132,6 +137,69 @@ fun HomeScreen(
     var doubleBackToExitPressedOnce by remember { mutableStateOf(false) }
     var revealedTransactionId by rememberSaveable { mutableStateOf<Int?>(null) }
     var revealedTransactionDirection by rememberSaveable { mutableStateOf<com.finly.app.presentation.components.DragValue?>(null) }
+
+    // Close revealed item when scrolling starts
+    LaunchedEffect(transactionListState.isScrollInProgress) {
+        if (transactionListState.isScrollInProgress && revealedTransactionId != null) {
+            revealedTransactionId = null
+            revealedTransactionDirection = null
+        }
+    }
+
+    // Helper to clear reveal state
+    val clearRevealState = {
+        if (revealedTransactionId != null) {
+            revealedTransactionId = null
+            revealedTransactionDirection = null
+        }
+    }
+
+    // Monitor sheet state to close revealed item
+    LaunchedEffect(showFilterSheet, showSortSheet, showPeriodSheet) {
+        if (showFilterSheet || showSortSheet || showPeriodSheet) {
+            clearRevealState()
+        }
+    }
+
+    // Monitor keyboard visibility to close revealed item
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val isImeVisible = WindowInsets.ime.getBottom(density) > 0
+    LaunchedEffect(isImeVisible) {
+        if (isImeVisible) {
+            clearRevealState()
+        }
+    }
+
+    // Monitor filter/sort/period/currency changes to close revealed item
+    LaunchedEffect(
+        state.filterState,
+        state.sortOption,
+        state.selectedPeriod,
+        state.selectedCurrencyFilter
+    ) {
+        clearRevealState()
+    }
+
+    // Wrap navigation callbacks to clear reveal state
+    val onNavigateToAddTransactionWrapped: (Int?) -> Unit = { id ->
+        clearRevealState()
+        onNavigateToAddTransaction(id)
+    }
+    
+    val onNavigateToTransactionDetailsWrapped: (Int, List<Int>) -> Unit = { id, ids ->
+        clearRevealState()
+        onNavigateToTransactionDetails(id, ids)
+    }
+
+    val onNavigateToSettingsWrapped: (Boolean) -> Unit = { b ->
+        clearRevealState()
+        onNavigateToSettings(b)
+    }
+
+    val onNavigateToDeletedItemsWrapped: () -> Unit = {
+        clearRevealState()
+        onNavigateToDeletedItems()
+    }
 
     // Snackbar for deleted transaction notification
     val lastDeletedTransactions by viewModel.lastDeletedTransactions.collectAsState()
@@ -296,13 +364,22 @@ fun HomeScreen(
 
     Box(modifier = Modifier.fillMaxSize()
         .onGloballyPositioned { containerHeightPx = it.size.height.toFloat() }
+        .pointerInput(Unit) {
+            detectTapGestures(onTap = {
+                clearRevealState()
+            })
+        }
     ) {
         Scaffold(
             topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            stringResource(R.string.dashboard_title),
+                // Wrap TopAppBar content in a Box to catch taps
+                Box(modifier = Modifier.pointerInput(Unit) {
+                    detectTapGestures(onTap = { clearRevealState() })
+                }) {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                stringResource(R.string.dashboard_title),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
@@ -317,7 +394,7 @@ fun HomeScreen(
                         )
                     },
                     actions = {
-                        IconButton(onClick = { onNavigateToSettings(false) }) {
+                        IconButton(onClick = { onNavigateToSettingsWrapped(false) }) {
                             Icon(
                                 Icons.Default.Settings,
                                 contentDescription = stringResource(R.string.settings_title)
@@ -325,6 +402,7 @@ fun HomeScreen(
                         }
                     }
                 )
+                  } // End of TopAppBar Box wrapper
             },
             floatingActionButton = {
                 // Hide FAB while loading or in selection mode
@@ -352,7 +430,7 @@ fun HomeScreen(
                                 if (state.showFabSpotlight) {
                                     viewModel.onFabSpotlightShown()
                                 }
-                                onNavigateToAddTransaction(null)
+                                onNavigateToAddTransactionWrapped(null)
                             },
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -368,7 +446,7 @@ fun HomeScreen(
                     } else {
                         // Standard FAB
                         FloatingActionButton(
-                            onClick = { onNavigateToAddTransaction(null) },
+                            onClick = { onNavigateToAddTransactionWrapped(null) },
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
                             modifier = if (isLandscape) Modifier.navigationBarsPadding() else Modifier
@@ -403,7 +481,7 @@ fun HomeScreen(
                             modifier = Modifier.clickable {
                                 showDeletedSnackbar = false
                                 viewModel.clearLastDeleted()
-                                onNavigateToDeletedItems()
+                                onNavigateToDeletedItemsWrapped()
                             },
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -575,7 +653,7 @@ fun HomeScreen(
                                             if (state.isSelectionMode) {
                                                 viewModel.onTransactionSelectionToggle(id)
                                             } else {
-                                                onNavigateToTransactionDetails(id, state.transactions.map { it.id })
+                                                onNavigateToTransactionDetailsWrapped(id, state.transactions.map { it.id })
                                             }
                                         },
                                         onDeleteTransaction = { transaction ->
@@ -585,7 +663,7 @@ fun HomeScreen(
                                                 revealedTransactionDirection = null
                                             }
                                         },
-                                        onEditTransaction = onNavigateToAddTransaction,
+                                        onEditTransaction = onNavigateToAddTransactionWrapped,
                                         showSwipeHint = state.showSwipeDeleteHint,
                                         onSwipeHintShown = viewModel::onSwipeDeleteHintShown,
                                         isSelectionMode = state.isSelectionMode,
@@ -743,7 +821,7 @@ fun HomeScreen(
                                     if (state.isSelectionMode) {
                                         viewModel.onTransactionSelectionToggle(id)
                                     } else {
-                                        onNavigateToTransactionDetails(id, state.transactions.map { it.id })
+                                        onNavigateToTransactionDetailsWrapped(id, state.transactions.map { it.id })
                                     }
                                 },
                                 onDeleteTransaction = { transaction ->

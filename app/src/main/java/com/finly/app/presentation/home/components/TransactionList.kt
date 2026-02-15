@@ -57,6 +57,9 @@ fun LazyListScope.transactionListItems(
                 transaction = transaction,
                 isSelected = isSelected,
                 onClick = { 
+                    if (revealedTransactionId != null) {
+                        onRevealTransaction(null, null)
+                    }
                     if (isSelectionMode) {
                         onSelectionToggle(transaction.id)
                     } else {
@@ -84,7 +87,7 @@ fun LazyListScope.transactionListItems(
                     hintDirection = SwipeHintDirection.BOTH,
                     onHintShown = onSwipeHintShown,
                     onRevealStateChanged = onRevealStateChanged,
-                    forceClose = revealedTransactionId != null && revealedTransactionId != transaction.id,
+                    forceClose = revealedTransactionId != transaction.id,
                     initialState = if (revealedTransactionId == transaction.id && revealedTransactionDirection != null) revealedTransactionDirection else DragValue.Center,
                     enabled = !isSelectionMode
                 ) {

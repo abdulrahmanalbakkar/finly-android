@@ -332,6 +332,7 @@ fun AddTransactionScreen(
                             CategoryDropdown(
                                 selectedCategory = state.category,
                                 categories = state.categories.filter { it.type == state.type },
+                                hasGlobalCustomCategories = state.categories.any { !it.isDefault },
                                 onCategorySelected = { viewModel.onEvent(AddTransactionEvent.SelectCategory(it)) },
                                 onShowCategoryManager = { showManageCategoriesSheet = true }
                             )
@@ -488,6 +489,7 @@ fun AddTransactionScreen(
                             CategoryDropdown(
                                 selectedCategory = state.category,
                                 categories = state.categories.filter { it.type == state.type },
+                                hasGlobalCustomCategories = state.categories.any { !it.isDefault },
                                 onCategorySelected = { viewModel.onEvent(AddTransactionEvent.SelectCategory(it)) },
                                 onShowCategoryManager = { showManageCategoriesSheet = true }
                             )
@@ -628,6 +630,7 @@ fun TransactionTypeSegmentedControl(
 fun CategoryDropdown(
     selectedCategory: String,
     categories: List<Category>,
+    hasGlobalCustomCategories: Boolean,
     onCategorySelected: (String) -> Unit,
     onShowCategoryManager: () -> Unit
 ) {
@@ -711,18 +714,21 @@ fun CategoryDropdown(
 
                 // Default Categories Section (Second)
                 if (defaultCategories.isNotEmpty()) {
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = stringResource(R.string.category_header_default),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        },
-                        onClick = {},
-                        enabled = false,
-                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
-                    )
+                    // Only show header if there are custom categories to distinguish from (globally)
+                    if (hasGlobalCustomCategories) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = stringResource(R.string.category_header_default),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            },
+                            onClick = {},
+                            enabled = false,
+                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                        )
+                    }
                     defaultCategories.forEach { category ->
                         DropdownMenuItem(
                             text = { Text(getLocalizedCategoryName(category.name)) },

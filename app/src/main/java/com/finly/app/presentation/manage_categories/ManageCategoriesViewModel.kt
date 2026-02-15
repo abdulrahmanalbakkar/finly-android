@@ -69,6 +69,7 @@ class ManageCategoriesViewModel @Inject constructor(
     init {
         loadCategories()
         observeDefaultCategories()
+        observeGlobalCustomCategories()
     }
 
     /** Observes user preferences to track default category IDs. */
@@ -83,6 +84,18 @@ class ManageCategoriesViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /** Observes ALL categories to check if ANY custom category exists globally. */
+    private fun observeGlobalCustomCategories() {
+        kotlinx.coroutines.flow.combine(
+            getCategoriesUseCase(TransactionType.INCOME),
+            getCategoriesUseCase(TransactionType.EXPENSE)
+        ) { income, expense ->
+            income.any { !it.isDefault } || expense.any { !it.isDefault }
+        }.onEach { hasCustom ->
+            _state.update { it.copy(hasGlobalCustomCategories = hasCustom) }
+        }.launchIn(viewModelScope)
     }
 
     /**
@@ -251,7 +264,8 @@ data class ManageCategoriesState(
     val categoryNameError: Int? = null,
     val categoryToEdit: Category? = null,
     val editCategoryName: String = "",
-    val editCategoryError: Int? = null
+    val editCategoryError: Int? = null,
+    val hasGlobalCustomCategories: Boolean = false
 )
 
 /**

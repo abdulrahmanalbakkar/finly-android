@@ -96,6 +96,10 @@ fun FilterBottomSheet(
         allCategories.filter { it.type == TransactionType.EXPENSE }
     }
 
+    val hasGlobalCustomCategories = remember(allCategories) {
+        allCategories.any { !it.isDefault }
+    }
+
 
 
     // Check if any filter is active for reset button visibility
@@ -271,7 +275,8 @@ fun FilterBottomSheet(
                             onDeselectAll = {
                                 val allNames = incomeCategories.map { it.name }.toSet()
                                 tempFilter = tempFilter.copy(categories = tempFilter.categories - allNames)
-                            }
+                            },
+                            hasGlobalCustomCategories = hasGlobalCustomCategories
                         )
                     }
 
@@ -295,7 +300,8 @@ fun FilterBottomSheet(
                             onDeselectAll = {
                                 val allNames = expenseCategories.map { it.name }.toSet()
                                 tempFilter = tempFilter.copy(categories = tempFilter.categories - allNames)
-                            }
+                            },
+                            hasGlobalCustomCategories = hasGlobalCustomCategories
                         )
                     }
                 }
@@ -368,7 +374,8 @@ private fun CategorySection(
     selectedCategories: Set<String>,
     onCategoryToggle: (String) -> Unit,
     onSelectAll: () -> Unit,
-    onDeselectAll: () -> Unit
+    onDeselectAll: () -> Unit,
+    hasGlobalCustomCategories: Boolean
 ) {
     val allSelected = categories.all { it.name in selectedCategories }
 
@@ -429,11 +436,13 @@ private fun CategorySection(
             // Default Categories
             if (defaultCategories.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = stringResource(R.string.category_header_default),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (hasGlobalCustomCategories) {
+                        Text(
+                            text = stringResource(R.string.category_header_default),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),

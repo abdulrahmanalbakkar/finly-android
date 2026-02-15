@@ -228,14 +228,17 @@ fun ManageCategoriesSheet(
 
                 // Default Categories Section (Second)
                 if (defaultCategories.isNotEmpty()) {
-                    item {
-                        val topPadding = if (customCategories.isNotEmpty()) 24.dp else 8.dp
-                        Text(
-                            text = stringResource(R.string.category_header_default),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(top = topPadding, bottom = 8.dp)
-                        )
+                    // Only show header if we have custom categories to distinguish from (globally)
+                    if (state.hasGlobalCustomCategories) {
+                        item {
+                            val topPadding = if (customCategories.isNotEmpty()) 24.dp else 8.dp
+                            Text(
+                                text = stringResource(R.string.category_header_default),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(top = topPadding, bottom = 8.dp)
+                            )
+                        }
                     }
                     items(items = defaultCategories, key = { it.id }) { category ->
                         CategoryItem(

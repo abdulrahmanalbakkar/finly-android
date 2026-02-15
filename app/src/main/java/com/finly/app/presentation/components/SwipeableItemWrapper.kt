@@ -144,7 +144,7 @@ fun SwipeableItemWrapper(
 
     // Handle force close (when another item opens)
     LaunchedEffect(forceClose) {
-        if (forceClose) {
+        if (forceClose && anchoredDraggableState.targetValue != DragValue.Center) {
             anchoredDraggableState.animateTo(DragValue.Center)
         }
     }

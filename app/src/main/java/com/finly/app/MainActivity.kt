@@ -211,7 +211,11 @@ class MainActivity : AppCompatActivity() {
                                         "add_transaction_screen?transactionId=${transactionId ?: -1}"
                                     )
                                 },
-                                onNavigateToTransactionDetails = { transactionId ->
+                                onNavigateToTransactionDetails = { transactionId, transactionIds ->
+                                    // Set IDs on Home's savedStateHandle BEFORE navigating
+                                    navController.currentBackStackEntry
+                                        ?.savedStateHandle
+                                        ?.set("transactionIds", transactionIds.toIntArray())
                                     navController.navigate(
                                         "transaction_details_screen/$transactionId"
                                     )
@@ -289,14 +293,19 @@ class MainActivity : AppCompatActivity() {
                                     type = NavType.IntType
                                 }
                             )
-                        ) {
+                        ) { backStackEntry ->
+                            // Read transactionIds from the Home screen's savedStateHandle
+                            val transactionIds = navController.previousBackStackEntry
+                                ?.savedStateHandle
+                                ?.get<IntArray>("transactionIds") ?: intArrayOf()
                             TransactionDetailsScreen(
                                 onNavigateUp = { navController.navigateUp() },
                                 onNavigateToEdit = { transactionId ->
                                     navController.navigate(
                                         "add_transaction_screen?transactionId=$transactionId"
                                     )
-                                }
+                                },
+                                transactionIds = transactionIds
                             )
                         }
                     }

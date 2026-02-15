@@ -16,9 +16,18 @@ import javax.inject.Inject
  * UI State for the Transaction Details screen.
  */
 data class TransactionDetailsState(
+    // The currently selected/displayed transaction (for backward compatibility / single view)
     val transaction: Transaction? = null,
-    val isLoading: Boolean = true
-)
+    // Map of loaded transactions for the pager
+    val loadedTransactions: Map<Int, Transaction> = emptyMap(),
+    // List of all transaction IDs in the current context
+    val transactionIds: List<Int> = emptyList(),
+    // Current index in the list
+    val currentIndex: Int = 0,
+    val isLoading: Boolean = false
+) {
+    val totalCount: Int get() = transactionIds.size
+}
 
 /**
  * ViewModel for the Transaction Details screen.
@@ -33,27 +42,78 @@ class TransactionDetailsViewModel @Inject constructor(
     private val _state = MutableStateFlow(TransactionDetailsState())
     val state = _state.asStateFlow()
     
-    val transactionId: Int = savedStateHandle.get<Int>("transactionId") ?: -1
+    private val initialTransactionId: Int = savedStateHandle.get<Int>("transactionId") ?: -1
+    
+    val transactionId: Int
+        get() {
+            val ids = state.value.transactionIds
+            return if (ids.isNotEmpty()) {
+                ids.getOrElse(state.value.currentIndex) { initialTransactionId }
+            } else {
+                initialTransactionId
+            }
+        }
 
     init {
+        // Initial load for the specific ID passed in navigation
         if (transactionId != -1) {
-            loadTransaction(transactionId, showLoading = true)
-        } else {
-            _state.update { it.copy(isLoading = false) }
+            loadTransaction(transactionId)
         }
     }
 
-    private fun loadTransaction(id: Int, showLoading: Boolean = false) {
-        viewModelScope.launch {
-            if (showLoading) {
-                _state.update { it.copy(isLoading = true) }
-            }
-            val transaction = getTransactionUseCase(id)
+    fun setTransactionIds(ids: IntArray) {
+        val idList = ids.toList()
+        if (idList.isNotEmpty()) {
+            val initialIndex = idList.indexOf(transactionId).coerceAtLeast(0)
             _state.update { 
                 it.copy(
-                    transaction = transaction,
-                    isLoading = false
-                )
+                    transactionIds = idList,
+                    currentIndex = initialIndex
+                ) 
+            }
+        }
+    }
+
+    fun getTransactionIdForPage(page: Int): Int {
+        val ids = _state.value.transactionIds
+        return if (page in ids.indices) ids[page] else -1
+    }
+
+    fun loadTransactionForPage(page: Int) {
+        val id = getTransactionIdForPage(page)
+        if (id != -1) {
+            loadTransaction(id)
+        }
+    }
+
+    fun onPageChanged(page: Int) {
+        _state.update { it.copy(currentIndex = page) }
+        val id = getTransactionIdForPage(page)
+        // Optionally update the 'current' transaction pointer if needed
+        // but the UI seems to rely mainly on loadedTransactions for the pager content
+    }
+
+    private fun loadTransaction(id: Int) {
+        // We don't want to set global isLoading = true every time we swipe,
+        // so we might want to handle loading state per item or just be optimistic.
+        // For now, let's keep it simple.
+        viewModelScope.launch {
+            val transaction = getTransactionUseCase(id)
+            if (transaction != null) {
+                _state.update { currentState ->
+                    val newMap = currentState.loadedTransactions.toMutableMap()
+                    newMap[id] = transaction
+                    
+                    // If this is the *initial* transaction or current one, update 'transaction' property too
+                    val isCurrent = (id == transactionId) || 
+                                    (currentState.transactionIds.getOrNull(currentState.currentIndex) == id)
+                    
+                    currentState.copy(
+                        loadedTransactions = newMap,
+                        transaction = if (isCurrent) transaction else currentState.transaction,
+                        isLoading = false
+                    )
+                }
             }
         }
     }
@@ -63,7 +123,7 @@ class TransactionDetailsViewModel @Inject constructor(
      */
     fun refreshTransaction() {
         if (transactionId != -1) {
-            loadTransaction(transactionId, showLoading = false)
+            loadTransaction(transactionId)
         }
     }
 }

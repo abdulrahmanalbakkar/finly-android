@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -29,6 +31,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -55,14 +60,37 @@ import java.util.Calendar
 fun TransactionDetailsScreen(
     onNavigateUp: () -> Unit,
     onNavigateToEdit: (Int) -> Unit,
+    transactionIds: IntArray = intArrayOf(),
     viewModel: TransactionDetailsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+
+    // Set the navigation ID list once
+    LaunchedEffect(Unit) {
+        viewModel.setTransactionIds(transactionIds)
+    }
 
     // Refresh transaction data when returning from edit screen
     LifecycleResumeEffect(Unit) {
         viewModel.refreshTransaction()
         onPauseOrDispose { }
+    }
+
+    val initialPage = remember {
+        val idx = transactionIds.indexOf(viewModel.transactionId)
+        if (idx >= 0) idx else 0
+    }
+
+    val pagerState = rememberPagerState(
+        initialPage = initialPage,
+        pageCount = { if (state.totalCount > 1) state.totalCount else 1 }
+    )
+
+    // Sync pager page changes to the ViewModel
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.currentPage }.collect { page ->
+            viewModel.onPageChanged(page)
+        }
     }
 
     Scaffold(
@@ -72,6 +100,16 @@ fun TransactionDetailsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateUp) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                },
+                actions = {
+                    if (state.totalCount > 1) {
+                        Text(
+                            text = "${state.currentIndex + 1} / ${state.totalCount}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(end = 16.dp)
+                        )
                     }
                 }
             )
@@ -94,10 +132,10 @@ fun TransactionDetailsScreen(
                 .padding(paddingValues)
         ) {
             when {
-                state.isLoading -> {
+                state.isLoading && state.transaction == null -> {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
-                state.transaction == null -> {
+                state.transaction == null && !state.isLoading -> {
                     Text(
                         text = stringResource(R.string.transaction_not_found),
                         modifier = Modifier.align(Alignment.Center),
@@ -106,10 +144,35 @@ fun TransactionDetailsScreen(
                     )
                 }
                 else -> {
-                    TransactionDetailsContent(
-                        transaction = state.transaction!!,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    if (state.totalCount > 1) {
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.fillMaxSize(),
+                            beyondViewportPageCount = 1
+                        ) { page ->
+                            // Each page loads its own transaction
+                            LaunchedEffect(page) {
+                                viewModel.loadTransactionForPage(page)
+                            }
+                            val txId = viewModel.getTransactionIdForPage(page)
+                            val pageTransaction = state.loadedTransactions[txId]
+                            if (pageTransaction != null) {
+                                TransactionDetailsContent(
+                                    transaction = pageTransaction,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator()
+                                }
+                            }
+                        }
+                    } else {
+                        TransactionDetailsContent(
+                            transaction = state.transaction!!,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
             }
         }

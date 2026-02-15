@@ -108,7 +108,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun HomeScreen(
     onNavigateToAddTransaction: (Int?) -> Unit,
-    onNavigateToTransactionDetails: (Int) -> Unit,
+    onNavigateToTransactionDetails: (Int, List<Int>) -> Unit,
     onNavigateToSettings: (Boolean) -> Unit,
     onNavigateToDeletedItems: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
@@ -575,7 +575,7 @@ fun HomeScreen(
                                             if (state.isSelectionMode) {
                                                 viewModel.onTransactionSelectionToggle(id)
                                             } else {
-                                                onNavigateToTransactionDetails(id)
+                                                onNavigateToTransactionDetails(id, state.transactions.map { it.id })
                                             }
                                         },
                                         onDeleteTransaction = { transaction ->
@@ -743,7 +743,7 @@ fun HomeScreen(
                                     if (state.isSelectionMode) {
                                         viewModel.onTransactionSelectionToggle(id)
                                     } else {
-                                        onNavigateToTransactionDetails(id)
+                                        onNavigateToTransactionDetails(id, state.transactions.map { it.id })
                                     }
                                 },
                                 onDeleteTransaction = { transaction ->

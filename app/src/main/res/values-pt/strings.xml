@@ -263,4 +263,6 @@
     <string name="restore_selected_confirm_message">Os itens selecionados serão restaurados.</string>
     <string name="delete_selected_confirm_message">Os itens selecionados serão excluídos permanentemente. Esta ação não pode ser desfeita.</string>
     <string name="close">Fechar</string>
+    <string name="category_header_default">Padrão</string>
+    <string name="category_header_custom">Personalizado</string>
 </resources>

@@ -261,4 +261,6 @@
     <string name="restore_selected_confirm_message">所选项目将被还原。</string>
     <string name="delete_selected_confirm_message">所选项目将被永久删除。此操作无法撤销。</string>
     <string name="close">关闭</string>
+    <string name="category_header_default">默认</string>
+    <string name="category_header_custom">自定义</string>
 </resources>

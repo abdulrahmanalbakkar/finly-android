@@ -261,4 +261,6 @@
     <string name="restore_selected_confirm_message">선택한 항목이 복원됩니다.</string>
     <string name="delete_selected_confirm_message">선택한 항목이 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.</string>
     <string name="close">닫기</string>
+    <string name="category_header_default">기본</string>
+    <string name="category_header_custom">사용자 지정</string>
 </resources>

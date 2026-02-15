@@ -263,4 +263,6 @@
     <string name="restore_selected_confirm_message">चयनित आइटम पुनर्स्थापित किए जाएंगे।</string>
     <string name="delete_selected_confirm_message">चयनित आइटम स्थायी रूप से हटा दिए जाएंगे। इस कार्रवाई को पूर्ववत नहीं किया जा सकता है।</string>
     <string name="close">बंद करें</string>
+    <string name="category_header_default">डिफ़ॉल्ट</string>
+    <string name="category_header_custom">कस्टम</string>
 </resources>

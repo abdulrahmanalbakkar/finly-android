@@ -187,32 +187,73 @@ fun ManageCategoriesSheet(
             }
 
             // 3. The List
-            val categories = state.categories.reversed()
-
+            val defaultCategories = state.categories.filter { it.isDefault }
+            val customCategories = state.categories.filter { !it.isDefault }
 
             LazyColumn(
                 state = listState,
                 modifier = Modifier
                     .weight(1f)
                     .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(0.dp) // Removed spacing, handled by padding/dividers
+                verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
-                items(items = categories, key = { it.id }) { category ->
-                    CategoryItem(
-                        category = category,
-                        isDefault = category.isDefault, // This is 'system default' (protected)
-                        onEdit = {
-                            viewModel.onEvent(ManageCategoriesEvent.EditCategoryRequest(category))
-                        },
-                        onDelete = {
-                            viewModel.onEvent(
-                                ManageCategoriesEvent.DeleteCategoryRequest(
-                                    category
+                // Custom Categories Section (First)
+                if (customCategories.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.category_header_custom),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    }
+                    items(items = customCategories.reversed(), key = { it.id }) { category ->
+                        CategoryItem(
+                            category = category,
+                            isDefault = category.isDefault,
+                            onEdit = {
+                                viewModel.onEvent(ManageCategoriesEvent.EditCategoryRequest(category))
+                            },
+                            onDelete = {
+                                viewModel.onEvent(
+                                    ManageCategoriesEvent.DeleteCategoryRequest(
+                                        category
+                                    )
                                 )
-                            )
-                        },
-                    )
-                    Divider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                            },
+                        )
+                        Divider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    }
+                }
+
+                // Default Categories Section (Second)
+                if (defaultCategories.isNotEmpty()) {
+                    item {
+                        val topPadding = if (customCategories.isNotEmpty()) 24.dp else 8.dp
+                        Text(
+                            text = stringResource(R.string.category_header_default),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = topPadding, bottom = 8.dp)
+                        )
+                    }
+                    items(items = defaultCategories, key = { it.id }) { category ->
+                        CategoryItem(
+                            category = category,
+                            isDefault = category.isDefault,
+                            onEdit = {
+                                viewModel.onEvent(ManageCategoriesEvent.EditCategoryRequest(category))
+                            },
+                            onDelete = {
+                                viewModel.onEvent(
+                                    ManageCategoriesEvent.DeleteCategoryRequest(
+                                        category
+                                    )
+                                )
+                            },
+                        )
+                        Divider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    }
                 }
             }
         }

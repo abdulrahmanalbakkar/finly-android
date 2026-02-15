@@ -262,4 +262,6 @@
     <string name="restore_selected_confirm_message">Seçilen öğeler geri yüklenecek.</string>
     <string name="delete_selected_confirm_message">Seçilen öğeler kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
     <string name="close">Kapat</string>
+    <string name="category_header_default">Varsayılan</string>
+    <string name="category_header_custom">Özel</string>
 </resources>

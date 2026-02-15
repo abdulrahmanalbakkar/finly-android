@@ -261,4 +261,6 @@
     <string name="restore_selected_confirm_message">選択した項目が復元されます。</string>
     <string name="delete_selected_confirm_message">選択した項目は完全に削除されます。この操作は取り消せません。</string>
     <string name="close">閉じる</string>
+    <string name="category_header_default">デフォルト</string>
+    <string name="category_header_custom">カスタム</string>
 </resources>

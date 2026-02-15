@@ -676,15 +676,63 @@ fun CategoryDropdown(
                     onClick = { expanded = false }
                 )
             } else {
-                categories.reversed().forEach { category ->
+                val defaultCategories = categories.filter { it.isDefault }
+                val customCategories = categories.filter { !it.isDefault }
+
+                // Custom Categories Section (First)
+                if (customCategories.isNotEmpty()) {
                     DropdownMenuItem(
-                        text = { Text(getLocalizedCategoryName(category.name)) },
-                        onClick = {
-                            onCategorySelected(category.name)
-                            expanded = false
+                        text = {
+                            Text(
+                                text = stringResource(R.string.category_header_custom),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         },
+                        onClick = {},
+                        enabled = false,
                         contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
                     )
+                    customCategories.reversed().forEach { category ->
+                        DropdownMenuItem(
+                            text = { Text(getLocalizedCategoryName(category.name)) },
+                            onClick = {
+                                onCategorySelected(category.name)
+                                expanded = false
+                            },
+                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                        )
+                    }
+                }
+
+                if (defaultCategories.isNotEmpty() && customCategories.isNotEmpty()) {
+                    HorizontalDivider()
+                }
+
+                // Default Categories Section (Second)
+                if (defaultCategories.isNotEmpty()) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(R.string.category_header_default),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        onClick = {},
+                        enabled = false,
+                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                    )
+                    defaultCategories.forEach { category ->
+                        DropdownMenuItem(
+                            text = { Text(getLocalizedCategoryName(category.name)) },
+                            onClick = {
+                                onCategorySelected(category.name)
+                                expanded = false
+                            },
+                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                        )
+                    }
                 }
             }
         }

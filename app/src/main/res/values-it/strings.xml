@@ -263,4 +263,6 @@
     <string name="restore_selected_confirm_message">Gli elementi selezionati verranno ripristinati.</string>
     <string name="delete_selected_confirm_message">Gli elementi selezionati verranno eliminati definitivamente. Questa azione non può essere annullata.</string>
     <string name="close">Chiudi</string>
+    <string name="category_header_default">Predefinito</string>
+    <string name="category_header_custom">Personalizzato</string>
 </resources>

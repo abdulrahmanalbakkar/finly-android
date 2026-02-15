@@ -267,4 +267,6 @@
     <string name="restore_selected_confirm_message">Выбранные элементы будут восстановлены.</string>
     <string name="delete_selected_confirm_message">Выбранные элементы будут удалены безвозвратно. Это действие нельзя отменить.</string>
     <string name="close">Закрыть</string>
+    <string name="category_header_default">По умолчанию</string>
+    <string name="category_header_custom">Пользовательский</string>
 </resources>

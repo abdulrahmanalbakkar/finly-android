@@ -88,12 +88,12 @@ fun FilterBottomSheet(
         derivedStateOf { onGetFilteredCount(tempFilter) }
     }
 
-    // Separate categories by type and reverse order
+    // Separate categories by type (ordering handled in CategorySection)
     val incomeCategories = remember(allCategories) {
-        allCategories.filter { it.type == TransactionType.INCOME }.reversed()
+        allCategories.filter { it.type == TransactionType.INCOME }
     }
     val expenseCategories = remember(allCategories) {
-        allCategories.filter { it.type == TransactionType.EXPENSE }.reversed()
+        allCategories.filter { it.type == TransactionType.EXPENSE }
     }
 
 
@@ -372,7 +372,10 @@ private fun CategorySection(
 ) {
     val allSelected = categories.all { it.name in selectedCategories }
 
-    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+    val defaultCategories = categories.filter { it.isDefault }
+    val customCategories = categories.filter { !it.isDefault }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -398,17 +401,53 @@ private fun CategorySection(
             }
         }
 
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            categories.forEach { category ->
-                FilterChip(
-                    selected = selectedCategories.contains(category.name),
-                    onClick = { onCategoryToggle(category.name) },
-                    label = { Text(getLocalizedCategoryName(category.name)) }
-                )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Custom Categories
+            if (customCategories.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(R.string.category_header_custom),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        customCategories.reversed().forEach { category ->
+                            FilterChip(
+                                selected = selectedCategories.contains(category.name),
+                                onClick = { onCategoryToggle(category.name) },
+                                label = { Text(getLocalizedCategoryName(category.name)) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Default Categories
+            if (defaultCategories.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(R.string.category_header_default),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        defaultCategories.forEach { category ->
+                            FilterChip(
+                                selected = selectedCategories.contains(category.name),
+                                onClick = { onCategoryToggle(category.name) },
+                                label = { Text(getLocalizedCategoryName(category.name)) }
+                            )
+                        }
+                    }
+                }
             }
         }
     }

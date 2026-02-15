@@ -268,5 +268,7 @@
     <string name="restore_selected_confirm_message">سيتم استعادة العناصر المحددة.</string>
     <string name="delete_selected_confirm_message">سيتم حذف العناصر المحددة نهائيًا. لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="close">إغلاق</string>
+    <string name="category_header_default">افتراضي</string>
+    <string name="category_header_custom">مخصص</string>
 </resources>
 

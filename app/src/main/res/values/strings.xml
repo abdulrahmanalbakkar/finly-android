@@ -261,4 +261,6 @@
     <string name="clear_selection">Clear Selection</string>
     <string name="share">Share</string>
     <string name="close">Close</string>
+    <string name="category_header_default">Default</string>
+    <string name="category_header_custom">Custom</string>
 </resources>

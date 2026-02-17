@@ -148,6 +148,19 @@
     <string name="restore_success">Données restaurées avec succès</string>
     <string name="restore_error">Échec de la restauration. Vérifiez le fichier et réessayez.</string>
 
+    <string name="delete_data">Supprimer les données</string>
+    <string name="delete_data_success">Toutes les données ont été supprimées avec succès</string>
+    <string name="delete_data_error">La suppression des données a échoué. Veuillez réessayer.</string>
+    <string name="delete_data_confirm_title">Supprimer toutes les données ?</string>
+    <string name="delete_data_confirm_message">Cela supprimera définitivement %1$d transactions et %2$d catégories personnalisées. Cette action est irréversible.</string>
+    <string name="delete_data_confirm_instruction">Pour confirmer, saisissez ce nombre : %1$d</string>
+    <string name="delete_data_confirm_input_label">Saisissez le nombre ci-dessus</string>
+    <string name="delete_data_nothing_to_delete">Il n\'y a rien à supprimer.</string>
+    <plurals name="delete_data_confirm_button">
+        <item quantity="one">Supprimer %1$d élément</item>
+        <item quantity="other">Supprimer %1$d éléments</item>
+    </plurals>
+
     <!-- Onboarding -->
     <string name="onboarding_skip">Ignorer</string>
     <string name="onboarding_next">Suivant</string>

@@ -53,4 +53,12 @@ interface CategoryDao {
     /** Retrieves all categories as a one-time snapshot (for backup). */
     @Query("SELECT * FROM categories")
     suspend fun getAllCategoriesOneShot(): List<CategoryEntity>
+
+    /** Returns how many custom (non-default) categories exist. */
+    @Query("SELECT COUNT(*) FROM categories WHERE isDefault = 0")
+    suspend fun getCustomCategoryCount(): Int
+
+    /** Deletes all custom (non-default) categories. */
+    @Query("DELETE FROM categories WHERE isDefault = 0")
+    suspend fun deleteAllCustomCategories()
 }

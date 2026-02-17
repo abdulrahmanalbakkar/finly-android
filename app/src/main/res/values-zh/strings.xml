@@ -148,6 +148,19 @@
     <string name="restore_success">数据恢复成功</string>
     <string name="restore_error">恢复失败。请检查文件并重试。</string>
 
+    <string name="delete_data">删除数据</string>
+    <string name="delete_data_success">所有数据已成功删除</string>
+    <string name="delete_data_error">删除数据失败。请重试。</string>
+    <string name="delete_data_confirm_title">删除所有数据？</string>
+    <string name="delete_data_confirm_message">这将永久删除 %1$d 笔交易和 %2$d 个自定义分类。此操作无法撤销。</string>
+    <string name="delete_data_confirm_instruction">确认请输入这个数字：%1$d</string>
+    <string name="delete_data_confirm_input_label">输入上面的数字</string>
+    <string name="delete_data_nothing_to_delete">没有可删除的内容。</string>
+    <plurals name="delete_data_confirm_button">
+        <item quantity="one">删除 %1$d 项</item>
+        <item quantity="other">删除 %1$d 项</item>
+    </plurals>
+
     <!-- Onboarding -->
     <string name="onboarding_skip">跳过</string>
     <string name="onboarding_next">下一步</string>

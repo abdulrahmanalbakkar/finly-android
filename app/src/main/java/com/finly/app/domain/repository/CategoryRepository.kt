@@ -61,6 +61,9 @@ interface CategoryRepository {
      */
     suspend fun getAllCategoriesOneShot(): List<Category>
 
+    /** Returns count of custom (non-default) categories. */
+    suspend fun getCustomCategoryCount(): Int
+
     /**
      * Bulk inserts multiple categories.
      *
@@ -77,4 +80,7 @@ interface CategoryRepository {
      * @param type TransactionType.INCOME or TransactionType.EXPENSE.
      */
     suspend fun getMaxSortOrder(type: TransactionType): Int?
+
+    /** Deletes all custom (non-default) categories. */
+    suspend fun deleteAllCustomCategories()
 }

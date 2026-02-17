@@ -148,6 +148,19 @@
     <string name="restore_success">Gegevens succesvol hersteld</string>
     <string name="restore_error">Herstel mislukt. Controleer het bestand en probeer het opnieuw.</string>
 
+    <string name="delete_data">Gegevens verwijderen</string>
+    <string name="delete_data_success">Alle gegevens zijn succesvol verwijderd</string>
+    <string name="delete_data_error">Verwijderen van gegevens is mislukt. Probeer het opnieuw.</string>
+    <string name="delete_data_confirm_title">Alle gegevens verwijderen?</string>
+    <string name="delete_data_confirm_message">Hiermee worden %1$d transacties en %2$d aangepaste categorieën permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.</string>
+    <string name="delete_data_confirm_instruction">Typ ter bevestiging dit nummer: %1$d</string>
+    <string name="delete_data_confirm_input_label">Typ het bovenstaande nummer</string>
+    <string name="delete_data_nothing_to_delete">Er is niets om te verwijderen.</string>
+    <plurals name="delete_data_confirm_button">
+        <item quantity="one">Verwijder %1$d item</item>
+        <item quantity="other">Verwijder %1$d items</item>
+    </plurals>
+
     <!-- Onboarding -->
     <string name="onboarding_skip">Overslaan</string>
     <string name="onboarding_next">Volgende</string>

@@ -148,6 +148,19 @@
     <string name="restore_success">データが正常に復元されました</string>
     <string name="restore_error">復元に失敗しました。ファイルを確認して再試行してください。</string>
 
+    <string name="delete_data">データを削除</string>
+    <string name="delete_data_success">すべてのデータを削除しました</string>
+    <string name="delete_data_error">データの削除に失敗しました。もう一度お試しください。</string>
+    <string name="delete_data_confirm_title">すべてのデータを削除しますか？</string>
+    <string name="delete_data_confirm_message">これにより、%1$d件の取引と%2$d件のカスタムカテゴリが完全に削除されます。この操作は元に戻せません。</string>
+    <string name="delete_data_confirm_instruction">確認のため、この数字を入力してください: %1$d</string>
+    <string name="delete_data_confirm_input_label">上の数字を入力</string>
+    <string name="delete_data_nothing_to_delete">削除する項目はありません。</string>
+    <plurals name="delete_data_confirm_button">
+        <item quantity="one">%1$d 件を削除</item>
+        <item quantity="other">%1$d 件を削除</item>
+    </plurals>
+
     <!-- Onboarding -->
     <string name="onboarding_skip">スキップ</string>
     <string name="onboarding_next">次へ</string>

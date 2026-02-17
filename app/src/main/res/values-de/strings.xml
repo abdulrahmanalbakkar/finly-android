@@ -148,6 +148,19 @@
     <string name="restore_success">Daten erfolgreich wiederhergestellt</string>
     <string name="restore_error">Wiederherstellung fehlgeschlagen. Bitte überprüfen Sie die Datei und versuchen Sie es erneut.</string>
 
+    <string name="delete_data">Daten löschen</string>
+    <string name="delete_data_success">Alle Daten wurden erfolgreich gelöscht</string>
+    <string name="delete_data_error">Daten konnten nicht gelöscht werden. Bitte versuchen Sie es erneut.</string>
+    <string name="delete_data_confirm_title">Alle Daten löschen?</string>
+    <string name="delete_data_confirm_message">Dadurch werden %1$d Transaktionen und %2$d benutzerdefinierte Kategorien dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</string>
+    <string name="delete_data_confirm_instruction">Zur Bestätigung geben Sie diese Zahl ein: %1$d</string>
+    <string name="delete_data_confirm_input_label">Geben Sie die Zahl oben ein</string>
+    <string name="delete_data_nothing_to_delete">Es gibt nichts zu löschen.</string>
+    <plurals name="delete_data_confirm_button">
+        <item quantity="one">Lösche %1$d Element</item>
+        <item quantity="other">Lösche %1$d Elemente</item>
+    </plurals>
+
     <!-- Onboarding -->
     <string name="onboarding_skip">Überspringen</string>
     <string name="onboarding_next">Weiter</string>

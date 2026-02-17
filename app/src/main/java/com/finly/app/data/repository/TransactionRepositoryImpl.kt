@@ -44,6 +44,10 @@ class TransactionRepositoryImpl(
         return dao.getAllTransactionsOneShot().map { it.toDomain() }
     }
 
+    override suspend fun getTotalTransactionCount(): Int {
+        return dao.getTotalTransactionCount()
+    }
+
     override suspend fun insertAll(transactions: List<Transaction>) {
         dao.insertAll(transactions.map { it.toEntity() })
     }
@@ -70,5 +74,9 @@ class TransactionRepositoryImpl(
 
     override suspend fun restoreAllDeleted() {
         dao.restoreAllDeleted()
+    }
+
+    override suspend fun deleteAllTransactions() {
+        dao.deleteAllTransactions()
     }
 }

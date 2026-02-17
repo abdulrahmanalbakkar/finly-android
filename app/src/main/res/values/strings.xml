@@ -182,10 +182,22 @@
     <string name="data_management">Data Management</string>
     <string name="backup_data">Backup Data</string>
     <string name="restore_data">Restore Data</string>
+    <string name="delete_data">Delete Data</string>
     <string name="backup_success">Backup completed successfully</string>
     <string name="backup_error">Backup failed. Please try again.</string>
     <string name="restore_success">Data restored successfully</string>
     <string name="restore_error">Restore failed. Please check the file and try again.</string>
+    <string name="delete_data_success">All data deleted successfully</string>
+    <string name="delete_data_error">Failed to delete data. Please try again.</string>
+    <string name="delete_data_confirm_title">Delete All Data?</string>
+    <string name="delete_data_confirm_message">This will permanently delete %1$d transactions and %2$d custom categories. This action cannot be undone.</string>
+    <string name="delete_data_confirm_instruction">To confirm, type this number: %1$d</string>
+    <string name="delete_data_confirm_input_label">Type the number above</string>
+    <string name="delete_data_nothing_to_delete">There is nothing to delete.</string>
+    <plurals name="delete_data_confirm_button">
+        <item quantity="one">Delete %1$d item</item>
+        <item quantity="other">Delete %1$d items</item>
+    </plurals>
 
     <!-- Onboarding -->
     <string name="onboarding_skip">Skip</string>

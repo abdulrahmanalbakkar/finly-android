@@ -57,6 +57,10 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE is_deleted = 0")
     suspend fun getAllTransactionsOneShot(): List<TransactionEntity>
 
+    /** Returns count of all transactions (active + deleted). */
+    @Query("SELECT COUNT(*) FROM transactions")
+    suspend fun getTotalTransactionCount(): Int
+
     /**
      * Bulk inserts transactions with REPLACE strategy.
      * Used for restore operations.
@@ -92,6 +96,10 @@ interface TransactionDao {
      */
     @Query("DELETE FROM transactions WHERE is_deleted = 1")
     suspend fun permanentlyDeleteAllDeleted()
+
+    /** Permanently deletes all transactions (active + deleted). */
+    @Query("DELETE FROM transactions")
+    suspend fun deleteAllTransactions()
 
     /**
      * Restores all soft-deleted transactions.

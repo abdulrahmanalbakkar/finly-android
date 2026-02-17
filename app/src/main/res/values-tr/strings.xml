@@ -147,6 +147,19 @@
     <string name="restore_success">Veriler başarıyla geri yüklendi</string>
     <string name="restore_error">Geri yükleme başarısız. Lütfen dosyayı kontrol edip tekrar deneyin.</string>
 
+    <string name="delete_data">Verileri Sil</string>
+    <string name="delete_data_success">Tüm veriler başarıyla silindi</string>
+    <string name="delete_data_error">Veriler silinemedi. Lütfen tekrar deneyin.</string>
+    <string name="delete_data_confirm_title">Tüm veriler silinsin mi?</string>
+    <string name="delete_data_confirm_message">Bu işlem %1$d işlemi ve %2$d özel kategoriyi kalıcı olarak siler. Bu işlem geri alınamaz.</string>
+    <string name="delete_data_confirm_instruction">Onaylamak için şu sayıyı yazın: %1$d</string>
+    <string name="delete_data_confirm_input_label">Yukarıdaki sayıyı yazın</string>
+    <string name="delete_data_nothing_to_delete">Silinecek bir şey yok.</string>
+    <plurals name="delete_data_confirm_button">
+        <item quantity="one">%1$d öğeyi sil</item>
+        <item quantity="other">%1$d öğeyi sil</item>
+    </plurals>
+
     <!-- Onboarding -->
     <string name="onboarding_skip">Atla</string>
     <string name="onboarding_next">İleri</string>

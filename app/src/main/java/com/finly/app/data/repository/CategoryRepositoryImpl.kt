@@ -36,11 +36,19 @@ class CategoryRepositoryImpl @Inject constructor(
         return dao.getAllCategoriesOneShot().map { it.toDomain() }
     }
 
+    override suspend fun getCustomCategoryCount(): Int {
+        return dao.getCustomCategoryCount()
+    }
+
     override suspend fun insertAll(categories: List<Category>) {
         dao.insertAll(categories.map { it.toEntity() })
     }
 
     override suspend fun getMaxSortOrder(type: TransactionType): Int? {
         return dao.getMaxSortOrder(type.name)
+    }
+
+    override suspend fun deleteAllCustomCategories() {
+        dao.deleteAllCustomCategories()
     }
 }

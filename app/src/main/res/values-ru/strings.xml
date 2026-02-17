@@ -148,6 +148,19 @@
     <string name="restore_success">Данные успешно восстановлены</string>
     <string name="restore_error">Ошибка восстановления. Проверьте файл и попробуйте снова.</string>
 
+    <string name="delete_data">Удалить данные</string>
+    <string name="delete_data_success">Все данные успешно удалены</string>
+    <string name="delete_data_error">Не удалось удалить данные. Пожалуйста, попробуйте снова.</string>
+    <string name="delete_data_confirm_title">Удалить все данные?</string>
+    <string name="delete_data_confirm_message">Это действие навсегда удалит %1$d транзакций и %2$d пользовательских категорий. Его нельзя отменить.</string>
+    <string name="delete_data_confirm_instruction">Для подтверждения введите это число: %1$d</string>
+    <string name="delete_data_confirm_input_label">Введите число выше</string>
+    <string name="delete_data_nothing_to_delete">Нечего удалять.</string>
+    <plurals name="delete_data_confirm_button">
+        <item quantity="one">Удалить %1$d элемент</item>
+        <item quantity="other">Удалить %1$d элементов</item>
+    </plurals>
+
     <!-- Onboarding -->
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_next">Далее</string>

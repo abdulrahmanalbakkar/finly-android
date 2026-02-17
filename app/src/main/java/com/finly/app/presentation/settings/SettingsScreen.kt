@@ -48,6 +48,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
@@ -122,6 +124,8 @@ fun SettingsScreen(
     var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
     var showPrivacyDialog by rememberSaveable { mutableStateOf(false) }
     var showManageCategoriesSheet by rememberSaveable { mutableStateOf(false) }
+    var showDeleteDataDialog by rememberSaveable { mutableStateOf(false) }
+    var deleteDataConfirmationInput by rememberSaveable { mutableStateOf("") }
     val sheetState = rememberModalBottomSheetState()
 
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -191,6 +195,8 @@ fun SettingsScreen(
                 "backup_error" -> context.getString(R.string.backup_error)
                 "restore_success" -> context.getString(R.string.restore_success)
                 "restore_error" -> context.getString(R.string.restore_error)
+                "delete_data_success" -> context.getString(R.string.delete_data_success)
+                "delete_data_error" -> context.getString(R.string.delete_data_error)
                 else -> message
             }
             Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
@@ -490,6 +496,11 @@ fun SettingsScreen(
                             },
                             onRestoreClick = {
                                 restoreLauncher.launch(arrayOf("application/json"))
+                            },
+                            onDeleteDataClick = {
+                                viewModel.loadDeleteDataRecordCount()
+                                deleteDataConfirmationInput = ""
+                                showDeleteDataDialog = true
                             }
                         )
                     }
@@ -616,5 +627,88 @@ fun SettingsScreen(
         ) {
             ManageCategoriesSheet()
         }
+    }
+
+    if (showDeleteDataDialog) {
+        val expectedCount = state.deleteDataRecordCount
+        val transactionCount = state.deleteDataTransactionCount
+        val customCategoryCount = state.deleteDataCustomCategoryCount
+        val hasItemsToDelete = expectedCount > 0
+        val isConfirmationValid = deleteDataConfirmationInput.toIntOrNull() == expectedCount
+
+        AlertDialog(
+            onDismissRequest = {
+                showDeleteDataDialog = false
+                deleteDataConfirmationInput = ""
+            },
+            title = { Text(text = stringResource(R.string.delete_data_confirm_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (hasItemsToDelete) {
+                        Text(
+                            text = stringResource(
+                                R.string.delete_data_confirm_message,
+                                transactionCount,
+                                customCategoryCount
+                            )
+                        )
+                        Text(text = stringResource(R.string.delete_data_confirm_instruction, expectedCount))
+                        OutlinedTextField(
+                            value = deleteDataConfirmationInput,
+                            onValueChange = { input ->
+                                deleteDataConfirmationInput = input.filter { it.isDigit() }
+                            },
+                            label = { Text(text = stringResource(R.string.delete_data_confirm_input_label)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    } else {
+                        Text(text = stringResource(R.string.delete_data_nothing_to_delete))
+                    }
+                }
+            },
+            confirmButton = {
+                if (hasItemsToDelete) {
+                    Button(
+                        enabled = isConfirmationValid,
+                        onClick = {
+                            showDeleteDataDialog = false
+                            deleteDataConfirmationInput = ""
+                            viewModel.deleteAllData()
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
+                        )
+                    ) {
+                        Text(
+                            text = pluralStringResource(
+                                id = R.plurals.delete_data_confirm_button,
+                                count = expectedCount,
+                                expectedCount
+                            )
+                        )
+                    }
+                } else {
+                    TextButton(onClick = {
+                        showDeleteDataDialog = false
+                        deleteDataConfirmationInput = ""
+                    }) {
+                        Text(text = stringResource(R.string.close))
+                    }
+                }
+            },
+            dismissButton = {
+                if (hasItemsToDelete) {
+                    TextButton(onClick = {
+                        showDeleteDataDialog = false
+                        deleteDataConfirmationInput = ""
+                    }) {
+                        Text(text = stringResource(R.string.cancel))
+                    }
+                }
+            }
+        )
     }
 }

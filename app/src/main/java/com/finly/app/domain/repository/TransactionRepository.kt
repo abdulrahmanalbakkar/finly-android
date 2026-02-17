@@ -80,6 +80,9 @@ interface TransactionRepository {
      */
     suspend fun getAllTransactionsOneShot(): List<Transaction>
 
+    /** Returns count of all transactions (active + deleted). */
+    suspend fun getTotalTransactionCount(): Int
+
     /**
      * Bulk inserts multiple transactions.
      *
@@ -124,4 +127,7 @@ interface TransactionRepository {
      * Used for "Restore All" functionality.
      */
     suspend fun restoreAllDeleted()
+
+    /** Permanently deletes all transactions (active + deleted). */
+    suspend fun deleteAllTransactions()
 }

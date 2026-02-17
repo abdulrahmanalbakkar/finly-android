@@ -148,6 +148,19 @@
     <string name="restore_success">تمت استعادة البيانات بنجاح</string>
     <string name="restore_error">فشلت استعادة البيانات. يرجى التحقق من الملف والمحاولة مرة أخرى.</string>
 
+    <string name="delete_data">حذف البيانات</string>
+    <string name="delete_data_success">تم حذف جميع البيانات بنجاح</string>
+    <string name="delete_data_error">فشل حذف البيانات. يرجى المحاولة مرة أخرى.</string>
+    <string name="delete_data_confirm_title">حذف كل البيانات؟</string>
+    <string name="delete_data_confirm_message">سيؤدي هذا إلى حذف %1$d من المعاملات و%2$d من الفئات المخصصة نهائيًا. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="delete_data_confirm_instruction">للتأكيد، اكتب هذا الرقم: %1$d</string>
+    <string name="delete_data_confirm_input_label">اكتب الرقم أعلاه</string>
+    <string name="delete_data_nothing_to_delete">لا يوجد شيء للحذف.</string>
+    <plurals name="delete_data_confirm_button">
+        <item quantity="one">حذف %1$d عنصر</item>
+        <item quantity="other">حذف %1$d عنصر</item>
+    </plurals>
+
     <!-- Onboarding -->
     <string name="onboarding_skip">تخطي</string>
     <string name="onboarding_next">التالي</string>
@@ -271,4 +284,3 @@
     <string name="category_header_default">افتراضي</string>
     <string name="category_header_custom">مخصص</string>
 </resources>
-

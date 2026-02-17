@@ -148,6 +148,19 @@
     <string name="restore_success">Dati ripristinati con successo</string>
     <string name="restore_error">Ripristino fallito. Controlla il file e riprova.</string>
 
+    <string name="delete_data">Elimina dati</string>
+    <string name="delete_data_success">Tutti i dati sono stati eliminati con successo</string>
+    <string name="delete_data_error">Impossibile eliminare i dati. Riprova.</string>
+    <string name="delete_data_confirm_title">Eliminare tutti i dati?</string>
+    <string name="delete_data_confirm_message">Questa azione eliminerà definitivamente %1$d transazioni e %2$d categorie personalizzate. Non può essere annullata.</string>
+    <string name="delete_data_confirm_instruction">Per confermare, digita questo numero: %1$d</string>
+    <string name="delete_data_confirm_input_label">Digita il numero sopra</string>
+    <string name="delete_data_nothing_to_delete">Non c\'è nulla da eliminare.</string>
+    <plurals name="delete_data_confirm_button">
+        <item quantity="one">Elimina %1$d elemento</item>
+        <item quantity="other">Elimina %1$d elementi</item>
+    </plurals>
+
     <!-- Onboarding -->
     <string name="onboarding_skip">Salta</string>
     <string name="onboarding_next">Avanti</string>

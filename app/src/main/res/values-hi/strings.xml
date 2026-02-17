@@ -148,6 +148,19 @@
     <string name="restore_success">डेटा सफलतापूर्वक पुनर्स्थापित हुआ</string>
     <string name="restore_error">पुनर्स्थापना विफल। कृपया फ़ाइल जाँचें और पुनः प्रयास करें।</string>
 
+    <string name="delete_data">डेटा हटाएं</string>
+    <string name="delete_data_success">सारा डेटा सफलतापूर्वक हटाया गया</string>
+    <string name="delete_data_error">डेटा हटाने में विफल। कृपया फिर से प्रयास करें।</string>
+    <string name="delete_data_confirm_title">सारा डेटा हटाएं?</string>
+    <string name="delete_data_confirm_message">इससे %1$d लेन-देन और %2$d कस्टम श्रेणियां स्थायी रूप से हट जाएंगी। इस कार्रवाई को वापस नहीं किया जा सकता।</string>
+    <string name="delete_data_confirm_instruction">पुष्टि के लिए, यह संख्या लिखें: %1$d</string>
+    <string name="delete_data_confirm_input_label">ऊपर दी गई संख्या लिखें</string>
+    <string name="delete_data_nothing_to_delete">हटाने के लिए कुछ नहीं है।</string>
+    <plurals name="delete_data_confirm_button">
+        <item quantity="one">%1$d आइटम हटाएं</item>
+        <item quantity="other">%1$d आइटम हटाएं</item>
+    </plurals>
+
     <!-- Onboarding -->
     <string name="onboarding_skip">छोड़ें</string>
     <string name="onboarding_next">अगला</string>

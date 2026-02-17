@@ -258,6 +258,42 @@ class SettingsViewModel @Inject constructor(
         _state.update { it.copy(backupRestoreMessage = null) }
     }
 
+    /** Loads the total number of records that Delete Data will remove. */
+    fun loadDeleteDataRecordCount() {
+        viewModelScope.launch {
+            val transactionsCount = transactionRepository.getTotalTransactionCount()
+            val customCategoriesCount = categoryRepository.getCustomCategoryCount()
+            _state.update {
+                it.copy(
+                    deleteDataRecordCount = transactionsCount + customCategoriesCount,
+                    deleteDataTransactionCount = transactionsCount,
+                    deleteDataCustomCategoryCount = customCategoriesCount
+                )
+            }
+        }
+    }
+
+    /** Deletes all transactions and custom categories after user confirmation. */
+    fun deleteAllData() {
+        viewModelScope.launch {
+            try {
+                transactionRepository.deleteAllTransactions()
+                categoryRepository.deleteAllCustomCategories()
+                _state.update {
+                    it.copy(
+                        backupRestoreMessage = "delete_data_success",
+                        deleteDataRecordCount = 0,
+                        deleteDataTransactionCount = 0,
+                        deleteDataCustomCategoryCount = 0
+                    )
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _state.update { it.copy(backupRestoreMessage = "delete_data_error") }
+            }
+        }
+    }
+
     /**
      * Enables or disables daily reminder notifications.
      *

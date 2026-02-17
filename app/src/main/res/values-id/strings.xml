@@ -148,6 +148,19 @@
     <string name="restore_success">Data berhasil dipulihkan</string>
     <string name="restore_error">Pemulihan gagal. Silakan periksa file dan coba lagi.</string>
 
+    <string name="delete_data">Hapus Data</string>
+    <string name="delete_data_success">Semua data berhasil dihapus</string>
+    <string name="delete_data_error">Gagal menghapus data. Silakan coba lagi.</string>
+    <string name="delete_data_confirm_title">Hapus Semua Data?</string>
+    <string name="delete_data_confirm_message">Ini akan menghapus %1$d transaksi dan %2$d kategori kustom secara permanen. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="delete_data_confirm_instruction">Untuk konfirmasi, ketik angka ini: %1$d</string>
+    <string name="delete_data_confirm_input_label">Ketik angka di atas</string>
+    <string name="delete_data_nothing_to_delete">Tidak ada yang perlu dihapus.</string>
+    <plurals name="delete_data_confirm_button">
+        <item quantity="one">Hapus %1$d item</item>
+        <item quantity="other">Hapus %1$d item</item>
+    </plurals>
+
     <!-- Onboarding -->
     <string name="onboarding_skip">Lewati</string>
     <string name="onboarding_next">Berikutnya</string>

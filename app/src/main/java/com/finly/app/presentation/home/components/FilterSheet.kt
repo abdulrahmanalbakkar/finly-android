@@ -448,7 +448,7 @@ private fun CategorySection(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        defaultCategories.forEach { category ->
+                        defaultCategories.reversed().forEach { category ->
                             FilterChip(
                                 selected = selectedCategories.contains(category.name),
                                 onClick = { onCategoryToggle(category.name) },

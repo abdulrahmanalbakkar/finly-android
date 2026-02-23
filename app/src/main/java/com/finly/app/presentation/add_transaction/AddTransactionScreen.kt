@@ -729,7 +729,7 @@ fun CategoryDropdown(
                             contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
                         )
                     }
-                    defaultCategories.forEach { category ->
+                    defaultCategories.reversed().forEach { category ->
                         DropdownMenuItem(
                             text = { Text(getLocalizedCategoryName(category.name)) },
                             onClick = {

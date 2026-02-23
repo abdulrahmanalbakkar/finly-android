@@ -240,7 +240,7 @@ fun ManageCategoriesSheet(
                             )
                         }
                     }
-                    items(items = defaultCategories, key = { it.id }) { category ->
+                    items(items = defaultCategories.reversed(), key = { it.id }) { category ->
                         CategoryItem(
                             category = category,
                             isDefault = category.isDefault,

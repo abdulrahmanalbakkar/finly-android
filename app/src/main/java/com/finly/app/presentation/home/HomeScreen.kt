@@ -24,6 +24,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +36,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -42,6 +46,8 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -750,15 +756,20 @@ fun HomeScreen(
                                         EmptyBalanceCard()
                                     }
                                 } else {
-                                    LazyRow(
+                                    Row(
                                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                        contentPadding = PaddingValues(horizontal = 16.dp),
-                                        modifier = Modifier.fillMaxWidth()
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .horizontalScroll(rememberScrollState())
+                                            .height(IntrinsicSize.Max)
                                     ) {
-                                        items(state.currencyBalances) { currencyBalance ->
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        state.currencyBalances.forEach { currencyBalance ->
                                             CurrencyBalanceCard(
                                                 currencyBalance = currencyBalance,
-                                                modifier = Modifier.height(140.dp),
+                                                modifier = Modifier
+                                                    .fillMaxHeight()
+                                                    .heightIn(min = 100.dp),
                                                 isSelected = state.selectedCurrencyFilter == currencyBalance.currency.code,
                                                 isClickable = state.currencyBalances.size > 1,
                                                 onClick = {
@@ -768,6 +779,7 @@ fun HomeScreen(
                                                 }
                                             )
                                         }
+                                        Spacer(modifier = Modifier.width(4.dp))
                                     }
                                 }
                             }

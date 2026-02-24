@@ -302,37 +302,31 @@ fun PayPeriodCard(
                                 )
                             },
                             text = {
-                                // 7-column grid for days (like a calendar week)
-                                Column(
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    (1..28).chunked(7).forEach { week ->
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceEvenly
+                                    (1..28).forEach { day ->
+                                        val isSelected = userPreferences.periodStartDayOfMonth == day
+                                        Box(
+                                            modifier = Modifier
+                                                .size(40.dp)
+                                                .background(
+                                                    color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                                    shape = CircleShape
+                                                )
+                                                .clickable {
+                                                    onSetPeriodStartDayOfMonth(day)
+                                                    showDayPicker = false
+                                                },
+                                            contentAlignment = Alignment.Center
                                         ) {
-                                            week.forEach { day ->
-                                                val isSelected = userPreferences.periodStartDayOfMonth == day
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(40.dp)
-                                                        .background(
-                                                            color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                                            shape = CircleShape
-                                                        )
-                                                        .clickable {
-                                                            onSetPeriodStartDayOfMonth(day)
-                                                            showDayPicker = false
-                                                        },
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    Text(
-                                                        text = day.toString(),
-                                                        style = MaterialTheme.typography.bodyMedium,
-                                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-                                                    )
-                                                }
-                                            }
+                                            Text(
+                                                text = day.toString(),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                            )
                                         }
                                     }
                                 }

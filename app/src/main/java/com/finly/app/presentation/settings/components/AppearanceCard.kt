@@ -6,7 +6,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -46,6 +46,7 @@ import com.finly.app.ui.theme.PurplePrimaryLight
 import com.finly.app.ui.theme.RedPrimaryDark
 import com.finly.app.ui.theme.RedPrimaryLight
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppearanceCard(
     userPreferences: UserPreferences,
@@ -72,9 +73,10 @@ fun AppearanceCard(
                 "dark" to stringResource(R.string.theme_dark)
             )
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 themes.forEach { (code, name) ->
                     FilterChip(
@@ -123,27 +125,19 @@ fun AppearanceCard(
                 "grey" to (if (isDark) GreyPrimaryDark else GreyPrimaryLight)
             )
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.Start),
+                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
             ) {
                 colorThemes.forEach { (code, color) ->
                     val isSelected = userPreferences.colorScheme == code
                     Box(
                         modifier = Modifier
-                            .size(if (isSelected) 44.dp else 36.dp)
+                            .size(36.dp)
                             .background(
                                 color = color,
                                 shape = CircleShape
-                            )
-                            .then(
-                                if (isSelected) {
-                                    Modifier.background(
-                                        color = Color.Transparent,
-                                        shape = CircleShape
-                                    )
-                                } else Modifier
                             )
                             .clickable { onSetColorScheme(code) },
                         contentAlignment = Alignment.Center

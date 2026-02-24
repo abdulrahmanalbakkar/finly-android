@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -84,9 +85,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.finly.app.R
@@ -436,7 +439,7 @@ fun HomeScreen(
                             contentColor = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier
                                 .scale(scale)
-                                .then(if (isLandscape) Modifier.navigationBarsPadding() else Modifier)
+                                .then(if (isLandscape) Modifier.padding(end = with(LocalDensity.current) { WindowInsets.navigationBars.getRight(this, LayoutDirection.Ltr).toDp() }) else Modifier)
                         ) {
                             Icon(
                                 Icons.Default.Add,
@@ -449,7 +452,7 @@ fun HomeScreen(
                             onClick = { onNavigateToAddTransactionWrapped(null) },
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
-                            modifier = if (isLandscape) Modifier.navigationBarsPadding() else Modifier
+                            modifier = if (isLandscape) Modifier.padding(end = with(LocalDensity.current) { WindowInsets.navigationBars.getRight(this, LayoutDirection.Ltr).toDp() }) else Modifier
                         ) {
                             Icon(
                                 Icons.Default.Add,

@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.finly.app.R
 
@@ -44,11 +45,10 @@ fun FabSpotlightOverlay(
     val spotlightRadius = 40.dp // Slightly larger than FAB for breathing room
     
     // Get navigation bar insets for three-key navigation support
-    // In portrait mode, nav bar is at bottom; in landscape, it's on the right
     val density = LocalDensity.current
     val navBarInsets = WindowInsets.navigationBars
-    val navBarHeight = with(density) { navBarInsets.getBottom(density).toDp() }
-    val navBarWidth = with(density) { navBarInsets.getRight(density, androidx.compose.ui.unit.LayoutDirection.Ltr).toDp() }
+    val navBarBottom = with(density) { navBarInsets.getBottom(density).toDp() }
+    val navBarRight = with(density) { navBarInsets.getRight(density, LayoutDirection.Ltr).toDp() }
 
     Box(
         modifier = modifier
@@ -65,8 +65,8 @@ fun FabSpotlightOverlay(
                 .graphicsLayer { alpha = 0.99f } // Required for BlendMode.Clear to work
         ) {
             // Calculate navigation bar dimensions in pixels
-            val navBarHeightPx = with(density) { navBarHeight.toPx() }
-            val navBarWidthPx = with(density) { navBarWidth.toPx() }
+            val navBarHeightPx = with(density) { navBarBottom.toPx() }
+            val navBarWidthPx = with(density) { navBarRight.toPx() }
             
             // Calculate FAB center position (bottom-right corner, accounting for nav bar)
             // In portrait: nav bar is at bottom. In landscape: nav bar is on the right.
@@ -93,8 +93,8 @@ fun FabSpotlightOverlay(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(
-                    end = fabMargin + navBarWidth,
-                    bottom = fabMargin + fabSize + 16.dp + navBarHeight
+                    end = fabMargin + navBarRight,
+                    bottom = fabMargin + fabSize + 16.dp + navBarBottom
                 ),
             contentAlignment = Alignment.BottomEnd
         ) {
@@ -119,8 +119,8 @@ fun FabSpotlightOverlay(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(
-                    end = fabMargin + navBarWidth,
-                    bottom = fabMargin + navBarHeight
+                    end = fabMargin + navBarRight,
+                    bottom = fabMargin + navBarBottom
                 ),
             contentAlignment = Alignment.BottomEnd
         ) {

@@ -115,6 +115,7 @@ import com.finly.app.presentation.home.components.SearchAndFilterBar
 import com.finly.app.presentation.home.components.SelectionSummaryBar
 import com.finly.app.presentation.home.components.SortBottomSheet
 import com.finly.app.presentation.home.components.transactionListItems
+import com.finly.app.ui.theme.ProvideClampedDensity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -280,7 +281,7 @@ fun HomeScreen(
             sheetState = sheetState,
             modifier = Modifier.padding(top = topPadding)
         ) {
-            com.finly.app.ui.theme.ProvideClampedDensity {
+            ProvideClampedDensity {
                 ForceHideSystemBarsInLandscape()
                 FilterBottomSheet(
                     currentFilter = state.filterState,
@@ -307,7 +308,7 @@ fun HomeScreen(
             onDismissRequest = { showSortSheet = false },
             sheetState = sheetState
         ) {
-            com.finly.app.ui.theme.ProvideClampedDensity {
+            ProvideClampedDensity {
                 ForceHideSystemBarsInLandscape()
                 SortBottomSheet(
                     currentSort = state.sortOption,
@@ -325,7 +326,7 @@ fun HomeScreen(
             onDismissRequest = { showPeriodSheet = false },
             sheetState = sheetState
         ) {
-            com.finly.app.ui.theme.ProvideClampedDensity {
+            ProvideClampedDensity {
                 ForceHideSystemBarsInLandscape()
                 PeriodSelectorSheet(
                     currentSelection = state.selectedPeriod,

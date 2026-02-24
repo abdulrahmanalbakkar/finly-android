@@ -8,7 +8,10 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 
 // ============================================
 // GREEN THEME COLOR SCHEMES
@@ -383,8 +386,8 @@ private val GreyLightColorScheme = lightColorScheme(
 
 @Composable
 fun ProvideClampedDensity(content: @Composable () -> Unit) {
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val density = LocalDensity.current
+    val context = LocalContext.current
     
     // 1. Clamp Font Scale
     val clampedFontScale = density.fontScale.coerceAtMost(1.3f)
@@ -409,8 +412,8 @@ fun ProvideClampedDensity(content: @Composable () -> Unit) {
     // Clamp the current density so it never exceeds the maxAllowedDensity
     val clampedDensity = density.density.coerceAtMost(maxAllowedDensity)
 
-    androidx.compose.runtime.CompositionLocalProvider(
-        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(
+    CompositionLocalProvider(
+        LocalDensity provides Density(
             density = clampedDensity,
             fontScale = clampedFontScale
         ),

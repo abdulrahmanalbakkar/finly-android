@@ -91,6 +91,7 @@ import com.finly.app.domain.model.Currency
 import com.finly.app.domain.model.TransactionType
 import com.finly.app.presentation.manage_categories.ManageCategoriesSheet
 import com.finly.app.presentation.settings.CurrencySelectionSheet
+import com.finly.app.ui.theme.ProvideClampedDensity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
@@ -132,7 +133,7 @@ fun AddTransactionScreen(
             onDismissRequest = { showManageCategoriesSheet = false },
             sheetState = sheetState
         ) {
-            com.finly.app.ui.theme.ProvideClampedDensity {
+            ProvideClampedDensity {
                 ForceHideSystemBarsInLandscape()
                 // We can reuse the existing View Model or a new one. 
                 // Since it's a separate feature, hiltViewModel() will give a fresh scoped one
@@ -150,7 +151,7 @@ fun AddTransactionScreen(
             onDismissRequest = { showCurrencySheet = false },
             sheetState = sheetState
         ) {
-            com.finly.app.ui.theme.ProvideClampedDensity {
+            ProvideClampedDensity {
                 ForceHideSystemBarsInLandscape()
                 CurrencySelectionSheet(
                     allCurrencies = CurrencyConstants.supportedCurrencies,

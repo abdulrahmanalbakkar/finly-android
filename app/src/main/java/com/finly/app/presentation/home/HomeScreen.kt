@@ -274,23 +274,25 @@ fun HomeScreen(
             sheetState = sheetState,
             modifier = Modifier.padding(top = topPadding)
         ) {
-            ForceHideSystemBarsInLandscape()
-            FilterBottomSheet(
-                currentFilter = state.filterState,
-                allCategories = state.availableCategories,
-                onGetFilteredCount = viewModel::getFilteredTransactionCount,
-                onApply = { newFilters ->
-                    viewModel.updateFilters(newFilters)
-                },
-                onDismiss = {
-                    scope.launch {
-                        sheetState.hide()
-                        if (!sheetState.isVisible) {
-                            showFilterSheet = false
+            com.finly.app.ui.theme.ProvideClampedDensity {
+                ForceHideSystemBarsInLandscape()
+                FilterBottomSheet(
+                    currentFilter = state.filterState,
+                    allCategories = state.availableCategories,
+                    onGetFilteredCount = viewModel::getFilteredTransactionCount,
+                    onApply = { newFilters ->
+                        viewModel.updateFilters(newFilters)
+                    },
+                    onDismiss = {
+                        scope.launch {
+                            sheetState.hide()
+                            if (!sheetState.isVisible) {
+                                showFilterSheet = false
+                            }
                         }
                     }
-                }
-            )
+                )
+            }
         }
     }
 
@@ -299,14 +301,16 @@ fun HomeScreen(
             onDismissRequest = { showSortSheet = false },
             sheetState = sheetState
         ) {
-            ForceHideSystemBarsInLandscape()
-            SortBottomSheet(
-                currentSort = state.sortOption,
-                onSortSelected = {
-                    viewModel.onSortOptionSelected(it)
-                    showSortSheet = false
-                }
-            )
+            com.finly.app.ui.theme.ProvideClampedDensity {
+                ForceHideSystemBarsInLandscape()
+                SortBottomSheet(
+                    currentSort = state.sortOption,
+                    onSortSelected = {
+                        viewModel.onSortOptionSelected(it)
+                        showSortSheet = false
+                    }
+                )
+            }
         }
     }
 
@@ -315,24 +319,26 @@ fun HomeScreen(
             onDismissRequest = { showPeriodSheet = false },
             sheetState = sheetState
         ) {
-            ForceHideSystemBarsInLandscape()
-            PeriodSelectorSheet(
-                currentSelection = state.selectedPeriod,
-                periodType = state.periodType,
-                periodStartDayOfMonth = state.periodStartDayOfMonth,
-                periodStartDayOfWeek = state.periodStartDayOfWeek,
-                periodLength = state.periodLength,
-                periodAnchorDate = state.periodAnchorDate,
-                onSelect = { viewModel.onPeriodSelected(it) },
-                onNavigatePrevious = { viewModel.onNavigateToPreviousPeriod() },
-                onNavigateNext = { viewModel.onNavigateToNextPeriod() },
-                onDismiss = { showPeriodSheet = false },
-                onSetPeriodType = { viewModel.setPeriodType(it) },
-                onSetPeriodStartDayOfWeek = { viewModel.setPeriodStartDayOfWeek(it) },
-                onSetPeriodStartDayOfMonth = { viewModel.setPeriodStartDayOfMonth(it) },
-                onSetPeriodAnchorDate = { viewModel.setPeriodAnchorDate(it) },
-                onSetPeriodLength = { viewModel.setPeriodLength(it) }
-            )
+            com.finly.app.ui.theme.ProvideClampedDensity {
+                ForceHideSystemBarsInLandscape()
+                PeriodSelectorSheet(
+                    currentSelection = state.selectedPeriod,
+                    periodType = state.periodType,
+                    periodStartDayOfMonth = state.periodStartDayOfMonth,
+                    periodStartDayOfWeek = state.periodStartDayOfWeek,
+                    periodLength = state.periodLength,
+                    periodAnchorDate = state.periodAnchorDate,
+                    onSelect = { viewModel.onPeriodSelected(it) },
+                    onNavigatePrevious = { viewModel.onNavigateToPreviousPeriod() },
+                    onNavigateNext = { viewModel.onNavigateToNextPeriod() },
+                    onDismiss = { showPeriodSheet = false },
+                    onSetPeriodType = { viewModel.setPeriodType(it) },
+                    onSetPeriodStartDayOfWeek = { viewModel.setPeriodStartDayOfWeek(it) },
+                    onSetPeriodStartDayOfMonth = { viewModel.setPeriodStartDayOfMonth(it) },
+                    onSetPeriodAnchorDate = { viewModel.setPeriodAnchorDate(it) },
+                    onSetPeriodLength = { viewModel.setPeriodLength(it) }
+                )
+            }
         }
     }
 

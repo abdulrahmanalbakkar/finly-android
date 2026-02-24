@@ -132,14 +132,16 @@ fun AddTransactionScreen(
             onDismissRequest = { showManageCategoriesSheet = false },
             sheetState = sheetState
         ) {
-            ForceHideSystemBarsInLandscape()
-            // We can reuse the existing View Model or a new one. 
-            // Since it's a separate feature, hiltViewModel() will give a fresh scoped one
-            // unless we scope it to a navigation graph, but since we are in a sheet,
-            // independent lifecycle is fine/expected for this "sub-screen".
-            ManageCategoriesSheet(
-                initialType = state.type
-            )
+            com.finly.app.ui.theme.ProvideClampedDensity {
+                ForceHideSystemBarsInLandscape()
+                // We can reuse the existing View Model or a new one. 
+                // Since it's a separate feature, hiltViewModel() will give a fresh scoped one
+                // unless we scope it to a navigation graph, but since we are in a sheet,
+                // independent lifecycle is fine/expected for this "sub-screen".
+                ManageCategoriesSheet(
+                    initialType = state.type
+                )
+            }
         }
     }
 
@@ -148,17 +150,19 @@ fun AddTransactionScreen(
             onDismissRequest = { showCurrencySheet = false },
             sheetState = sheetState
         ) {
-            ForceHideSystemBarsInLandscape()
-            CurrencySelectionSheet(
-                allCurrencies = CurrencyConstants.supportedCurrencies,
-                // We want to show which ones are currently "available" (favorites) as selected
-                selectedCurrencyCodes = state.availableCurrencies.map { it.code }.toSet(),
-                onCurrencySelected = { currency ->
-                    viewModel.onEvent(AddTransactionEvent.ToggleFavoriteCurrency(currency.code))
-                },
-                multiSelect = true,
-                onDismissRequest = { showCurrencySheet = false }
-            )
+            com.finly.app.ui.theme.ProvideClampedDensity {
+                ForceHideSystemBarsInLandscape()
+                CurrencySelectionSheet(
+                    allCurrencies = CurrencyConstants.supportedCurrencies,
+                    // We want to show which ones are currently "available" (favorites) as selected
+                    selectedCurrencyCodes = state.availableCurrencies.map { it.code }.toSet(),
+                    onCurrencySelected = { currency ->
+                        viewModel.onEvent(AddTransactionEvent.ToggleFavoriteCurrency(currency.code))
+                    },
+                    multiSelect = true,
+                    onDismissRequest = { showCurrencySheet = false }
+                )
+            }
         }
     }
 

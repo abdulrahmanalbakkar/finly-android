@@ -382,11 +382,47 @@ private val GreyLightColorScheme = lightColorScheme(
 )
 
 @Composable
+fun ProvideClampedDensity(content: @Composable () -> Unit) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    
+    // 1. Clamp Font Scale
+    val clampedFontScale = density.fontScale.coerceAtMost(1.3f)
+    
+    // 2. Clamp Display Size (Density)
+    // The default density usually hovers around 2.0 to 3.5 on modern phones. 
+    // Android's "Display Size" adds a multiplier to this. We want to clamp the effective multiplier 
+    // so it doesn't exceed a certain threshold relative to the physical screen size.
+    // An easier, more reliable way to clamp Display Size in Compose is to simply cap the overall density
+    // or limit how large it can grow relative to the system's "base" density, but base is hard to read.
+    // Instead, we can ensure the logical width (widthPixels / density) is never smaller than 320dp. 
+    // The previous method used configuration.smallestScreenWidthDp which can be unreliable.
+    // Let's use the actual DisplayMetrics width.
+    val displayMetrics = context.resources.displayMetrics
+    val screenWidthPx = displayMetrics.widthPixels.toFloat()
+    
+    val minSupportedDp = 320f
+    
+    // Calculate what the density *would* be if we forced the screen to be exactly minSupportedDp wide
+    val maxAllowedDensity = screenWidthPx / minSupportedDp
+    
+    // Clamp the current density so it never exceeds the maxAllowedDensity
+    val clampedDensity = density.density.coerceAtMost(maxAllowedDensity)
+
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(
+            density = clampedDensity,
+            fontScale = clampedFontScale
+        ),
+        content = content
+    )
+}
+
+@Composable
 fun FinlyTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     colorScheme: AppColorScheme = AppColorScheme.GREEN,
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = false, // DISABLED dynamic color to enforce custom themes
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val selectedColorScheme = when {
@@ -394,7 +430,6 @@ fun FinlyTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        
         else -> {
             when (colorScheme) {
                 AppColorScheme.GREEN -> if (darkTheme) GreenDarkColorScheme else GreenLightColorScheme
@@ -407,9 +442,11 @@ fun FinlyTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = selectedColorScheme,
-        typography = Typography,
-        content = content
-    )
+    ProvideClampedDensity {
+        MaterialTheme(
+            colorScheme = selectedColorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }

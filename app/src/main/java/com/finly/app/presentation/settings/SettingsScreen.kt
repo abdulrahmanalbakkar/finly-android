@@ -625,7 +625,9 @@ fun SettingsScreen(
             onDismissRequest = { showManageCategoriesSheet = false },
             sheetState = sheetState
         ) {
-            ManageCategoriesSheet()
+            com.finly.app.ui.theme.ProvideClampedDensity {
+                ManageCategoriesSheet()
+            }
         }
     }
 

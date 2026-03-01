@@ -1,34 +1,47 @@
 package com.finly.app.presentation.components
 
+import android.content.res.Configuration
 import android.text.format.DateFormat
-import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
 /**
@@ -59,62 +72,92 @@ fun TimePickerDialog(
     
     var showDial by remember { mutableStateOf(true) }
     
+    val configuration = LocalConfiguration.current
+    
     val timePickerState = rememberTimePickerState(
         initialHour = initialHour,
         initialMinute = initialMinute,
         is24Hour = DateFormat.is24HourFormat(context)
     )
     
-    // Haptic feedback when time values change
-    LaunchedEffect(timePickerState.hour, timePickerState.minute) {
-        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-    }
-    
-    androidx.compose.ui.window.Dialog(
+    Dialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss
     ) {
-        androidx.compose.material3.Surface(
+        Surface(
             modifier = Modifier.width(IntrinsicSize.Min),
             shape = MaterialTheme.shapes.extraLarge,
-            color = androidx.compose.material3.AlertDialogDefaults.containerColor,
-            tonalElevation = androidx.compose.material3.AlertDialogDefaults.TonalElevation
+            color = AlertDialogDefaults.containerColor,
+            tonalElevation = AlertDialogDefaults.TonalElevation
         ) {
             Column(
-                modifier = Modifier
-                    .padding(24.dp)
-                    .verticalScroll(rememberScrollState()),
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (title != null) {
-                    Text(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 20.dp),
-                        text = title,
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
-                
-                if (showDial) {
-                    androidx.compose.material3.TimePicker(state = timePickerState)
-                } else {
-                    androidx.compose.material3.TimeInput(state = timePickerState)
-                }
-                
-                androidx.compose.foundation.layout.Row(
+                val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+                Column(
                     modifier = Modifier
-                        .height(40.dp)
-                        .fillMaxWidth(),
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+
+                    if (title != null) {
+                        Text(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = if (isLandscape && showDial) 0.dp else 20.dp),
+                            text = title,
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                    }
+                
+                    if (showDial) {
+                        if (isLandscape) {
+                            Layout(
+                                content = {
+                                    TimePicker(
+                                        state = timePickerState,
+                                        layoutType = TimePickerLayoutType.Horizontal,
+                                        modifier = Modifier.scale(0.78f)
+                                    )
+                                }
+                            ) { measurables, constraints ->
+                                val placeable = measurables.first().measure(Constraints())
+                                val width = (placeable.width * 0.78f).toInt()
+                                val height = (placeable.height * 0.78f).toInt()
+                                layout(width, height) {
+                                    placeable.placeRelative(
+                                        x = -(placeable.width - width) / 2,
+                                        y = -(placeable.height - height) / 2
+                                    )
+                                }
+                            }
+                        } else {
+                            TimePicker(
+                                state = timePickerState,
+                                layoutType = TimePickerLayoutType.Vertical
+                            )
+                        }
+                    } else {
+                        TimeInput(state = timePickerState)
+                    }
+                }
+                
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 0.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    androidx.compose.material3.IconButton(onClick = { showDial = !showDial }) {
-                        androidx.compose.material3.Icon(
-                            imageVector = if (showDial) androidx.compose.material.icons.Icons.Default.Keyboard else androidx.compose.material.icons.Icons.Default.Schedule,
+                    IconButton(onClick = { showDial = !showDial }) {
+                        Icon(
+                            imageVector = if (showDial) Icons.Default.Keyboard else Icons.Default.Schedule,
                             contentDescription = "Toggle mode"
                         )
                     }
-                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
+                    Spacer(modifier = Modifier.weight(1f))
                     TextButton(onClick = onDismiss) {
                         Text(stringResource(android.R.string.cancel))
                     }

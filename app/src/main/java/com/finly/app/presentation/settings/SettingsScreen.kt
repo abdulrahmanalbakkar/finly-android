@@ -216,7 +216,6 @@ fun SettingsScreen(
             ) {
                 // Permission not granted but reminder is enabled - disable it
                 viewModel.setReminderEnabled(false, context)
-                Toast.makeText(context, R.string.notification_permission_required, Toast.LENGTH_SHORT).show()
             }
         }
     }

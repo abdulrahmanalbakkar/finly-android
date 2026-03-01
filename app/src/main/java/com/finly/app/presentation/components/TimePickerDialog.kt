@@ -34,12 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -115,18 +113,18 @@ fun TimePickerDialog(
                 
                     if (showDial) {
                         if (isLandscape) {
-                            Layout(
+                            androidx.compose.ui.layout.Layout(
                                 content = {
                                     TimePicker(
                                         state = timePickerState,
                                         layoutType = TimePickerLayoutType.Horizontal,
-                                        modifier = Modifier.scale(0.78f)
+                                        modifier = Modifier.scale(0.75f)
                                     )
                                 }
                             ) { measurables, constraints ->
-                                val placeable = measurables.first().measure(Constraints())
-                                val width = (placeable.width * 0.78f).toInt()
-                                val height = (placeable.height * 0.78f).toInt()
+                                val placeable = measurables.first().measure(androidx.compose.ui.unit.Constraints())
+                                val width = (placeable.width * 0.75f).toInt()
+                                val height = (placeable.height * 0.75f).toInt()
                                 layout(width, height) {
                                     placeable.placeRelative(
                                         x = -(placeable.width - width) / 2,
@@ -148,7 +146,7 @@ fun TimePickerDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 0.dp),
+                        .padding(top = if (isLandscape && showDial) 0.dp else 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = { showDial = !showDial }) {

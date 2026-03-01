@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
@@ -42,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -154,68 +157,53 @@ fun PayPeriodCard(
 
                     if (showDayPicker) {
                         var tempSelectedDay by remember { mutableStateOf(userPreferences.periodStartDayOfWeek) }
-                        androidx.compose.ui.window.Dialog(
-                            onDismissRequest = { showDayPicker = false }
-                        ) {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                            ) {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    Text(
-                                        text = stringResource(R.string.select_start_day),
-                                        style = MaterialTheme.typography.titleLarge,
-                                        modifier = Modifier.padding(bottom = 16.dp)
-                                    )
-                                    Box(modifier = Modifier.weight(1f, fill = false)) {
-                                        FlowRow(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .verticalScroll(rememberScrollState()),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            daysOfWeek.forEach { (dayNum, dayStringRes) ->
-                                                FilterChip(
-                                                    selected = tempSelectedDay == dayNum,
-                                                    onClick = {
-                                                        tempSelectedDay = dayNum
-                                                    },
-                                                    label = {
-                                                        Text(
-                                                            text = stringResource(dayStringRes),
-                                                            style = MaterialTheme.typography.labelMedium
-                                                        )
-                                                    },
-                                                    colors = FilterChipDefaults.filterChipColors(
-                                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                                    )
+                        AlertDialog(
+                            onDismissRequest = { showDayPicker = false },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    onSetPeriodStartDayOfWeek(tempSelectedDay)
+                                    showDayPicker = false
+                                }) {
+                                    Text(stringResource(R.string.save))
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { showDayPicker = false }) {
+                                    Text(stringResource(R.string.cancel))
+                                }
+                            },
+                            title = {
+                                Text(stringResource(R.string.select_start_day))
+                            },
+                            text = {
+                                FlowRow(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .verticalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    daysOfWeek.forEach { (dayNum, dayStringRes) ->
+                                        FilterChip(
+                                            selected = tempSelectedDay == dayNum,
+                                            onClick = {
+                                                tempSelectedDay = dayNum
+                                            },
+                                            label = {
+                                                Text(
+                                                    text = stringResource(dayStringRes),
+                                                    style = MaterialTheme.typography.labelMedium
                                                 )
-                                            }
-                                        }
-                                    }
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(top = 16.dp),
-                                        horizontalArrangement = Arrangement.End
-                                    ) {
-                                        TextButton(onClick = { showDayPicker = false }) {
-                                            Text(stringResource(R.string.cancel))
-                                        }
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        TextButton(onClick = {
-                                            onSetPeriodStartDayOfWeek(tempSelectedDay)
-                                            showDayPicker = false
-                                        }) {
-                                            Text(stringResource(R.string.save))
-                                        }
+                                            },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                            )
+                                        )
                                     }
                                 }
                             }
-                        }
+                        )
                     }
                 }
                 "custom" -> {
@@ -316,71 +304,59 @@ fun PayPeriodCard(
 
                     if (showDayPicker) {
                         var tempSelectedDay by remember { mutableStateOf(userPreferences.periodStartDayOfMonth) }
-                        androidx.compose.ui.window.Dialog(
-                            onDismissRequest = { showDayPicker = false }
-                        ) {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                            ) {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    Text(
-                                        text = stringResource(R.string.select_start_day),
-                                        style = MaterialTheme.typography.titleLarge,
-                                        modifier = Modifier.padding(bottom = 16.dp)
-                                    )
-                                    Box(modifier = Modifier.weight(1f, fill = false)) {
-                                        FlowRow(
+                        AlertDialog(
+                            onDismissRequest = { showDayPicker = false },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    onSetPeriodStartDayOfMonth(tempSelectedDay)
+                                    showDayPicker = false
+                                }) {
+                                    Text(stringResource(R.string.save))
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { showDayPicker = false }) {
+                                    Text(stringResource(R.string.cancel))
+                                }
+                            },
+                            title = {
+                                Text(
+                                    stringResource(R.string.select_start_day)
+                                )
+                            },
+                            text = {
+                                FlowRow(
+                                    modifier = Modifier
+                                        .wrapContentWidth()
+                                        .verticalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    maxItemsInEachRow = 7
+                                ) {
+                                    (1..28).forEach { day ->
+                                        val isSelected = tempSelectedDay == day
+                                        Box(
                                             modifier = Modifier
-                                                .fillMaxWidth()
-                                                .verticalScroll(rememberScrollState()),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                                .size(34.dp)
+                                                .clip(CircleShape)
+                                                .background(
+                                                    color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
+                                                )
+                                                .clickable {
+                                                    tempSelectedDay = day
+                                                },
+                                            contentAlignment = Alignment.Center
                                         ) {
-                                            (1..28).forEach { day ->
-                                                val isSelected = tempSelectedDay == day
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(40.dp)
-                                                        .background(
-                                                            color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                                            shape = CircleShape
-                                                        )
-                                                        .clickable {
-                                                            tempSelectedDay = day
-                                                        },
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    Text(
-                                                        text = day.toString(),
-                                                        style = MaterialTheme.typography.bodyMedium,
-                                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(top = 16.dp),
-                                        horizontalArrangement = Arrangement.End
-                                    ) {
-                                        TextButton(onClick = { showDayPicker = false }) {
-                                            Text(stringResource(R.string.cancel))
-                                        }
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        TextButton(onClick = {
-                                            onSetPeriodStartDayOfMonth(tempSelectedDay)
-                                            showDayPicker = false
-                                        }) {
-                                            Text(stringResource(R.string.save))
+                                            Text(
+                                                text = day.toString(),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                            )
                                         }
                                     }
                                 }
                             }
-                        }
+                        )
                     }
                 }
                 // No additional UI for monthly (day selector managed above)

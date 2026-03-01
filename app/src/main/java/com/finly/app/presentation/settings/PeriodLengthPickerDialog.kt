@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.finly.app.common.NumberFormatter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
@@ -89,7 +90,7 @@ fun PeriodLengthPickerDialog(
 
                     // Number Display
                     Text(
-                        text = "$selectedLength",
+                        text = NumberFormatter.formatInt(selectedLength),
                         style = MaterialTheme.typography.displayMedium.copy(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary

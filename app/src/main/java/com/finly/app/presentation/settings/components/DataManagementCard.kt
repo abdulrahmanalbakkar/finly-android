@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.finly.app.R
+import com.finly.app.common.NumberFormatter
 
 @Composable
 fun DataManagementCard(
@@ -80,7 +81,7 @@ fun DataManagementCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = deletedItemsCount.toString(),
+                        text = NumberFormatter.formatInt(deletedItemsCount),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (deletedItemsCount > 0)
                             MaterialTheme.colorScheme.onPrimary

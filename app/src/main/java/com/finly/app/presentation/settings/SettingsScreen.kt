@@ -94,6 +94,7 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.finly.app.common.MyDateUtils
+import com.finly.app.common.NumberFormatter
 import com.finly.app.presentation.components.TimePickerDialog
 import com.finly.app.presentation.settings.components.AboutCard
 import com.finly.app.presentation.settings.components.AppearanceCard
@@ -602,8 +603,8 @@ fun SettingsScreen(
             initialHour = initialHour,
             initialMinute = initialMinute,
             onConfirm = { hour, minute ->
-                val hourStr = hour.toString().padStart(2, '0')
-                val minuteStr = minute.toString().padStart(2, '0')
+                val hourStr = NumberFormatter.formatIntWithPadding(hour, 2)
+                val minuteStr = NumberFormatter.formatIntWithPadding(minute, 2)
                 viewModel.setReminderTime("$hourStr:$minuteStr", context)
                 showTimePicker = false
             },

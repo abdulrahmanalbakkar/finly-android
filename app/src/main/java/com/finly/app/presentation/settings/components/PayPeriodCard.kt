@@ -51,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.finly.app.R
 import com.finly.app.common.MyDateUtils
+import com.finly.app.common.NumberFormatter
 import com.finly.app.common.PeriodUtils
 import com.finly.app.domain.model.PeriodType
 import com.finly.app.domain.model.UserPreferences
@@ -296,7 +297,7 @@ fun PayPeriodCard(
                             .clickable { showDayPicker = true }
                     ) {
                         Text(
-                            text = userPreferences.periodStartDayOfMonth.toString(),
+                            text = NumberFormatter.formatInt(userPreferences.periodStartDayOfMonth),
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.padding(16.dp)
                         )
@@ -348,7 +349,7 @@ fun PayPeriodCard(
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(
-                                                text = day.toString(),
+                                                text = NumberFormatter.formatInt(day),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                             )

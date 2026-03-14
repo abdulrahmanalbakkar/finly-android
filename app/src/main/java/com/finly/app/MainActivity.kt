@@ -26,8 +26,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.finly.app.common.AppConfig
 import com.finly.app.common.CurrencyConstants
 import com.finly.app.common.NotificationHelper
+import com.finly.app.data.local.entity.toEntity
+import com.finly.app.domain.model.MockData
+import com.finly.app.domain.repository.CategoryRepository
+import com.finly.app.domain.repository.TransactionRepository
 import com.finly.app.domain.repository.UserPreferencesRepository
 import com.finly.app.presentation.add_transaction.AddTransactionScreen
 import com.finly.app.presentation.deleted_items.DeletedItemsScreen
@@ -53,7 +58,11 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var userPreferencesRepository: UserPreferencesRepository
 
+    @Inject
+    lateinit var transactionRepository: TransactionRepository
 
+    @Inject
+    lateinit var categoryRepository: CategoryRepository
 
     private fun configureSystemBars(isLandscape: Boolean, isDark: Boolean) {
         val window = this.window
@@ -140,6 +149,24 @@ class MainActivity : AppCompatActivity() {
                     userPreferencesRepository.setReminderEnabled(false)
                 }
                 ReminderScheduler.cancelReminder(this@MainActivity)
+            }
+
+            // --- INJECT MOCK DATA IF ENABLED ---
+            if (AppConfig.enableMockData) {
+                // Determine if we need to insert by checking current transaction count
+                val currentCount = transactionRepository.getTotalTransactionCount()
+                if (currentCount == 0) {
+                    // Wipe any existing data just to be safe
+                    transactionRepository.deleteAllTransactions()
+                    categoryRepository.deleteAllCustomCategories()
+
+                    // Insert custom mock categories
+                    val customCategories = MockData.categories.filter { !it.isDefault }
+                    categoryRepository.insertAll(customCategories)
+
+                    // Insert mock transactions
+                    transactionRepository.insertAll(MockData.transactions)
+                }
             }
         }
 

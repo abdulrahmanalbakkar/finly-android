@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Screenshot Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  /* ---- developer / mono theme ---- */
+  :root{--bg:#0d0f12;--panel:#15171b;--panel2:#1a1d22;--line:#2a2e35;--line2:#363b44;
+    --fg:#d6d9de;--muted:#7e858f;--accent:#7fb685;--accentdim:#39433b}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"JetBrains Mono","SF Mono","SFMono-Regular","Menlo","Consolas","Liberation Mono",monospace;
+    font-size:12px;line-height:1.45;color:var(--fg);background:var(--bg);
+    display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  .bar{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .bar.foot{border-bottom:none;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+  .brand{color:var(--accent)}
+  .brand::before{content:"$ ";color:var(--muted)}
+  .ver{color:var(--muted)}
+  .grow{flex:1}
+  .wrap{flex:1;min-height:0;display:grid;grid-template-columns:330px 1fr}
+  .side{height:100%;overflow:auto;padding:10px;border-right:1px solid var(--line);background:var(--bg)}
+  .stage{height:100%;overflow:auto;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;background:#0a0b0d}
+  label{display:block;font-size:11px;color:var(--muted);margin:11px 0 4px}
+  label::before{content:"# ";color:var(--line2)}
+  .val{color:var(--accent)}
+  textarea,input[type=text],input[type=number],select{width:100%;font-family:inherit;font-size:12px;color:var(--fg);
+    background:var(--panel);border:1px solid var(--line2);border-radius:2px;padding:6px 8px}
+  textarea{resize:vertical;min-height:42px}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent)}
+  select{height:30px}
+  input[type=color]{width:100%;height:28px;padding:2px;background:var(--panel);border:1px solid var(--line2);border-radius:2px;cursor:pointer}
+  .drop{background:var(--panel);border:1px dashed var(--line2);border-radius:2px;padding:16px 10px;text-align:center;cursor:pointer}
+  .drop:hover,.drop.over{border-color:var(--accent)}
+  .drop strong{color:var(--accent);font-weight:600}
+  .drop small{display:block;color:var(--muted);margin-top:4px}
+  .themes{display:flex;flex-wrap:wrap;gap:4px}
+  .sw{width:26px;height:26px;cursor:pointer;border:1px solid var(--line2);border-radius:2px}
+  .sw.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:4px}
+  .chip{padding:4px 9px;background:var(--panel);color:var(--muted);font-size:11px;cursor:pointer;
+    border:1px solid var(--line2);border-radius:2px}
+  .chip:hover{color:var(--fg)}
+  .chip.active{border-color:var(--accent);color:var(--accent);background:var(--accentdim)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .toggle{display:flex;align-items:center;gap:7px;margin:6px 0;font-size:12px;color:var(--fg);cursor:pointer}
+  .toggle input{width:14px;height:14px;accent-color:var(--accent)}
+  .btn,.mini,.reorder button{font-family:inherit;cursor:pointer;border-radius:2px}
+  .btn{width:100%;padding:9px;margin-top:8px;font-size:12px;color:var(--bg);font-weight:600;
+    background:var(--accent);border:1px solid var(--accent)}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line2);font-weight:400}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent);filter:none}
+  .btn:disabled{background:var(--panel);color:var(--muted);border-color:var(--line);cursor:not-allowed;filter:none}
+  .mini{padding:4px 10px;font-size:11px;color:var(--fg);background:var(--panel);border:1px solid var(--line2)}
+  .mini:hover{border-color:var(--accent);color:var(--accent)}
+  .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .thumb{position:relative;width:42px;height:76px;overflow:hidden;cursor:pointer;background:#000;
+    border:1px solid var(--line2);border-radius:2px}
+  .thumb.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .x{position:absolute;top:0;right:0;width:15px;height:15px;background:#000a;color:#fff;
+    border:none;font-size:11px;line-height:15px;cursor:pointer;padding:0}
+  .thumb .n{position:absolute;bottom:0;left:0;font-size:9px;background:var(--accent);color:#000;padding:0 3px}
+  details{margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:2px}
+  summary{padding:8px 10px 8px 32px;font-size:12px;color:var(--fg);cursor:pointer;list-style:none;position:relative}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"[+]";position:absolute;left:8px;color:var(--accent)}
+  details[open] summary::before{content:"[-]"}
+  details[open] summary{border-bottom:1px solid var(--line)}
+  .body{padding:6px 10px 12px}
+  .two{display:flex;gap:7px}.two>*{flex:1}
+  .row{display:flex;align-items:center;gap:7px}
+  .dimrow{display:flex;gap:7px}.dimrow>*{flex:1}
+  .reorder{display:flex;gap:5px;margin-top:8px}
+  .reorder button{flex:1;padding:5px;font-size:11px;color:var(--fg);background:var(--panel);border:1px solid var(--line2)}
+  .reorder button:hover{border-color:var(--accent);color:var(--accent)}
+  .previewCard{background:#000;padding:10px;border:1px solid var(--line2);border-radius:2px}
+  canvas#preview{max-height:74vh;max-width:100%;display:block}
+  .hint{color:var(--muted);font-size:11px;max-width:520px;text-align:center;line-height:1.55}
+  .hint::before{content:"// ";color:var(--line2)}
+  .count{font-size:11px;color:var(--accent);margin-top:6px;text-align:center}
+  .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);height:62vh;text-align:center}
+  .empty .ph{width:96px;height:128px;background:var(--panel);display:flex;align-items:center;justify-content:center;
+    color:var(--line2);border:1px dashed var(--line2);border-radius:2px}
+  #hlPicker{display:block;margin-top:4px;border:1px solid var(--line2);border-radius:2px;cursor:crosshair;touch-action:none;max-width:100%;background:#000}
+  .nodata{color:var(--muted);font-size:11px;padding:4px 0}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="brand">screenshot-studio</span>
+  <span class="ver">v1.0</span>
+  <span class="grow"></span>
+  <button class="mini" id="resetBtn">reset</button>
+</div>
+
+<div class="wrap">
+  <aside class="side">
+    <div class="drop" id="drop"><strong>Open Screenshots...</strong>
+      <small>click here or drag files in</small></div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="reorder" id="reorder" style="display:none">
+      <button id="moveL">&lt; move left</button><button id="moveR">move right &gt;</button>
+    </div>
+
+    <details open><summary>Content</summary><div class="body">
+      <label>Style preset</label>
+      <select id="preset">
+        <option value="">— one-click look —</option>
+        <option value="clean">Clean</option>
+        <option value="premium">Premium Dark</option>
+        <option value="airy">Light & Airy</option>
+        <option value="bold">Bold Mesh</option>
+        <option value="playful">Playful Blobs</option>
+        <option value="minimal">Minimal Mono</option>
+        <option value="noir">Noir Spotlight</option>
+        <option value="vibrant">Vibrant Aurora</option>
+        <option value="warm">Warm Sunset</option>
+        <option value="soft">Soft Pastel</option>
+        <option value="ocean">Ocean Deep</option>
+        <option value="berry">Berry Pop</option>
+      </select>
+      <label>Caption</label>
+      <textarea id="caption" placeholder="Your headline here"></textarea>
+      <label>Subtitle</label>
+      <input type="text" id="subtitle" placeholder="A short supporting line">
+    </div></details>
+
+    <details><summary>Output Size</summary><div class="body">
+      <label>Format</label>
+      <select id="sizePreset">
+        <option value="1080x1920">Play phone — 1080×1920 (9:16)</option>
+        <option value="1080x2340">Play phone tall — 1080×2340 (9:19.5)</option>
+        <option value="1242x2208">Play phone — 1242×2208</option>
+        <option value="1200x1920">Tablet 7" — 1200×1920</option>
+        <option value="1600x2560">Tablet 10" — 1600×2560</option>
+        <option value="1024x500">Feature graphic — 1024×500</option>
+        <option value="1080x1080">Square — 1080×1080</option>
+        <option value="custom">Custom…</option>
+      </select>
+      <div id="customDim" style="display:none"><label>Custom W × H</label>
+        <div class="dimrow"><input type="number" id="customW" value="1080"><input type="number" id="customH" value="1920"></div>
+      </div>
+    </div></details>
+
+    <details><summary>Background</summary><div class="body">
+      <label>Theme</label><div class="themes" id="themes"></div>
+      <label>Style</label>
+      <div class="chips" id="bgStyle">
+        <span class="chip active" data-v="gradient">Gradient</span>
+        <span class="chip" data-v="vertical">Vertical</span>
+        <span class="chip" data-v="radial">Radial</span>
+        <span class="chip" data-v="conic">Conic</span>
+        <span class="chip" data-v="mesh">Mesh</span>
+        <span class="chip" data-v="diagonal">Diagonal</span>
+        <span class="chip" data-v="solid">Solid</span>
+      </div>
+      <div id="angleWrap">
+        <label>Angle <span class="val" id="angV"></span></label>
+        <input type="range" id="gradAngle" min="0" max="360" value="135">
+      </div>
+      <div class="toggle"><input type="checkbox" id="useCustomBg"><span>Use custom colors</span></div>
+      <div id="customBg" style="display:none"><div class="two">
+        <div><label>Color 1</label><input type="color" id="bgC1" value="#00bf63"></div>
+        <div><label>Color 2</label><input type="color" id="bgC2" value="#00734a"></div>
+      </div></div>
+      <label>Background image (optional)</label>
+      <input type="file" id="bgImg" accept="image/*">
+      <button class="mini" id="clearBg" style="margin-top:6px;width:100%">Clear background image</button>
+      <label>Decoration</label>
+      <div class="chips" id="deco">
+        <span class="chip active" data-v="none">None</span>
+        <span class="chip" data-v="blobs">Blobs</span>
+        <span class="chip" data-v="dots">Dots</span>
+        <span class="chip" data-v="grid">Grid</span>
+        <span class="chip" data-v="rings">Rings</span>
+        <span class="chip" data-v="diagonal">Diagonal</span>
+        <span class="chip" data-v="waves">Waves</span>
+        <span class="chip" data-v="triangles">Triangles</span>
+        <span class="chip" data-v="cross">Plus</span>
+        <span class="chip" data-v="confetti">Confetti</span>
+        <span class="chip" data-v="bubbles">Bubbles</span>
+      </div>
+      <label>Decoration strength <span class="val" id="decoV"></span></label>
+      <input type="range" id="decoOpacity" min="3" max="22" value="10">
+      <div class="toggle"><input type="checkbox" id="vignette"><span>Vignette</span></div>
+      <div class="toggle"><input type="checkbox" id="noise"><span>Film grain</span></div>
+    </div></details>
+
+    <details><summary>Device</summary><div class="body">
+      <label>Frame</label>
+      <div class="chips" id="frame">
+        <span class="chip active" data-v="midnight">Midnight</span>
+        <span class="chip" data-v="graphite">Graphite</span>
+        <span class="chip" data-v="silver">Silver</span>
+        <span class="chip" data-v="white">White</span>
+        <span class="chip" data-v="gold">Gold</span>
+        <span class="chip" data-v="rose">Rose</span>
+        <span class="chip" data-v="navy">Navy</span>
+        <span class="chip" data-v="none">No frame</span>
+      </div>
+      <label>Camera / notch</label>
+      <div class="chips" id="cameraStyle">
+        <span class="chip active" data-v="center">Punch center</span>
+        <span class="chip" data-v="left">Punch left</span>
+        <span class="chip" data-v="island">Island</span>
+        <span class="chip" data-v="notch">Notch</span>
+        <span class="chip" data-v="none">None</span>
+      </div>
+      <label>Phone size <span class="val" id="phV"></span></label>
+      <input type="range" id="phoneScale" min="50" max="100" value="86">
+      <label>Vertical position <span class="val" id="offV"></span></label>
+      <input type="range" id="phoneOffsetY" min="-30" max="30" value="0">
+      <label>Rotation <span class="val" id="rotV"></span></label>
+      <input type="range" id="rotation" min="-12" max="12" value="0">
+      <label>Bezel thickness <span class="val" id="bezV"></span></label>
+      <input type="range" id="bezelW" min="0" max="60" value="34">
+      <label>Corner radius <span class="val" id="corV"></span></label>
+      <input type="range" id="cornerR" min="20" max="120" value="80">
+      <div class="toggle"><input type="checkbox" id="glow" checked><span>Drop shadow</span></div>
+      <label>Shadow strength <span class="val" id="glowV"></span></label>
+      <input type="range" id="glowAmt" min="0" max="100" value="38">
+      <div class="toggle"><input type="checkbox" id="reflect"><span>Reflection</span></div>
+      <div class="toggle"><input type="checkbox" id="cropBar"><span>Crop status bar</span></div>
+    </div></details>
+
+    <details><summary>Text</summary><div class="body">
+      <label>Caption position</label>
+      <div class="chips" id="capPos">
+        <span class="chip active" data-v="top">Top</span>
+        <span class="chip" data-v="bottom">Bottom</span>
+      </div>
+      <label>Alignment</label>
+      <div class="chips" id="align">
+        <span class="chip" data-v="left">Left</span>
+        <span class="chip active" data-v="center">Center</span>
+        <span class="chip" data-v="right">Right</span>
+      </div>
+      <label>Font</label>
+      <select id="font">
+        <option value='-apple-system,"Segoe UI",Roboto,Arial,sans-serif'>System Sans</option>
+        <option value='"Trebuchet MS",ui-rounded,"Segoe UI",sans-serif'>Rounded</option>
+        <option value='Georgia,"Times New Roman",serif'>Serif</option>
+        <option value='"Arial Narrow",Impact,sans-serif'>Condensed</option>
+        <option value='ui-monospace,Menlo,Consolas,monospace'>Mono</option>
+      </select>
+      <label>Caption weight</label>
+      <select id="capWeight"><option value="800">Bold</option><option value="900">Black</option>
+        <option value="600">Semibold</option><option value="400">Regular</option></select>
+      <label>Caption size <span class="val" id="capV"></span></label>
+      <input type="range" id="capSize" min="34" max="120" value="64">
+      <label>Subtitle size <span class="val" id="subV"></span></label>
+      <input type="range" id="subSize" min="20" max="70" value="32">
+      <label>Line height <span class="val" id="lhV"></span></label>
+      <input type="range" id="lineHeight" min="100" max="150" value="116">
+      <label>Caption vertical offset <span class="val" id="capOffV"></span></label>
+      <input type="range" id="capOffsetY" min="-40" max="40" value="0">
+      <label>Caption–subtitle gap <span class="val" id="subGapV"></span></label>
+      <input type="range" id="subGap" min="0" max="80" value="22">
+      <div class="toggle"><input type="checkbox" id="autoColor" checked><span>Auto text color</span></div>
+      <div id="textColors" style="display:none"><div class="two">
+        <div><label>Caption</label><input type="color" id="capColor" value="#ffffff"></div>
+        <div><label>Subtitle</label><input type="color" id="subColor" value="#eafff2"></div>
+      </div></div>
+    </div></details>
+
+    <details><summary>Highlight Areas</summary><div class="body">
+      <div class="nodata" id="hlNoShot">Load a screenshot to highlight an area.</div>
+      <div id="hlControls" style="display:none">
+        <label>Drag to draw · drag handles to resize · drag inside to move</label>
+        <canvas id="hlPicker"></canvas>
+        <div class="dimrow" id="hlNums" style="margin-top:6px">
+          <div><label>X %</label><input type="number" id="hlX" min="0" max="100" step="0.5"></div>
+          <div><label>Y %</label><input type="number" id="hlY" min="0" max="100" step="0.5"></div>
+          <div><label>W %</label><input type="number" id="hlW" min="1" max="100" step="0.5"></div>
+          <div><label>H %</label><input type="number" id="hlH" min="1" max="100" step="0.5"></div>
+        </div>
+        <div class="reorder" style="margin-top:6px">
+          <button id="hlAdd">+ Add area</button><button id="hlDel">Delete active</button>
+        </div>
+        <label>Areas</label>
+        <div class="chips" id="hlList"></div>
+        <div class="toggle"><input type="checkbox" id="hlDim"><span>Dim the rest of the screen</span></div>
+        <label>Active area — mode</label>
+        <div class="chips" id="hlMode">
+          <span class="chip active" data-v="callout">Callout window</span>
+          <span class="chip" data-v="inplace">Enlarge in place</span>
+          <span class="chip" data-v="outline">Outline only</span>
+        </div>
+        <label>Magnification <span class="val" id="hlZoomV"></span></label>
+        <input type="range" id="hlZoom" min="100" max="320" value="200">
+        <div id="hlPosWrap">
+          <label>Callout position</label>
+          <div class="chips" id="hlPos">
+            <span class="chip" data-v="left">Left</span>
+            <span class="chip active" data-v="right">Right</span>
+            <span class="chip" data-v="top">Top</span>
+            <span class="chip" data-v="bottom">Bottom</span>
+          </div>
+        </div>
+        <label>Shape</label>
+        <div class="chips" id="hlShape">
+          <span class="chip active" data-v="rounded">Rounded</span>
+          <span class="chip" data-v="rect">Rect</span>
+          <span class="chip" data-v="circle">Circle</span>
+        </div>
+        <div id="hlRadiusWrap">
+          <label>Corner radius <span class="val" id="hlRadiusV"></span></label>
+          <input type="range" id="hlRadius" min="0" max="50" value="10">
+        </div>
+        <div class="two">
+          <div><label>Stroke</label><input type="color" id="hlStroke" value="#ffcc00"></div>
+          <div><label>Stroke width <span class="val" id="hlStrokeWV"></span></label><input type="range" id="hlStrokeW" min="0" max="24" value="6"></div>
+        </div>
+        <div class="toggle" id="hlConnWrap"><input type="checkbox" id="hlConnector" checked><span>Connector line to callout</span></div>
+      </div>
+    </div></details>
+
+    <details><summary>Branding</summary><div class="body">
+      <div class="toggle"><input type="checkbox" id="showLogo"><span>Show wordmark at top</span></div>
+      <input type="text" id="logoText" value="YourApp" placeholder="Wordmark text">
+      <div class="toggle"><input type="checkbox" id="stepBadge"><span>Step number badge</span></div>
+      <label>Badge position</label>
+      <div class="chips" id="badgePos">
+        <span class="chip" data-v="tl">Top left</span>
+        <span class="chip active" data-v="tr">Top right</span>
+        <span class="chip" data-v="bl">Bottom left</span>
+        <span class="chip" data-v="br">Bottom right</span>
+        <span class="chip" data-v="tc">Top center</span>
+      </div>
+      <label>Badge shape</label>
+      <div class="chips" id="badgeShape">
+        <span class="chip active" data-v="circle">Circle</span>
+        <span class="chip" data-v="rounded">Rounded</span>
+        <span class="chip" data-v="square">Square</span>
+        <span class="chip" data-v="outline">Outline</span>
+      </div>
+      <label>Badge size <span class="val" id="badgeSizeV"></span></label>
+      <input type="range" id="badgeSize" min="3" max="10" value="5">
+      <div class="toggle"><input type="checkbox" id="badgePrefix"><span>Prefix with "Step"</span></div>
+    </div></details>
+
+    <details><summary>Export</summary><div class="body">
+      <label>Format</label>
+      <select id="exportFormat"><option value="png">PNG (lossless)</option><option value="jpeg">JPEG (smaller)</option></select>
+    </div></details>
+
+    <button class="btn" id="dl" disabled>Download this screen</button>
+    <button class="btn ghost" id="dlZip" disabled>Download all (.zip)</button>
+    <button class="btn ghost" id="dlAll" disabled>Download all (separate)</button>
+    <div class="count" id="count"></div>
+  </aside>
+
+  <main class="stage">
+    <div class="empty" id="empty"><div class="ph">No Image</div>
+      <div>No screenshot loaded.<br>Use <b>Open</b> on the left to add one. Nothing gets cropped.</div></div>
+    <div class="previewCard" id="previewCard" style="display:none">
+      <canvas id="preview" width="1080" height="1920"></canvas></div>
+    <div class="hint" id="hint" style="display:none">
+      Live preview. Pick a preset, then fine-tune in the panels. Settings are remembered automatically.</div>
+  </main>
+</div>
+<div class="bar foot">
+  <span id="status">ready</span>
+  <span class="grow"></span>
+  <span>app store screenshot tool</span>
+</div>
+<canvas id="render" style="display:none"></canvas>
+
+<script>
+const $=id=>document.getElementById(id);
+const THEMES=[
+  {name:"Emerald",c:["#00bf63","#00734a"],dark:false},
+  {name:"Mint",c:["#9bffc2","#00bf63"],dark:true},
+  {name:"Deep Forest",c:["#063b27","#00bf63"],dark:false},
+  {name:"Emerald Night",c:["#0c1f17","#024d31"],dark:false},
+  {name:"Slate",c:["#2a3a33","#0f1713"],dark:false},
+  {name:"Soft Light",c:["#f4fbf6","#c2e8d1"],dark:true},
+  {name:"Ocean",c:["#0ea5e9","#0369a1"],dark:false},
+  {name:"Sunset",c:["#ff8a5b","#ff3d77"],dark:false},
+  {name:"Grape",c:["#7c3aed","#2563eb"],dark:false},
+  {name:"Charcoal",c:["#1f2937","#030712"],dark:false},
+  {name:"Coral",c:["#ff7a7a","#ba1a1a"],dark:false},
+  {name:"Gold",c:["#f6d365","#caa45a"],dark:true},
+  {name:"Indigo",c:["#6366f1","#4f46e5"],dark:false},
+  {name:"Rose",c:["#fb7185","#e11d48"],dark:false},
+  {name:"Sky",c:["#38bdf8","#0284c7"],dark:false},
+  {name:"Aurora",c:["#34d399","#3b82f6"],dark:false},
+  {name:"Mango",c:["#fbbf24","#ef4444"],dark:false},
+  {name:"Plum",c:["#a855f7","#6d28d9"],dark:false},
+  {name:"Steel",c:["#64748b","#1e293b"],dark:false},
+  {name:"Sand",c:["#fde68a","#f59e0b"],dark:true},
+  {name:"Teal",c:["#2dd4bf","#0f766e"],dark:false},
+  {name:"Berry",c:["#ec4899","#7c3aed"],dark:false},
+  {name:"Carbon",c:["#3f3f46","#09090b"],dark:false},
+  {name:"Lagoon",c:["#22d3ee","#1d4ed8"],dark:false},
+];
+const FRAMES={midnight:{body:"#0c0f0e",rim:"#23282a"},graphite:{body:"#2b2f36",rim:"#3a3f47"},
+  silver:{body:"#d9dde0",rim:"#f4f6f8"},white:{body:"#f3f5f4",rim:"#ffffff"},
+  gold:{body:"#caa45a",rim:"#f0d99a"},rose:{body:"#e7b7bb",rim:"#f6d9db"},navy:{body:"#1e293b",rim:"#334155"}};
+const PRESETS={
+  clean:{theme:0,bgStyle:"gradient",deco:"none",frame:"midnight",capPos:"top",glow:true,reflect:false,gradAngle:135,vignette:false,noise:false,font:0,capWeight:"800",cameraStyle:"center"},
+  premium:{theme:9,bgStyle:"mesh",deco:"blobs",frame:"silver",capPos:"bottom",glow:true,reflect:true,gradAngle:135,vignette:true,noise:true,font:0,capWeight:"800",cameraStyle:"island"},
+  airy:{theme:5,bgStyle:"gradient",deco:"dots",frame:"midnight",capPos:"top",glow:true,reflect:false,gradAngle:160,vignette:false,noise:false,font:1,capWeight:"800",cameraStyle:"center"},
+  bold:{theme:2,bgStyle:"mesh",deco:"blobs",frame:"gold",capPos:"top",glow:true,reflect:false,gradAngle:120,vignette:false,noise:false,font:3,capWeight:"900",cameraStyle:"notch"},
+  playful:{theme:7,bgStyle:"diagonal",deco:"rings",frame:"white",capPos:"top",glow:true,reflect:false,gradAngle:135,vignette:false,noise:false,font:1,capWeight:"900",cameraStyle:"center"},
+  minimal:{theme:4,bgStyle:"solid",deco:"none",frame:"midnight",capPos:"bottom",glow:true,reflect:false,gradAngle:135,vignette:false,noise:false,font:4,capWeight:"600",cameraStyle:"none"},
+  noir:{theme:22,bgStyle:"radial",deco:"none",frame:"graphite",capPos:"bottom",glow:true,reflect:true,gradAngle:135,vignette:true,noise:true,font:0,capWeight:"800",cameraStyle:"island"},
+  vibrant:{theme:15,bgStyle:"mesh",deco:"blobs",frame:"navy",capPos:"top",glow:true,reflect:false,gradAngle:135,vignette:false,noise:false,font:0,capWeight:"800",cameraStyle:"center"},
+  warm:{theme:16,bgStyle:"diagonal",deco:"none",frame:"midnight",capPos:"bottom",glow:true,reflect:true,gradAngle:120,vignette:false,noise:false,font:3,capWeight:"900",cameraStyle:"notch"},
+  soft:{theme:5,bgStyle:"vertical",deco:"dots",frame:"white",capPos:"top",glow:true,reflect:false,gradAngle:160,vignette:false,noise:false,font:1,capWeight:"800",cameraStyle:"center"},
+  ocean:{theme:20,bgStyle:"radial",deco:"rings",frame:"navy",capPos:"top",glow:true,reflect:false,gradAngle:135,vignette:false,noise:false,font:0,capWeight:"800",cameraStyle:"left"},
+  berry:{theme:21,bgStyle:"conic",deco:"none",frame:"rose",capPos:"top",glow:true,reflect:false,gradAngle:90,vignette:false,noise:false,font:1,capWeight:"900",cameraStyle:"island"},
+};
+const DEFAULTS={theme:0,bgStyle:"gradient",gradAngle:135,useCustomBg:false,bgC1:"#00bf63",bgC2:"#00734a",
+  deco:"none",decoOpacity:10,vignette:false,noise:false,frame:"midnight",phoneScale:86,phoneOffsetY:0,
+  rotation:0,bezelW:34,cornerR:80,cameraStyle:"center",glow:true,glowAmt:38,reflect:false,cropBar:false,
+  capPos:"top",align:"center",font:'-apple-system,"Segoe UI",Roboto,Arial,sans-serif',capWeight:"800",
+  capSize:64,subSize:32,lineHeight:116,capOffsetY:0,subGap:22,autoColor:true,capColor:"#ffffff",subColor:"#eafff2",
+  showLogo:false,logoText:"YourApp",stepBadge:false,badgePos:"tr",badgeShape:"circle",badgeSize:5,badgePrefix:false,
+  sizePreset:"1080x1920",customW:1080,customH:1920,
+  exportFormat:"png"};
+
+let G=load(), shots=[], cur=-1, bgImage=null, noiseTile=null, reflCanvas=document.createElement("canvas");
+const chipKeys=["bgStyle","deco","frame","cameraStyle","capPos","align","badgePos","badgeShape"];
+const simpleKeys=["gradAngle","useCustomBg","bgC1","bgC2","decoOpacity","vignette","noise","phoneScale",
+  "phoneOffsetY","rotation","bezelW","cornerR","glow","glowAmt","reflect","cropBar","font",
+  "capWeight","capSize","subSize","lineHeight","capOffsetY","subGap","autoColor","capColor","subColor","showLogo",
+  "logoText","stepBadge","badgeSize","badgePrefix","sizePreset","customW","customH","exportFormat"];
+
+function load(){let g;try{g=Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem("screenshotStudio")||"{}"))}catch(e){g=Object.assign({},DEFAULTS)}
+  if(Math.abs(g.phoneOffsetY)>30)g.phoneOffsetY=0; // migrate old px-based value
+  return g;}
+function save(){try{localStorage.setItem("screenshotStudio",JSON.stringify(G))}catch(e){}}
+
+// ---- build theme swatches ----
+THEMES.forEach((t,i)=>{const b=document.createElement("button");b.className="sw";
+  b.style.background=`linear-gradient(135deg,${t.c[0]},${t.c[1]})`;b.title=t.name;
+  b.onclick=()=>{G.theme=i;syncThemes();save();render()};$("themes").appendChild(b);});
+function syncThemes(){[...$("themes").children].forEach((c,i)=>c.classList.toggle("active",i===G.theme));}
+
+
+// ---- generic bindings ----
+function readControl(el){return el.type==="checkbox"?el.checked:(el.type==="range"||el.type==="number"?Number(el.value):el.value);}
+simpleKeys.forEach(k=>{const el=$(k);if(!el)return;
+  el.addEventListener("input",()=>{G[k]=readControl(el);save();afterChange(k);render();});});
+function chipGroup(id){$(id).querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
+  G[id]=ch.dataset.v;syncChips(id);save();afterChange(id);render();});}
+chipKeys.forEach(chipGroup);
+function syncChips(id){$(id).querySelectorAll(".chip").forEach(c=>c.classList.toggle("active",c.dataset.v===G[id]));}
+
+function afterChange(k){
+  if(k==="useCustomBg")$("customBg").style.display=G.useCustomBg?"block":"none";
+  if(k==="autoColor")$("textColors").style.display=G.autoColor?"none":"block";
+  if(k==="sizePreset")$("customDim").style.display=G.sizePreset==="custom"?"block":"none";
+  if(k==="bgStyle")syncAngleVis();
+  updateVals();
+}
+function syncAngleVis(){$("angleWrap").style.display=(G.bgStyle==="gradient"||G.bgStyle==="conic")?"block":"none";}
+function updateVals(){
+  $("angV").textContent=G.gradAngle+"°";$("decoV").textContent=G.decoOpacity+"%";
+  $("phV").textContent=G.phoneScale+"%";$("offV").textContent=G.phoneOffsetY+"%";
+  $("rotV").textContent=G.rotation+"°";$("bezV").textContent=G.bezelW;$("corV").textContent=G.cornerR;
+  $("glowV").textContent=G.glowAmt+"%";$("capV").textContent=G.capSize;$("subV").textContent=G.subSize;
+  $("lhV").textContent=(G.lineHeight/100).toFixed(2);
+  $("capOffV").textContent=G.capOffsetY+"%";$("subGapV").textContent=G.subGap+"%";
+  $("badgeSizeV").textContent=G.badgeSize+"%";
+}
+
+// reflect saved settings into controls
+function applyToControls(){
+  simpleKeys.forEach(k=>{const el=$(k);if(!el)return;if(el.type==="checkbox")el.checked=G[k];else el.value=G[k];});
+  chipKeys.forEach(syncChips);syncThemes();
+  $("customBg").style.display=G.useCustomBg?"block":"none";
+  $("textColors").style.display=G.autoColor?"none":"block";
+  $("customDim").style.display=G.sizePreset==="custom"?"block":"none";
+  syncAngleVis();updateVals();
+}
+applyToControls();
+
+// accordion: opening one panel collapses the others
+const panels=[...document.querySelectorAll(".side details")];
+panels.forEach(d=>d.addEventListener("toggle",()=>{
+  if(d.open)panels.forEach(o=>{if(o!==d)o.open=false;});}));
+
+// preset
+$("preset").onchange=e=>{const p=PRESETS[e.target.value];if(!p)return;
+  Object.assign(G,{theme:p.theme,bgStyle:p.bgStyle,deco:p.deco,frame:p.frame,capPos:p.capPos,
+    glow:p.glow,reflect:p.reflect,gradAngle:p.gradAngle,vignette:p.vignette,noise:p.noise,capWeight:p.capWeight,
+    cameraStyle:p.cameraStyle||"center"});
+  const fonts=$("font").options;G.font=fonts[p.font].value;G.useCustomBg=false;
+  save();applyToControls();render();};
+
+// reset
+$("resetBtn").onclick=()=>{if(confirm("Reset all design settings to defaults?")){G=Object.assign({},DEFAULTS);save();applyToControls();render();}};
+
+// ---- files ----
+const drop=$("drop"),file=$("file");
+drop.onclick=()=>file.click();
+["dragover","dragenter"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",ev=>handleFiles(ev.dataTransfer.files));
+file.addEventListener("change",ev=>handleFiles(ev.target.files));
+function handleFiles(list){[...list].filter(f=>f.type.startsWith("image/")).forEach(f=>{
+  const img=new Image();img.onload=()=>{shots.push({img,caption:"",subtitle:""});
+    if(cur===-1)select(shots.length-1);buildThumbs();updateButtons();};img.src=URL.createObjectURL(f);});}
+
+$("bgImg").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{bgImage=img;render();};img.src=URL.createObjectURL(f);});
+$("clearBg").onclick=()=>{bgImage=null;$("bgImg").value="";render();};
+
+function buildThumbs(){const c=$("thumbs");c.innerHTML="";
+  shots.forEach((s,i)=>{const d=document.createElement("div");d.className="thumb"+(i===cur?" active":"");
+    const im=document.createElement("img");im.src=s.img.src;
+    const n=document.createElement("span");n.className="n";n.textContent=i+1;
+    const x=document.createElement("button");x.className="x";x.textContent="×";
+    x.onclick=ev=>{ev.stopPropagation();remove(i)};
+    d.appendChild(im);d.appendChild(n);d.appendChild(x);d.onclick=()=>select(i);c.appendChild(d);});
+  $("reorder").style.display=shots.length>1?"flex":"none";}
+function remove(i){shots.splice(i,1);if(!shots.length){cur=-1;showEmpty(true);updateHLui();}else cur=Math.max(0,Math.min(cur,shots.length-1));
+  buildThumbs();updateButtons();if(cur>=0)select(cur);}
+function select(i){cur=i;$("caption").value=shots[i].caption;$("subtitle").value=shots[i].subtitle||"";
+  buildThumbs();showEmpty(false);updateHLui();render();}
+$("moveL").onclick=()=>move(-1);$("moveR").onclick=()=>move(1);
+function move(d){const j=cur+d;if(j<0||j>=shots.length)return;[shots[cur],shots[j]]=[shots[j],shots[cur]];cur=j;buildThumbs();updateHLui();render();}
+function showEmpty(b){$("empty").style.display=b?"flex":"none";$("previewCard").style.display=b?"none":"block";$("hint").style.display=b?"none":"block";}
+function updateButtons(){const n=shots.length;$("dl").disabled=!n;$("dlZip").disabled=!n;$("dlAll").disabled=!n;
+  $("count").textContent=n?`${n} screenshot${n>1?"s":""} loaded`:"";
+  const st=$("status");if(st)st.textContent=n?`${n} image${n>1?"s":""} loaded`:"ready";}
+$("caption").addEventListener("input",e=>{if(cur>=0){shots[cur].caption=e.target.value;render()}});
+$("subtitle").addEventListener("input",e=>{if(cur>=0){shots[cur].subtitle=e.target.value;render()}});
+
+// ---- highlight areas (per screenshot, multiple) ----
+function curShot(){return cur>=0?shots[cur]:null;}
+function defHL(){return{x:.25,y:.34,w:.5,h:.16,mode:"callout",zoom:2,pos:"right",shape:"rounded",radius:10,stroke:"#ffcc00",strokeW:6,connector:true};}
+function activeHL(){const s=curShot();if(!s||!s.hls||!s.hls.length)return null;return s.hls[s.hlSel];}
+function addArea(){const s=curShot();if(!s)return null;if(!s.hls)s.hls=[];s.hls.push(defHL());s.hlSel=s.hls.length-1;return s.hls[s.hlSel];}
+function setActive(prop,val){const hl=activeHL()||addArea();hl[prop]=val;render();}
+
+function hlChip(id,key){$(id).querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{const hl=activeHL()||addArea();
+  hl[key]=ch.dataset.v;updateHLui();render();drawPicker();});}
+hlChip("hlPos","pos");hlChip("hlShape","shape");hlChip("hlMode","mode");
+$("hlAdd").onclick=()=>{addArea();updateHLui();render();drawPicker();};
+$("hlDel").onclick=()=>{const s=curShot();if(!s||!s.hls||!s.hls.length)return;s.hls.splice(s.hlSel,1);
+  s.hlSel=Math.max(0,Math.min(s.hlSel,s.hls.length-1));updateHLui();render();drawPicker();};
+$("hlZoom").addEventListener("input",e=>{const hl=activeHL();if(hl){hl.zoom=+e.target.value/100;$("hlZoomV").textContent=hl.zoom.toFixed(1)+"x";render();}});
+$("hlRadius").addEventListener("input",e=>{const hl=activeHL();if(hl){hl.radius=+e.target.value;$("hlRadiusV").textContent=hl.radius+"%";render();}});
+$("hlStrokeW").addEventListener("input",e=>{const hl=activeHL();if(hl){hl.strokeW=+e.target.value;$("hlStrokeWV").textContent=hl.strokeW;render();drawPicker();}});
+$("hlStroke").addEventListener("input",e=>{const hl=activeHL();if(hl){hl.stroke=e.target.value;render();drawPicker();}});
+$("hlConnector").onchange=e=>{const hl=activeHL();if(hl){hl.connector=e.target.checked;render();}};
+$("hlDim").onchange=e=>{const s=curShot();if(s){s.hlDim=e.target.checked;render();}};
+
+function buildHLList(){const c=$("hlList");c.innerHTML="";const s=curShot();const list=(s&&s.hls)||[];
+  if(!list.length){c.innerHTML='<span class="nodata" style="padding:0">none yet — drag on the image or Add area</span>';return;}
+  list.forEach((hl,i)=>{const b=document.createElement("span");b.className="chip"+(i===s.hlSel?" active":"");
+    b.textContent="Area "+(i+1);b.onclick=()=>{s.hlSel=i;updateHLui();render();drawPicker();};c.appendChild(b);});}
+
+function updateHLui(){const s=curShot(),hl=activeHL();
+  $("hlControls").style.display=s?"block":"none";
+  $("hlNoShot").style.display=s?"none":"block";
+  if(s)$("hlDim").checked=!!s.hlDim;
+  buildHLList();
+  if(hl){$("hlZoom").value=Math.round(hl.zoom*100);$("hlZoomV").textContent=hl.zoom.toFixed(1)+"x";
+    $("hlStrokeW").value=hl.strokeW;$("hlStrokeWV").textContent=hl.strokeW;$("hlStroke").value=hl.stroke;
+    $("hlConnector").checked=hl.connector;
+    $("hlX").value=+(hl.x*100).toFixed(1);$("hlY").value=+(hl.y*100).toFixed(1);
+    $("hlW").value=+(hl.w*100).toFixed(1);$("hlH").value=+(hl.h*100).toFixed(1);
+    $("hlMode").querySelectorAll(".chip").forEach(c=>c.classList.toggle("active",c.dataset.v===hl.mode));
+    $("hlPos").querySelectorAll(".chip").forEach(c=>c.classList.toggle("active",c.dataset.v===hl.pos));
+    $("hlShape").querySelectorAll(".chip").forEach(c=>c.classList.toggle("active",c.dataset.v===hl.shape));
+    $("hlRadius").value=hl.radius==null?10:hl.radius;$("hlRadiusV").textContent=(hl.radius==null?10:hl.radius)+"%";
+    $("hlRadiusWrap").style.display=hl.shape==="rounded"?"block":"none";
+    const isCallout=hl.mode==="callout",isOutline=hl.mode==="outline";
+    $("hlPosWrap").style.display=isCallout?"block":"none";
+    $("hlConnWrap").style.display=isCallout?"flex":"none";
+    $("hlZoom").parentNode&&($("hlZoom").previousElementSibling.style.display=isOutline?"none":"block",$("hlZoom").style.display=isOutline?"none":"block");}
+  else{$("hlZoomV").textContent="2.0x";$("hlStrokeWV").textContent="6";}
+  drawPicker();}
+
+// numeric inputs for exact values
+[["hlX","x"],["hlY","y"],["hlW","w"],["hlH","h"]].forEach(([id,key])=>{
+  $(id).addEventListener("input",e=>{const hl=activeHL();if(!hl)return;
+    let v=clamp((parseFloat(e.target.value)||0)/100,0,1);
+    if(key==="w")v=clamp(v,0.02,1-hl.x);if(key==="h")v=clamp(v,0.02,1-hl.y);
+    if(key==="x")v=clamp(v,0,1-hl.w);if(key==="y")v=clamp(v,0,1-hl.h);
+    hl[key]=v;render();drawPicker();});});
+
+let pickDrag=null,pickDim={dw:1,dh:1};
+const HS=9; // handle hit tolerance in px
+function drawPicker(){const cv=$("hlPicker"),ctx=cv.getContext("2d"),s=curShot();
+  if(!s){cv.width=10;cv.height=10;ctx.clearRect(0,0,10,10);return;}
+  const boxW=292,boxH=340;let ar=s.img.width/s.img.height,dw=boxW,dh=dw/ar;if(dh>boxH){dh=boxH;dw=dh*ar;}
+  dw=Math.round(dw);dh=Math.round(dh);cv.width=dw;cv.height=dh;pickDim={dw,dh};
+  ctx.clearRect(0,0,dw,dh);ctx.drawImage(s.img,0,0,dw,dh);
+  const list=(s.hls||[]);if(!list.length)return;
+  ctx.fillStyle="rgba(0,0,0,0.4)";ctx.fillRect(0,0,dw,dh);
+  list.forEach((hl,i)=>{const rx=hl.x*dw,ry=hl.y*dh,rw=hl.w*dw,rh=hl.h*dh,act=i===s.hlSel;
+    ctx.drawImage(s.img,hl.x*s.img.width,hl.y*s.img.height,hl.w*s.img.width,hl.h*s.img.height,rx,ry,rw,rh);
+    ctx.lineWidth=act?2.5:1.5;ctx.strokeStyle=act?(hl.stroke||"#ffcc00"):"rgba(255,255,255,.6)";ctx.strokeRect(rx,ry,rw,rh);
+    ctx.fillStyle=act?(hl.stroke||"#ffcc00"):"rgba(255,255,255,.7)";ctx.font="bold 11px monospace";ctx.fillText(i+1,rx+3,ry+12);
+    if(act){ctx.fillStyle="#fff";ctx.strokeStyle="#000";ctx.lineWidth=1;const hs=4;
+      handlePts(rx,ry,rw,rh).forEach(([hx,hy])=>{ctx.fillRect(hx-hs,hy-hs,hs*2,hs*2);ctx.strokeRect(hx-hs,hy-hs,hs*2,hs*2);});}});}
+function handlePts(rx,ry,rw,rh){return[[rx,ry],[rx+rw/2,ry],[rx+rw,ry],[rx+rw,ry+rh/2],
+  [rx+rw,ry+rh],[rx+rw/2,ry+rh],[rx,ry+rh],[rx,ry+rh/2]];}
+function pickPx(e){const cv=$("hlPicker"),r=cv.getBoundingClientRect();
+  return[(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height];}
+function hitZone(px,py,hl){const{dw,dh}=pickDim;const rx=hl.x*dw,ry=hl.y*dh,rw=hl.w*dw,rh=hl.h*dh;
+  const nL=Math.abs(px-rx)<=HS,nR=Math.abs(px-(rx+rw))<=HS,nT=Math.abs(py-ry)<=HS,nB=Math.abs(py-(ry+rh))<=HS;
+  const inX=px>=rx-HS&&px<=rx+rw+HS,inY=py>=ry-HS&&py<=ry+rh+HS;
+  if(inX&&inY){if(nL&&nT)return"nw";if(nR&&nT)return"ne";if(nL&&nB)return"sw";if(nR&&nB)return"se";
+    if(nL)return"w";if(nR)return"e";if(nT)return"n";if(nB)return"s";
+    if(px>rx&&px<rx+rw&&py>ry&&py<ry+rh)return"move";}
+  return"new";}
+const CURSORS={nw:"nwse-resize",se:"nwse-resize",ne:"nesw-resize",sw:"nesw-resize",n:"ns-resize",s:"ns-resize",e:"ew-resize",w:"ew-resize",move:"move",new:"crosshair"};
+$("hlPicker").addEventListener("pointermove",e=>{const cv=$("hlPicker");
+  if(!pickDrag){const hl=activeHL();if(hl){const[px,py]=pickPx(e);cv.style.cursor=CURSORS[hitZone(px,py,hl)];}else cv.style.cursor="crosshair";return;}
+  const{dw,dh}=pickDim,[px,py]=pickPx(e),fx=clamp(px/dw,0,1),fy=clamp(py/dh,0,1),hl=pickDrag.hl,b=pickDrag.box,m=pickDrag.mode,MIN=0.02;
+  if(m==="new"){hl.x=Math.min(pickDrag.ax,fx);hl.y=Math.min(pickDrag.ay,fy);hl.w=Math.abs(fx-pickDrag.ax);hl.h=Math.abs(fy-pickDrag.ay);}
+  else if(m==="move"){hl.x=clamp(b.x+(fx-pickDrag.ax),0,1-b.w);hl.y=clamp(b.y+(fy-pickDrag.ay),0,1-b.h);}
+  else{if(m.includes("w")){const nx=clamp(fx,0,b.x+b.w-MIN);hl.w=b.x+b.w-nx;hl.x=nx;}
+    if(m.includes("e")){hl.w=clamp(fx-b.x,MIN,1-b.x);}
+    if(m.includes("n")){const ny=clamp(fy,0,b.y+b.h-MIN);hl.h=b.y+b.h-ny;hl.y=ny;}
+    if(m.includes("s")){hl.h=clamp(fy-b.y,MIN,1-b.y);}}
+  drawPicker();render();updNums();});
+$("hlPicker").addEventListener("pointerdown",e=>{if(!curShot())return;e.preventDefault();
+  const[px,py]=pickPx(e),{dw,dh}=pickDim;let hl=activeHL();
+  let mode=hl?hitZone(px,py,hl):"new";
+  if(mode==="new"){hl=addArea();updateHLui();}
+  pickDrag={mode,hl,ax:px/dw,ay:py/dh,box:{x:hl.x,y:hl.y,w:hl.w,h:hl.h}};
+  e.target.setPointerCapture(e.pointerId);});
+$("hlPicker").addEventListener("pointerup",()=>{pickDrag=null;updateHLui();});
+function updNums(){const hl=activeHL();if(!hl)return;
+  $("hlX").value=+(hl.x*100).toFixed(1);$("hlY").value=+(hl.y*100).toFixed(1);
+  $("hlW").value=+(hl.w*100).toFixed(1);$("hlH").value=+(hl.h*100).toFixed(1);}
+
+// ---- drawing helpers ----
+function size(){if(G.sizePreset==="custom")return{W:Math.max(200,G.customW||1080),H:Math.max(200,G.customH||1920)};
+  const[w,h]=G.sizePreset.split("x").map(Number);return{W:w,H:h};}
+function roundRect(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function hexA(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
+function cols(){return G.useCustomBg?[G.bgC1,G.bgC2]:THEMES[G.theme].c;}
+function isDark(){if(G.useCustomBg){const n=parseInt(G.bgC2.slice(1),16);const l=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255));return l>150;}return THEMES[G.theme].dark;}
+function gradAngle(ctx,W,H){const a=(G.gradAngle-90)*Math.PI/180,x=Math.cos(a),y=Math.sin(a);
+  const cx=W/2,cy=H/2,l=(Math.abs(W*x)+Math.abs(H*y))/2;
+  return ctx.createLinearGradient(cx-x*l,cy-y*l,cx+x*l,cy+y*l);}
+
+function drawBackground(ctx,W,H){const c=cols();
+  if(bgImage){const ar=W/H,iar=bgImage.width/bgImage.height;let sw=bgImage.width,sh=bgImage.height,sx=0,sy=0;
+    if(iar>ar){sw=sh*ar;sx=(bgImage.width-sw)/2}else{sh=sw/ar;sy=(bgImage.height-sh)/2}
+    ctx.drawImage(bgImage,sx,sy,sw,sh,0,0,W,H);ctx.fillStyle="rgba(0,0,0,0.12)";ctx.fillRect(0,0,W,H);return;}
+  if(G.bgStyle==="solid"){ctx.fillStyle=c[1];ctx.fillRect(0,0,W,H);}
+  else if(G.bgStyle==="vertical"){const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  else if(G.bgStyle==="radial"){const g=ctx.createRadialGradient(W*.5,H*.42,0,W*.5,H*.42,Math.max(W,H)*.75);
+    g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  else if(G.bgStyle==="conic"){
+    if(ctx.createConicGradient){const g=ctx.createConicGradient((G.gradAngle-90)*Math.PI/180,W/2,H/2);
+      g.addColorStop(0,c[0]);g.addColorStop(.5,c[1]);g.addColorStop(1,c[0]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+    else{const g=gradAngle(ctx,W,H);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}}
+  else if(G.bgStyle==="diagonal"){const g=ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,c[0]);g.addColorStop(.5,c[0]);g.addColorStop(.5,c[1]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  else if(G.bgStyle==="mesh"){ctx.fillStyle=c[1];ctx.fillRect(0,0,W,H);
+    const R=Math.max(W,H);const blobs=[[.2,.15,c[0],R*.7],[.95,.4,c[0],R*.75],[.5,.95,c[0],R*.82],[.08,.8,c[1],R*.65]];
+    blobs.forEach(([x,y,col,r])=>{const rg=ctx.createRadialGradient(W*x,H*y,0,W*x,H*y,r);
+      rg.addColorStop(0,hexA(col,.85));rg.addColorStop(1,hexA(col,0));ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);});}
+  else{const g=gradAngle(ctx,W,H);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  const rg=ctx.createRadialGradient(W*.5,H*.26,60,W*.5,H*.26,Math.max(W,H)*.85);
+  rg.addColorStop(0,"rgba(255,255,255,.08)");rg.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);}
+
+function drawDeco(ctx,W,H){if(G.deco==="none")return;const o=G.decoOpacity/100;
+  const light=isDark()?"rgba(0,0,0,":"rgba(255,255,255,";
+  if(G.deco==="blobs"){[[W*.16,H*.78,W*.34],[W*.88,H*.14,W*.26],[W*.92,H*.86,W*.2],[W*.1,H*.2,W*.16]]
+    .forEach(([x,y,r])=>{ctx.beginPath();ctx.fillStyle=light+o+")";ctx.arc(x,y,r,0,7);ctx.fill();});}
+  else if(G.deco==="dots"){ctx.fillStyle=light+o+")";const step=W/15;
+    for(let y=step/2;y<H;y+=step)for(let x=step/2;x<W;x+=step){ctx.beginPath();ctx.arc(x,y,W*.005,0,7);ctx.fill();}}
+  else if(G.deco==="grid"){ctx.strokeStyle=light+o+")";ctx.lineWidth=2;const step=W/12;
+    for(let x=0;x<=W;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<=H;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}}
+  else if(G.deco==="rings"){ctx.strokeStyle=light+o+")";ctx.lineWidth=W*.012;
+    [[W*.85,H*.18,W*.3],[W*.15,H*.85,W*.36]].forEach(([x,y,r])=>{for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(x,y,r-k*W*.07,0,7);ctx.stroke();}});}
+  else if(G.deco==="diagonal"){ctx.strokeStyle=light+o+")";ctx.lineWidth=Math.max(2,W*.004);const step=W/14;
+    for(let x=-H;x<W;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+H,H);ctx.stroke();}}
+  else if(G.deco==="waves"){ctx.strokeStyle=light+o+")";ctx.lineWidth=Math.max(2,W*.004);
+    const amp=W*.02,wl=W/4,step=H/12;
+    for(let y=step;y<H;y+=step){ctx.beginPath();for(let x=0;x<=W;x+=6){const yy=y+Math.sin(x/wl*Math.PI*2)*amp;x===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy);}ctx.stroke();}}
+  else if(G.deco==="triangles"){ctx.strokeStyle=light+o+")";ctx.lineWidth=Math.max(1.5,W*.0035);const s=W/9;
+    for(let r=0,y=s/2;y<H;y+=s*0.86,r++)for(let x=(r%2?0:-s/2);x<W;x+=s){
+      ctx.beginPath();ctx.moveTo(x,y+s*.5);ctx.lineTo(x+s/2,y-s*.36);ctx.lineTo(x+s,y+s*.5);ctx.closePath();ctx.stroke();}}
+  else if(G.deco==="cross"){ctx.strokeStyle=light+o+")";ctx.lineWidth=Math.max(2,W*.004);const step=W/11,a=W*.012;
+    for(let y=step;y<H;y+=step)for(let x=step;x<W;x+=step){
+      ctx.beginPath();ctx.moveTo(x-a,y);ctx.lineTo(x+a,y);ctx.moveTo(x,y-a);ctx.lineTo(x,y+a);ctx.stroke();}}
+  else if(G.deco==="confetti"){const r0=mulberry(12345);const cnt=Math.round(W*H/26000);
+    for(let i=0;i<cnt;i++){const x=r0()*W,y=r0()*H,s=W*(.008+r0()*.012),rot=r0()*Math.PI;
+      ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.fillStyle=light+(o*1.1)+")";ctx.fillRect(-s/2,-s/4,s,s/2);ctx.restore();}}
+  else if(G.deco==="bubbles"){const r0=mulberry(987);const cnt=Math.round(W*H/52000);
+    for(let i=0;i<cnt;i++){const x=r0()*W,y=r0()*H,r=W*(.01+r0()*.05);
+      ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.strokeStyle=light+o+")";ctx.lineWidth=Math.max(1.5,W*.003);ctx.stroke();}}}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+function drawVignette(ctx,W,H){const rg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);
+  rg.addColorStop(0,"rgba(0,0,0,0)");rg.addColorStop(1,"rgba(0,0,0,0.28)");ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);}
+function drawNoise(ctx,W,H){if(!noiseTile){noiseTile=document.createElement("canvas");noiseTile.width=noiseTile.height=120;
+  const t=noiseTile.getContext("2d"),d=t.createImageData(120,120);
+  for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}
+  t.putImageData(d,0,0);}
+  const p=ctx.createPattern(noiseTile,"repeat");ctx.save();ctx.globalAlpha=.05;ctx.globalCompositeOperation="overlay";
+  ctx.fillStyle=p;ctx.fillRect(0,0,W,H);ctx.restore();}
+
+function wrapLines(ctx,text,maxW,size,weight){ctx.font=`${weight} ${size}px ${G.font}`;
+  const words=(text||"").trim().split(/\s+/);let lines=[],line="";
+  for(const w of words){const t=line?line+" "+w:w;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t;}
+  if(line)lines.push(line);const lh=size*(G.lineHeight/100);
+  let widest=0;lines.forEach(l=>widest=Math.max(widest,ctx.measureText(l).width));
+  return{lines,lh,h:lines.length*lh,widest,size,weight};}
+function paintBlock(ctx,blk,x,y,color,align){ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline="top";
+  ctx.font=`${blk.weight} ${blk.size}px ${G.font}`;blk.lines.forEach((l,i)=>ctx.fillText(l,x,y+i*blk.lh));}
+
+function drawPhone(ctx,r,img,cropBar){const{x,y,w,h}=r,fr=FRAMES[G.frame]||FRAMES.midnight,frameOn=G.frame!=="none";
+  const rad=Math.min(G.cornerR,w/2.2),bezel=frameOn?Math.max(0,G.bezelW):0;
+  if(frameOn){ctx.fillStyle=fr.rim;roundRect(ctx,x,y,w,h,rad);ctx.fill();
+    ctx.fillStyle=fr.body;roundRect(ctx,x+3,y+3,w-6,h-6,rad-3);ctx.fill();}
+  const sx=x+bezel,sy=y+bezel,sw=w-bezel*2,sh=h-bezel*2,srad=Math.max(8,rad-bezel*.7);
+  ctx.save();roundRect(ctx,sx,sy,sw,sh,srad);ctx.clip();ctx.fillStyle="#fff";ctx.fillRect(sx,sy,sw,sh);
+  let ix=0,iy=0,iw=img.width,ih=img.height;if(cropBar){const cut=Math.round(ih*.045);iy=cut;ih-=cut;}
+  ctx.drawImage(img,ix,iy,iw,ih,sx,sy,sw,sh);
+  if(frameOn&&!cropBar&&G.cameraStyle!=="none")drawCamera(ctx,sx,sy,sw,sh);
+  ctx.restore();}
+
+function drawCamera(ctx,sx,sy,sw,sh){const st=G.cameraStyle;
+  const punch=(cx)=>{const cr=Math.max(6,sw*.016),cy=sy+cr+Math.max(10,sh*.013);
+    ctx.beginPath();ctx.arc(cx,cy,cr,0,7);ctx.fillStyle="#0a0d0c";ctx.fill();
+    ctx.beginPath();ctx.arc(cx-cr*.28,cy-cr*.28,cr*.34,0,7);ctx.fillStyle="rgba(120,160,200,.45)";ctx.fill();};
+  if(st==="center")punch(sx+sw/2);
+  else if(st==="left")punch(sx+sw*.13);
+  else if(st==="island"){const pw=sw*.30,ph=Math.max(14,sh*.017),px=sx+sw/2-pw/2,py=sy+Math.max(9,sh*.012);
+    ctx.fillStyle="#0a0d0c";roundRect(ctx,px,py,pw,ph,ph/2);ctx.fill();
+    const cr=ph*.32;ctx.beginPath();ctx.arc(px+pw-ph*.65,py+ph/2,cr,0,7);ctx.fillStyle="rgba(120,160,200,.4)";ctx.fill();}
+  else if(st==="notch"){const pw=sw*.46,ph=Math.max(16,sh*.02),px=sx+sw/2-pw/2;
+    ctx.fillStyle="#0a0d0c";roundRect(ctx,px,sy-ph,pw,ph*2,ph);ctx.fill();}}
+
+function compose(ctx,idx){const{W,H}=size();ctx.canvas.width=W;ctx.canvas.height=H;
+  drawBackground(ctx,W,H);drawDeco(ctx,W,H);if(G.vignette)drawVignette(ctx,W,H);
+  if(idx<0)return;const s=shots[idx];
+  const dark=isDark(),capColor=G.autoColor?(dark?"#101421":"#ffffff"):G.capColor,
+    subColor=G.autoColor?(dark?"rgba(16,20,33,.72)":"rgba(255,255,255,.85)"):G.subColor;
+  const margin=Math.round(W*.078),capTop=G.capPos==="top",maxW=W-margin*2;
+  // measure caption block so layout adapts to text length (prevents overlap)
+  const capBlk=(s.caption&&s.caption.trim())?wrapLines(ctx,s.caption,maxW,G.capSize,G.capWeight):null;
+  const subBlk=(s.subtitle&&s.subtitle.trim())?wrapLines(ctx,s.subtitle,maxW,G.subSize,"500"):null;
+  const gap=(capBlk&&subBlk)?Math.round(G.capSize*(G.subGap/100)):0;
+  const blockH=(capBlk?capBlk.h:0)+gap+(subBlk?subBlk.h:0);
+  const hasCap=blockH>0;
+  const pad=Math.round(H*.05);
+  const wordSpace=(G.showLogo&&G.logoText)?Math.round(H*.075):0;
+  const capSpace=hasCap?blockH+Math.round(H*.03):0;
+  const topReserve=pad+wordSpace+(capTop?capSpace:0);
+  const botReserve=pad+(capTop?0:capSpace);
+  const availH=Math.max(Math.round(H*.18),H-topReserve-botReserve);
+  const sc=G.phoneScale/100;
+  const frameOn=G.frame!=="none",bezel=frameOn?Math.max(0,G.bezelW):0;
+  let ar=s.img.width/s.img.height,sw=maxW*sc,sh=sw/ar;if(sh>availH*sc){sh=availH*sc;sw=sh*ar;}
+  if(sw+bezel*2>maxW){const k=maxW/(sw+bezel*2);sw*=k;sh*=k;}
+  if(sh+bezel*2>availH){const k=availH/(sh+bezel*2);sw*=k;sh*=k;}
+  const phoneW=Math.round(sw+bezel*2),phoneH=Math.round(sh+bezel*2);
+  const px=Math.round((W-phoneW)/2);
+  let py=Math.round(topReserve+(availH-phoneH)/2+G.phoneOffsetY/100*H);
+
+  // wordmark
+  if(wordSpace){const ws=Math.round(W*.05);ctx.fillStyle=capColor;ctx.textAlign="center";ctx.textBaseline="top";
+    ctx.font=`800 ${ws}px ${G.font}`;ctx.fillText(G.logoText,W/2,pad);}
+
+  // caption + subtitle
+  const alignX=G.align==="left"?margin:(G.align==="right"?W-margin:W/2);
+  if(hasCap){const cy=(capTop?(pad+wordSpace):(py+phoneH+Math.round(H*.03)))+Math.round(G.capOffsetY/100*H);
+    if(capBlk)paintBlock(ctx,capBlk,alignX,cy,capColor,G.align);
+    if(subBlk)paintBlock(ctx,subBlk,alignX,cy+(capBlk?capBlk.h+gap:0),subColor,G.align);}
+
+  // rotation around phone center
+  ctx.save();
+  if(G.rotation){ctx.translate(px+phoneW/2,py+phoneH/2);ctx.rotate(G.rotation*Math.PI/180);ctx.translate(-(px+phoneW/2),-(py+phoneH/2));}
+  const rad=Math.min(G.cornerR,phoneW/2.2);
+  // reflection: render to an offscreen layer and fade its own alpha so the real
+  // background shows through (no solid color seam on gradient/mesh/image backgrounds)
+  if(G.reflect&&phoneH>0){reflCanvas.width=W;reflCanvas.height=phoneH;
+    const o=reflCanvas.getContext("2d");o.clearRect(0,0,W,phoneH);
+    drawPhone(o,{x:px,y:0,w:phoneW,h:phoneH},s.img,G.cropBar);
+    o.globalCompositeOperation="destination-out";
+    const mg=o.createLinearGradient(0,0,0,phoneH);
+    mg.addColorStop(0,"rgba(0,0,0,1)");mg.addColorStop(.5,"rgba(0,0,0,.9)");mg.addColorStop(1,"rgba(0,0,0,.25)");
+    o.fillStyle=mg;o.fillRect(0,0,W,phoneH);o.globalCompositeOperation="source-over";
+    ctx.save();ctx.globalAlpha=.5;ctx.translate(0,2*(py+phoneH)+Math.round(H*.012));ctx.scale(1,-1);
+    ctx.drawImage(reflCanvas,0,py);ctx.restore();}
+  // shadow
+  if(G.glow&&G.glowAmt>0){ctx.save();ctx.shadowColor=`rgba(0,0,0,${G.glowAmt/100*.55})`;
+    ctx.shadowBlur=Math.round(W*.06);ctx.shadowOffsetY=Math.round(H*.018);
+    ctx.fillStyle="#000";roundRect(ctx,px,py,phoneW,phoneH,rad);ctx.fill();ctx.restore();}
+  drawPhone(ctx,{x:px,y:py,w:phoneW,h:phoneH},s.img,G.cropBar);
+  ctx.restore();
+
+  // highlight areas (drawn in canvas space)
+  if(s.hls&&s.hls.length){
+    const bz=bezel,gsx=px+bz,gsy=py+bz,gsw=phoneW-bz*2,gsh=phoneH-bz*2;
+    let gix=0,giw=s.img.width,giy=0,gih=s.img.height;
+    if(G.cropBar){const cut=Math.round(gih*.045);giy=cut;gih-=cut;}
+    const grad2=Math.min(G.cornerR,phoneW/2.2),gsrad=Math.max(8,grad2-bz*.7);
+    drawHighlights(ctx,s,{sx:gsx,sy:gsy,sw:gsw,sh:gsh,ix:gix,iy:giy,iw:giw,ih:gih,srad:gsrad,W:W,H:H});
+  }
+
+  // step badge
+  if(G.stepBadge){const label=(G.badgePrefix?"Step ":"")+(idx+1);
+    const bs=Math.round(W*(G.badgeSize/100));            // radius / half-size
+    const pillW=G.badgePrefix?bs*2.6:bs*2, pillH=bs*2;   // wider if prefixed
+    const m=Math.round(W*.05);                            // inset from edges
+    let cx,cy;const pos=G.badgePos;
+    cx=(pos==="tl"||pos==="bl")?m+pillW/2:(pos==="tc"?W/2:W-m-pillW/2);
+    cy=(pos==="bl"||pos==="br")?H-m-pillH/2:m+pillH/2;
+    const x=cx-pillW/2,y=cy-pillH/2;
+    const fill=dark?"#11151c":"#ffffff", fg=cols()[dark?0:1];
+    ctx.save();
+    if(G.badgeShape==="outline"){ctx.lineWidth=Math.max(3,bs*.16);ctx.strokeStyle=fg;ctx.fillStyle="rgba(0,0,0,0)";
+      if(G.badgePrefix){roundRect(ctx,x,y,pillW,pillH,pillH/2);ctx.stroke();}
+      else{ctx.beginPath();ctx.arc(cx,cy,bs,0,7);ctx.stroke();}}
+    else{ctx.fillStyle=fill;
+      if(G.badgePrefix){roundRect(ctx,x,y,pillW,pillH,pillH/2);ctx.fill();}
+      else if(G.badgeShape==="square"){roundRect(ctx,cx-bs,cy-bs,bs*2,bs*2,Math.max(2,bs*.12));ctx.fill();}
+      else if(G.badgeShape==="rounded"){roundRect(ctx,cx-bs,cy-bs,bs*2,bs*2,bs*.4);ctx.fill();}
+      else{ctx.beginPath();ctx.arc(cx,cy,bs,0,7);ctx.fill();}}
+    ctx.fillStyle=fg;ctx.font=`800 ${Math.round(bs*1.05)}px ${G.font}`;
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,cx,cy+1);
+    ctx.restore();}
+  if(G.noise)drawNoise(ctx,W,H);}
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function hlPath(ctx,x,y,w,h,shape,radFrac){if(shape==="circle"){ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)/2,0,7);}
+  else roundRect(ctx,x,y,w,h,shape==="rect"?0:Math.min(w,h)*(radFrac==null?.10:radFrac));}
+function regionRect(hl,img,g){const srcX=hl.x*img.width,srcY=hl.y*img.height,srcW=hl.w*img.width,srcH=hl.h*img.height;
+  return{srcX,srcY,srcW,srcH,mx:g.sx+(srcX-g.ix)/g.iw*g.sw,my:g.sy+(srcY-g.iy)/g.ih*g.sh,
+    mw:srcW/g.iw*g.sw,mh:srcH/g.ih*g.sh};}
+function drawHighlights(ctx,s,g){const list=(s.hls||[]).filter(h=>h.w>0.01&&h.h>0.01);if(!list.length)return;
+  // dim the whole screen once, then restore every selected region
+  if(s.hlDim){ctx.save();roundRect(ctx,g.sx,g.sy,g.sw,g.sh,g.srad);ctx.clip();
+    ctx.fillStyle="rgba(0,0,0,0.5)";ctx.fillRect(g.sx,g.sy,g.sw,g.sh);
+    list.forEach(hl=>{const r=regionRect(hl,s.img,g);ctx.drawImage(s.img,r.srcX,r.srcY,r.srcW,r.srcH,r.mx,r.my,r.mw,r.mh);});
+    ctx.restore();}
+  list.forEach(hl=>drawOneHL(ctx,s,g,hl));}
+function drawOneHL(ctx,s,g,hl){const img=s.img,r=regionRect(hl,img,g);if(r.srcW<2||r.srcH<2)return;
+  const rf=(hl.radius==null?10:hl.radius)/100;
+  if(hl.mode==="outline"){if(hl.strokeW>0){ctx.save();ctx.lineWidth=hl.strokeW;ctx.strokeStyle=hl.stroke;
+      hlPath(ctx,r.mx,r.my,r.mw,r.mh,hl.shape,rf);ctx.stroke();ctx.restore();}return;}
+  if(hl.mode==="inplace"){
+    let ew=r.mw*hl.zoom,eh=r.mh*hl.zoom,sX=r.srcX,sY=r.srcY,sW=r.srcW,sH=r.srcH;
+    if(hl.shape==="circle"){const sq=Math.min(r.srcW,r.srcH);sX=r.srcX+(r.srcW-sq)/2;sY=r.srcY+(r.srcH-sq)/2;sW=sH=sq;eh=ew;}
+    const ex=r.mx+r.mw/2-ew/2,ey=r.my+r.mh/2-eh/2;
+    ctx.save();ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=Math.round(g.W*.025);ctx.shadowOffsetY=Math.round(g.H*.008);
+    ctx.fillStyle="#fff";hlPath(ctx,ex,ey,ew,eh,hl.shape,rf);ctx.fill();ctx.restore();
+    ctx.save();hlPath(ctx,ex,ey,ew,eh,hl.shape,rf);ctx.clip();ctx.drawImage(img,sX,sY,sW,sH,ex,ey,ew,eh);ctx.restore();
+    if(hl.strokeW>0){ctx.save();ctx.lineWidth=hl.strokeW;ctx.strokeStyle=hl.stroke;hlPath(ctx,ex,ey,ew,eh,hl.shape,rf);ctx.stroke();ctx.restore();}
+    return;}
+  // mode "callout": outline on region + magnified window to the side
+  if(hl.strokeW>0){ctx.save();ctx.lineWidth=hl.strokeW;ctx.strokeStyle=hl.stroke;
+    hlPath(ctx,r.mx,r.my,r.mw,r.mh,hl.shape==="circle"?"rounded":hl.shape,rf);ctx.stroke();ctx.restore();}
+  let cw=Math.min(g.W*.44,r.mw*hl.zoom),scale=cw/r.mw,ch=r.mh*scale,sX=r.srcX,sY=r.srcY,sW=r.srcW,sH=r.srcH;
+  if(hl.shape==="circle"){const sq=Math.min(r.srcW,r.srcH);sX=r.srcX+(r.srcW-sq)/2;sY=r.srcY+(r.srcH-sq)/2;sW=sH=sq;ch=cw;}
+  const pad=Math.round(g.W*.04);let cx,cy;
+  if(hl.pos==="left"){cx=pad;cy=clamp(r.my+r.mh/2-ch/2,pad,g.H-ch-pad);}
+  else if(hl.pos==="top"){cy=pad;cx=clamp(r.mx+r.mw/2-cw/2,pad,g.W-cw-pad);}
+  else if(hl.pos==="bottom"){cy=g.H-ch-pad;cx=clamp(r.mx+r.mw/2-cw/2,pad,g.W-cw-pad);}
+  else{cx=g.W-cw-pad;cy=clamp(r.my+r.mh/2-ch/2,pad,g.H-ch-pad);}
+  if(hl.connector){ctx.save();ctx.strokeStyle=hl.stroke;ctx.lineWidth=Math.max(2,hl.strokeW*.6);
+    ctx.beginPath();ctx.moveTo(r.mx+r.mw/2,r.my+r.mh/2);ctx.lineTo(cx+cw/2,cy+ch/2);ctx.stroke();ctx.restore();}
+  ctx.save();ctx.shadowColor="rgba(0,0,0,0.4)";ctx.shadowBlur=Math.round(g.W*.03);ctx.shadowOffsetY=Math.round(g.H*.01);
+  ctx.fillStyle="#fff";hlPath(ctx,cx,cy,cw,ch,hl.shape,rf);ctx.fill();ctx.restore();
+  ctx.save();hlPath(ctx,cx,cy,cw,ch,hl.shape,rf);ctx.clip();ctx.drawImage(img,sX,sY,sW,sH,cx,cy,cw,ch);ctx.restore();
+  if(hl.strokeW>0){ctx.save();ctx.lineWidth=hl.strokeW;ctx.strokeStyle=hl.stroke;hlPath(ctx,cx,cy,cw,ch,hl.shape,rf);ctx.stroke();ctx.restore();}
+}
+
+function render(){if(cur<0)return;compose($("preview").getContext("2d"),cur);updateVals();}
+function dataURL(i){const c=$("render");compose(c.getContext("2d"),i);
+  return G.exportFormat==="jpeg"?c.toDataURL("image/jpeg",0.95):c.toDataURL("image/png");}
+const ext=()=>G.exportFormat==="jpeg"?"jpg":"png";
+$("dl").onclick=()=>{if(cur<0)return;const a=document.createElement("a");a.href=dataURL(cur);a.download=`screenshot_${cur+1}.${ext()}`;a.click();};
+$("dlAll").onclick=async()=>{for(let i=0;i<shots.length;i++){const a=document.createElement("a");
+  a.href=dataURL(i);a.download=`screenshot_${i+1}.${ext()}`;a.click();await new Promise(r=>setTimeout(r,350));}};
+$("dlZip").onclick=async()=>{if(typeof JSZip==="undefined"){alert("ZIP needs internet for the library. Use 'Download all (separate)' instead.");return;}
+  const zip=new JSZip();for(let i=0;i<shots.length;i++){const u=dataURL(i).split(",")[1];zip.file(`screenshot_${i+1}.${ext()}`,u,{base64:true});}
+  const blob=await zip.generateAsync({type:"blob"});const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="screenshots.zip";a.click();};
+updateVals();
+</script>
+</body>
+</html>
